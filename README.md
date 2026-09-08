@@ -25,4 +25,4 @@ This keeps our history clean and makes collaboration easier for everyone.
 
 ## Status
 Project is in early setup stage. Tech stack, services, and CI/CD 
-will be defined as the team progresses.
+will be defined as the team progresses
