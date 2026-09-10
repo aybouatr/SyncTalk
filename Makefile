@@ -1,3 +1,7 @@
+RED = \033[0;31m
+GREEN = \033[0;32m
+RESET = \033[0m
+
 COMPOSE_FILE = ./devops/docker/docker-compose.yml
 DOCKER_COMPOSE = docker compose -f $(COMPOSE_FILE)
 
@@ -30,21 +34,25 @@ ps:
 	$(DOCKER_COMPOSE) ps
 
 shell:
-	@services=$$(docker compose ps --services --filter "status=running"); \
-	echo "Running services:"; \
+	@services="$$( $(DOCKER_COMPOSE) ps --services --filter "status=running" )"; \
+	if [ -z "$$services" ]; then \
+		echo "$(RED)No services are running.$(RESET)"; \
+		exit 0; \
+	fi; \
+	echo "$(GREEN)Running services:$(RESET)"; \
 	i=1; \
 	for service in $$services; do \
 		echo "$$i) $$service"; \
 		i=$$((i + 1)); \
 	done; \
 	read -p "Choose a service: " choice; \
-	service=$$(echo "$$services" | sed -n "$${choice}p"); \
+	service="$$(echo "$$services" | sed -n "$${choice}p")"; \
 	if [ -z "$$service" ]; then \
-		echo "Invalid choice"; \
+		echo "$(RED)Invalid choice.$(RESET)"; \
 		exit 1; \
 	fi; \
-	echo "Entering $$service..."; \
-	docker compose exec "$$service" bash
+	echo "$(GREEN)Entering $$service...$(RESET)"; \
+	$(DOCKER_COMPOSE) exec "$$service" bash
 
 clean:
 	docker system prune -f
