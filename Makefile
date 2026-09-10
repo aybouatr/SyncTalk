@@ -1,0 +1,61 @@
+RED = \033[0;31m
+GREEN = \033[0;32m
+RESET = \033[0m
+
+COMPOSE_FILE = ./devops/docker/docker-compose.yml
+DOCKER_COMPOSE = docker compose -f $(COMPOSE_FILE)
+
+help:
+	@echo "Available commands:"
+	@echo "  make build   - Build or rebuild services"
+	@echo "  make up      - Start containers in the background"
+	@echo "  make down    - Stop and remove containers"
+	@echo "  make restart - Restart all containers"
+	@echo "  make logs    - Tail container logs"
+	@echo "  make ps      - List running containers"
+	@echo "  make shell   - Jump into the app container shell"
+	@echo "  make clean   - Remove unused Docker data"
+
+build:
+	$(DOCKER_COMPOSE) build
+
+up:
+	$(DOCKER_COMPOSE) up -d
+
+down:
+	$(DOCKER_COMPOSE) down
+
+restart:down up
+
+logs: 
+	$(DOCKER_COMPOSE) logs -f
+
+ps:
+	$(DOCKER_COMPOSE) ps
+
+shell:
+	@services="$$( $(DOCKER_COMPOSE) ps --services --filter "status=running" )"; \
+	if [ -z "$$services" ]; then \
+		echo "$(RED)No services are running.$(RESET)"; \
+		exit 0; \
+	fi; \
+	echo "$(GREEN)Running services:$(RESET)"; \
+	i=1; \
+	for service in $$services; do \
+		echo "$$i) $$service"; \
+		i=$$((i + 1)); \
+	done; \
+	read -p "Choose a service: " choice; \
+	service="$$(echo "$$services" | sed -n "$${choice}p")"; \
+	if [ -z "$$service" ]; then \
+		echo "$(RED)Invalid choice.$(RESET)"; \
+		exit 1; \
+	fi; \
+	echo "$(GREEN)Entering $$service...$(RESET)"; \
+	$(DOCKER_COMPOSE) exec "$$service" bash
+
+clean:
+	docker system prune -f
+	docker volume prune -f
+
+.PHONY: help build up down restart logs ps shell clean
