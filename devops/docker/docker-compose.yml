@@ -1,0 +1,16 @@
+services:
+  nginx:
+    image: nginx
+    container_name: nginx
+    build: ../nginx
+    ports:
+      - 8080:80
+    networks:
+      - frontend
+  # frontend:
+  #   image: nginx
+  #   container_name: nginx
+
+
+networks:
+  frontend:
