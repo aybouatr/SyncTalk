@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "qaVHUEvPFBA=",
+  "success": true,
+  "projectFilePath": "/src/UserProfileService.Business/UserProfileService.Business.csproj",
+  "expectedPackageFiles": [
+    "/root/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/10.0.12/microsoft.extensions.dependencyinjection.abstractions.10.0.12.nupkg.sha512",
+    "/root/.nuget/packages/microsoft.extensions.logging.abstractions/10.0.12/microsoft.extensions.logging.abstractions.10.0.12.nupkg.sha512",
+    "/root/.nuget/packages/npgsql/10.0.3/npgsql.10.0.3.nupkg.sha512",
+    "/root/.nuget/packages/system.diagnostics.diagnosticsource/10.0.12/system.diagnostics.diagnosticsource.10.0.12.nupkg.sha512"
+  ],
+  "logs": []
+}
