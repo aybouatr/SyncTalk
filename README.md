@@ -4,7 +4,7 @@ Hey team,
 
 To keep our work organized and `main` stable, please follow this branching workflow:
 
-**Branch naming:** `feature/<feature-name>` or `service/<service-name>`
+**Branch naming:** `feature/<feature-name>` or `service/<service-name>` or `docs/update-readme`
 Examples:
 - feature/auth
 - feature/matching
