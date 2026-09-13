@@ -7,28 +7,37 @@ namespace BusinessLogicLayer
 {
     public class ServiceAI_Suggestion_Subject
     {
-        static public bool GetServiceAI_Suggestion_SubjectById(long id, out AI_Suggestion_SubjectDTO? serviceAI_Suggestion_Subject)
+        static public bool GetAll_AI_Suggestion_SubjectByStudentsId(long id_student1,long id_student2, out List<AI_Suggestion_SubjectDTO>? aiSuggestionSubjects)
         {
-            if (ServiceAI_Suggestion_Subject.GetServiceAI_Suggestion_SubjectById(id, out AI_Suggestion_SubjectDTO? serviceAI_Suggestion_SubjectDTO))
+            if (id_student1 == -1 || id_student2 == -1)
             {
-                serviceAI_Suggestion_Subject = serviceAI_Suggestion_SubjectDTO;
+                aiSuggestionSubjects = null;
+                return false;
             }
-            else
+            
+             MatchInteractions.GetIDByStudentIds(id_student1, id_student2, out long matchInteractionId);
+            if (matchInteractionId == -1)
             {
-                serviceAI_Suggestion_Subject = null;
+                aiSuggestionSubjects = null;
+                return false;
             }
-            return serviceAI_Suggestion_Subject != null;
+             if (AI_Suggestion_Subject.Get_AI_Suggestion_SubjectDTO_MatchInteractions_Id(matchInteractionId, out aiSuggestionSubjects))
+            {
+                return true;
+            }
+            
+            return false;
         }
 
-        static public List<AI_Suggestion_SubjectDTO>? GetAllServiceAI_Suggestion_Subjects(long matchInteractionId)
-        {
-            List<AI_Suggestion_SubjectDTO> serviceAI_Suggestion_Subjects = new List<AI_Suggestion_SubjectDTO>();
+        // static public List<AI_Suggestion_SubjectDTO>? GetAllServiceAI_Suggestion_Subjects(long matchInteractionId)
+        // {
+        //     List<AI_Suggestion_SubjectDTO> serviceAI_Suggestion_Subjects = new List<AI_Suggestion_SubjectDTO>();
 
-            if (AI_Suggestion_Subject.Get_AI_Suggestion_SubjectDTO_MatchInteractions_Id(matchInteractionId, out List<AI_Suggestion_SubjectDTO>? serviceAI_Suggestion_SubjectDTOs))
-                return serviceAI_Suggestion_SubjectDTOs;
-            return null;
+        //     if (AI_Suggestion_Subject.Get_AI_Suggestion_SubjectDTO_MatchInteractions_Id(matchInteractionId, out List<AI_Suggestion_SubjectDTO>? serviceAI_Suggestion_SubjectDTOs))
+        //         return serviceAI_Suggestion_SubjectDTOs;
+        //     return null;
 
-        }
+        // }
 
         static public bool AddNewServiceAI_Suggestion_Subject(ref AI_Suggestion_SubjectDTO? serviceAI_Suggestion_SubjectDTO)
         {

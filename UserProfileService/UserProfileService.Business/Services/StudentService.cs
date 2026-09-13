@@ -102,7 +102,7 @@ public class StudentResponseDTO
 
         public InfoTargetLanguageDTO? InfoTargetLanguage { get; set; }
         // long person_id, string firstName, string lastName, LanguageDTO nativeLanguage, string email, DateTime dateOfBirth, NationalityDTO nationality, string phoneNumber
-        private StudentService()
+        public StudentService()
         {
             _mode = enMode.AddNew;
             Id = -1;
@@ -130,6 +130,16 @@ public class StudentResponseDTO
         private static StudentResponseDTO ConvertToStudentResponseDTO(StudentDTO student)
         {
             return new StudentResponseDTO(student);
+        }
+
+        public static bool IsExistingStudent(string? firstName, string? email)
+        {
+            return Student.IsExistingStudent(firstName, email);
+        }
+
+        public static bool IsExistingStudent(long id)
+        {
+            return Student.IsExistingStudent(id);
         }
 
         private static List<StudentResponseDTO> ConvertStudentDTOToStudentResponseDTOList(List<StudentDTO> students)
@@ -173,7 +183,7 @@ public class StudentResponseDTO
             }
             else
             {
-                return new StudentService();
+                return null; 
             }
 
         }

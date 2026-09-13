@@ -41,9 +41,9 @@ namespace NationalityController.Api.Controllers
         [HttpPost("AddNewNationality")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public IActionResult AddNewNationality([FromBody] NationalityDTO nationalityDTO)
+        public IActionResult AddNewNationality([FromBody] NationalityDTO? nationalityDTO)
         {
-            if (nationalitY.AddNewNationality(ref nationalityDTO))
+            if (nationalityDTO != null && nationalitY.AddNewNationality(ref nationalityDTO))
             {
                 return Ok(nationalityDTO);
             }

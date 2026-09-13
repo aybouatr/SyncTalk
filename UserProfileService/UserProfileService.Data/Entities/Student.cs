@@ -45,180 +45,185 @@ namespace DataAccesLayer
     public class Student
     {
     public static bool GetStudentById(long id, out StudentDTO? student)
-{
-    student = null;
-
-    using (var connection = new NpgsqlConnection(
-        SettingDataAccessConnectionString.ConnectionString))
     {
-        connection.Open();
+        student = null;
 
-        string query = @"
-            SELECT
-                s.id AS student_id,
-                s.join_date,
-                s.interest,
-                s.password,
-                s.""pathOfImageProfile"",
-
-                p.id AS person_id,
-                p.""FirstName"",
-                p.""Last Name"",
-                p.birthday,
-                p.native_language,
-                p.email,
-                p.phone_number,
-                p.fr_nationality,
-
-                itl.id AS info_target_language_id,
-
-                l.id AS language_id,
-                l.language,
-
-                lv.id AS level_id,
-                lv.""lavel_Name""
-
-            FROM student s
-
-            JOIN person p
-                ON s.""FK_person"" = p.id
-
-            JOIN ""info_Target_languge"" itl
-                ON s.""FK_info_Target_languge"" = itl.id
-
-            JOIN languages l
-                ON itl.""FK_Languge"" = l.id
-
-            JOIN lavel_languge lv
-                ON itl.""FK_lavel_languge"" = lv.id
-
-            WHERE s.id = @id;
-        ";
-
-        using (var command = new NpgsqlCommand(query, connection))
+        using (var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
         {
-            command.Parameters.AddWithValue("@id", id);
+            connection.Open();
 
-            using (var reader = command.ExecuteReader())
+            string query = @"
+                SELECT
+                    s.id AS student_id,
+                    s.join_date,
+                    s.interest,
+                    s.password,
+                    s.""pathOfImageProfile"",
+
+                    p.id AS person_id,
+                    p.""FirstName"",
+                    p.""Last Name"",
+                    p.birthday,
+                    p.native_language,
+                    p.email,
+                    p.phone_number,
+                    p.fr_nationality,
+
+                    itl.id AS info_target_language_id,
+
+                    l.id AS language_id,
+                    l.language,
+
+                    lv.id AS level_id,
+                    lv.""lavel_Name""
+
+                FROM student s
+
+                JOIN person p
+                    ON s.""FK_person"" = p.id
+
+                JOIN ""info_Target_languge"" itl
+                    ON s.""FK_info_Target_languge"" = itl.id
+
+                JOIN languages l
+                    ON itl.""FK_Languge"" = l.id
+
+                JOIN lavel_languge lv
+                    ON itl.""FK_lavel_languge"" = lv.id
+
+                WHERE s.id = @id;
+            ";
+
+            using (var command = new NpgsqlCommand(query, connection))
             {
-                if (reader.Read())
+                command.Parameters.AddWithValue("@id", id);
+
+                using (var reader = command.ExecuteReader())
                 {
-                    // Student
-                    long studentId = reader.GetInt64(
-                        reader.GetOrdinal("student_id"));
+                    if (reader.Read())
+                    {
+                        // Student
+                        long studentId = reader.GetInt64(
+                            reader.GetOrdinal("student_id"));
 
-                    DateTime joinDate = reader.GetDateTime(
-                        reader.GetOrdinal("join_date"));
+                        DateTime joinDate = reader.GetDateTime(
+                            reader.GetOrdinal("join_date"));
 
-                    long interest = reader.GetInt64(
-                        reader.GetOrdinal("interest"));
+                        long interest = reader.GetInt64(
+                            reader.GetOrdinal("interest"));
 
-                    string? password = reader.IsDBNull(
-                        reader.GetOrdinal("password"))
-                        ? null
-                        : reader.GetString(reader.GetOrdinal("password"));
+                        string? password = reader.IsDBNull(
+                            reader.GetOrdinal("password"))
+                            ? null
+                            : reader.GetString(reader.GetOrdinal("password"));
 
-                    // Person
-                    long personId = reader.GetInt64(
-                        reader.GetOrdinal("person_id"));
+                        // Person
+                        long personId = reader.GetInt64(
+                            reader.GetOrdinal("person_id"));
 
-                    string firstName = reader.GetString(
-                        reader.GetOrdinal("FirstName"));
+                        string firstName = reader.GetString(
+                            reader.GetOrdinal("FirstName"));
 
-                    string lastName = reader.GetString(
-                        reader.GetOrdinal("Last Name"));
+                        string lastName = reader.GetString(
+                            reader.GetOrdinal("Last Name"));
 
-                    DateTime birthday = reader.GetDateTime(
-                        reader.GetOrdinal("birthday"));
-                    // pathOfImageProfile
+                        DateTime birthday = reader.GetDateTime(
+                            reader.GetOrdinal("birthday"));
+                        // pathOfImageProfile
 
-                    string pathOfImageProfile = reader.IsDBNull(
-                        reader.GetOrdinal("pathOfImageProfile"))
-                        ? string.Empty
-                        : reader.GetString(reader.GetOrdinal("pathOfImageProfile"));
-                    
-                    long nativeLanguageId = reader.GetInt64(
-                        reader.GetOrdinal("native_language"));
+                        string pathOfImageProfile = reader.IsDBNull(
+                            reader.GetOrdinal("pathOfImageProfile"))
+                            ? string.Empty
+                            : reader.GetString(reader.GetOrdinal("pathOfImageProfile"));
 
-                    string? email = reader.IsDBNull(
-                        reader.GetOrdinal("email"))
-                        ? null
-                        : reader.GetString(reader.GetOrdinal("email"));
+                        long nativeLanguageId = reader.GetInt64(
+                            reader.GetOrdinal("native_language"));
 
-                    string? phoneNumber = reader.IsDBNull(
-                        reader.GetOrdinal("phone_number"))
-                        ? null
-                        : reader.GetString(reader.GetOrdinal("phone_number"));
+                        string? email = reader.IsDBNull(
+                            reader.GetOrdinal("email"))
+                            ? null
+                            : reader.GetString(reader.GetOrdinal("email"));
 
-                    long nationalityId = reader.GetInt64(
-                        reader.GetOrdinal("fr_nationality"));
+                        string? phoneNumber = reader.IsDBNull(
+                            reader.GetOrdinal("phone_number"))
+                            ? null
+                            : reader.GetString(reader.GetOrdinal("phone_number"));
 
-                    // InfoTargetLanguage
-                    long infoTargetLanguageId = reader.GetInt64(
-                        reader.GetOrdinal("info_target_language_id"));
+                        if (email == null || phoneNumber == null)
+                        {
+                            throw new InvalidOperationException(
+                                $"Student {studentId} has a null email or phone number.");
+                        }
 
-                    // Language
-                    long languageId = reader.GetInt64(
-                        reader.GetOrdinal("language_id"));
+                        long nationalityId = reader.GetInt64(
+                            reader.GetOrdinal("fr_nationality"));
 
-                    string languageName = reader.GetString(
-                        reader.GetOrdinal("language"));
+                        // InfoTargetLanguage
+                        long infoTargetLanguageId = reader.GetInt64(
+                            reader.GetOrdinal("info_target_language_id"));
 
-                    // Level
-                    long levelId = reader.GetInt64(
-                        reader.GetOrdinal("level_id"));
+                        // Language
+                        long languageId = reader.GetInt64(
+                            reader.GetOrdinal("language_id"));
 
-                    string levelName = reader.GetString(
-                        reader.GetOrdinal("lavel_Name"));
+                        string languageName = reader.GetString(
+                            reader.GetOrdinal("language"));
 
-                    // Build DTOs
-                    LanguageDTO language = new LanguageDTO(
-                        languageId,
-                        languageName);
+                        // Level
+                        long levelId = reader.GetInt64(
+                            reader.GetOrdinal("level_id"));
 
-                    LevelLanguageDTO level = new LevelLanguageDTO(
-                        levelId,
-                        levelName);
+                        string levelName = reader.GetString(
+                            reader.GetOrdinal("lavel_Name"));
 
-                    InfoTargetLanguageDTO infoTargetLanguage =
-                        new InfoTargetLanguageDTO(
-                            infoTargetLanguageId,
-                            level,
-                            language);
-                        
-                    NationalityDTO nationality = Nationality.GetNationalityById(nationalityId, out NationalityDTO? nationalityResult) && nationalityResult != null
-                        ? nationalityResult
-                        : throw new InvalidOperationException($"Nationality with ID {nationalityId} not found.");   
+                        // Build DTOs
+                        LanguageDTO language = new LanguageDTO(
+                            languageId,
+                            languageName);
+
+                        LevelLanguageDTO level = new LevelLanguageDTO(
+                            levelId,
+                            levelName);
+
+                        InfoTargetLanguageDTO infoTargetLanguage =
+                            new InfoTargetLanguageDTO(
+                                infoTargetLanguageId,
+                                level,
+                                language);
+
+                        NationalityDTO nationality = Nationality.GetNationalityById(nationalityId, out NationalityDTO? nationalityResult) && nationalityResult != null
+                            ? nationalityResult
+                            : throw new InvalidOperationException($"Nationality with ID {nationalityId} not found.");   
 
 
-                    PersonDTO person = new PersonDTO(
-                        personId,
-                        firstName,
-                        lastName,
-                        language,
-                        email,
-                        birthday,
-                        nationality,
-                        phoneNumber
-                        );
+                        PersonDTO person = new PersonDTO(
+                            personId,
+                            firstName,
+                            lastName,
+                            language,
+                            email,
+                            birthday,
+                            nationality,
+                            phoneNumber
+                            );
 
-                    student = new StudentDTO(
-                        studentId,
-                        joinDate,
-                        person,
-                        interest,
-                        password,
-                        pathOfImageProfile, // Assuming PathToProfileImage is not retrieved from the database in this query
-                        infoTargetLanguage);
+                        student = new StudentDTO(
+                            studentId,
+                            joinDate,
+                            person,
+                            interest,
+                            password,
+                            pathOfImageProfile, // Assuming PathToProfileImage is not retrieved from the database in this query
+                            infoTargetLanguage);
 
-                    return true;
+                        return true;
+                    }
                 }
             }
         }
-    }
 
-    return false;
-}
+        return false;
+    }
       
     public static bool GetAllStudents(out List<StudentDTO> students)
     {
@@ -313,8 +318,12 @@ namespace DataAccesLayer
                     query,
                     connection))
                 {
-                    command.Parameters.AddWithValue("@FirstName", FirstName);
-                    command.Parameters.AddWithValue("@Email", email);
+                    command.Parameters.AddWithValue(
+                        "@FirstName",
+                        FirstName ?? (object)DBNull.Value);
+                    command.Parameters.AddWithValue(
+                        "@Email",
+                        email ?? (object)DBNull.Value);
 
                     return Convert.ToBoolean(
                         command.ExecuteScalar());
@@ -375,28 +384,28 @@ namespace DataAccesLayer
                     {
                         throw new InvalidOperationException("Failed to add new person.");
                     }
-
-                    string query = @"
-                        INSERT INTO student
-                        (
-                            join_date,
-                            interest,
-                            password,
-                            pathOfImageProfile,
-                            ""FK_person"",
-                            ""FK_info_Target_languge""
-                        )
-                        VALUES
-                        (
-                            @joinDate,
-                            @interest,
-                            @password,
-                            @pathOfImageProfile,
-                            @personId,
-                            @targetLanguageId
-                        )
-                        RETURNING id;
-                    ";
+                    // id join_date FK_person interest password pathOfImageProfile FK_info_Target_languge
+                   string query = @"
+                                INSERT INTO student
+                                (
+                                    join_date,
+                                    interest,
+                                    password,
+                                    ""pathOfImageProfile"",
+                                    ""FK_person"",
+                                    ""FK_info_Target_languge""
+                                )
+                                VALUES
+                                (
+                                    @joinDate,
+                                    @interest,
+                                    @password,
+                                    @pathOfImageProfile,
+                                    @personId,
+                                    @targetLanguageId
+                                )
+                                RETURNING id;
+                            ";
 
                     using (var command = new NpgsqlCommand(query, connection,transaction))
                     {
@@ -414,7 +423,7 @@ namespace DataAccesLayer
 
                          command.Parameters.AddWithValue(
                             "@password",
-                            student.PassWord);
+                                     student.PassWord ?? (object)DBNull.Value);
 
                          command.Parameters.AddWithValue(
                             "@pathOfImageProfile",
@@ -531,6 +540,184 @@ namespace DataAccesLayer
 
         }
     
+    public static bool GetStudentByEmail(string email, out StudentDTO? student)
+    {
+               student = null;
+
+        using (var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
+        {
+            connection.Open();
+
+            string query = @"
+                SELECT
+                    s.id AS student_id,
+                    s.join_date,
+                    s.interest,
+                    s.password,
+                    s.""pathOfImageProfile"",
+
+                    p.id AS person_id,
+                    p.""FirstName"",
+                    p.""Last Name"",
+                    p.birthday,
+                    p.native_language,
+                    p.email,
+                    p.phone_number,
+                    p.fr_nationality,
+
+                    itl.id AS info_target_language_id,
+
+                    l.id AS language_id,
+                    l.language,
+
+                    lv.id AS level_id,
+                    lv.""lavel_Name""
+
+                FROM student s
+
+                JOIN person p
+                    ON s.""FK_person"" = p.id
+
+                JOIN ""info_Target_languge"" itl
+                    ON s.""FK_info_Target_languge"" = itl.id
+
+                JOIN languages l
+                    ON itl.""FK_Languge"" = l.id
+
+                JOIN lavel_languge lv
+                    ON itl.""FK_lavel_languge"" = lv.id
+
+                WHERE p.email = @email;
+            ";
+
+            using (var command = new NpgsqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@email", email);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        // Student
+                        long studentId = reader.GetInt64(
+                            reader.GetOrdinal("student_id"));
+
+                        DateTime joinDate = reader.GetDateTime(
+                            reader.GetOrdinal("join_date"));
+
+                        long interest = reader.GetInt64(
+                            reader.GetOrdinal("interest"));
+
+                        string? password = reader.IsDBNull(
+                            reader.GetOrdinal("password"))
+                            ? null
+                            : reader.GetString(reader.GetOrdinal("password"));
+
+                        // Person
+                        long personId = reader.GetInt64(
+                            reader.GetOrdinal("person_id"));
+
+                        string firstName = reader.GetString(
+                            reader.GetOrdinal("FirstName"));
+
+                        string lastName = reader.GetString(
+                            reader.GetOrdinal("Last Name"));
+
+                        DateTime birthday = reader.GetDateTime(
+                            reader.GetOrdinal("birthday"));
+                        // pathOfImageProfile
+
+                        string pathOfImageProfile = reader.IsDBNull(
+                            reader.GetOrdinal("pathOfImageProfile"))
+                            ? string.Empty
+                            : reader.GetString(reader.GetOrdinal("pathOfImageProfile"));
+
+                        long nativeLanguageId = reader.GetInt64(
+                            reader.GetOrdinal("native_language"));
+
+                       
+
+                        string? phoneNumber = reader.IsDBNull(
+                            reader.GetOrdinal("phone_number"))
+                            ? null
+                            : reader.GetString(reader.GetOrdinal("phone_number"));
+
+                        if (email == null || phoneNumber == null)
+                        {
+                            throw new InvalidOperationException(
+                                $"Student {studentId} has a null email or phone number.");
+                        }
+
+                        long nationalityId = reader.GetInt64(
+                            reader.GetOrdinal("fr_nationality"));
+
+                        // InfoTargetLanguage
+                        long infoTargetLanguageId = reader.GetInt64(
+                            reader.GetOrdinal("info_target_language_id"));
+
+                        // Language
+                        long languageId = reader.GetInt64(
+                            reader.GetOrdinal("language_id"));
+
+                        string languageName = reader.GetString(
+                            reader.GetOrdinal("language"));
+
+                        // Level
+                        long levelId = reader.GetInt64(
+                            reader.GetOrdinal("level_id"));
+
+                        string levelName = reader.GetString(
+                            reader.GetOrdinal("lavel_Name"));
+
+                        // Build DTOs
+                        LanguageDTO language = new LanguageDTO(
+                            languageId,
+                            languageName);
+
+                        LevelLanguageDTO level = new LevelLanguageDTO(
+                            levelId,
+                            levelName);
+
+                        InfoTargetLanguageDTO infoTargetLanguage =
+                            new InfoTargetLanguageDTO(
+                                infoTargetLanguageId,
+                                level,
+                                language);
+
+                        NationalityDTO nationality = Nationality.GetNationalityById(nationalityId, out NationalityDTO? nationalityResult) && nationalityResult != null
+                            ? nationalityResult
+                            : throw new InvalidOperationException($"Nationality with ID {nationalityId} not found.");   
+
+
+                        PersonDTO person = new PersonDTO(
+                            personId,
+                            firstName,
+                            lastName,
+                            language,
+                            email,
+                            birthday,
+                            nationality,
+                            phoneNumber
+                            );
+
+                        student = new StudentDTO(
+                            studentId,
+                            joinDate,
+                            person,
+                            interest,
+                            password,
+                            pathOfImageProfile, // Assuming PathToProfileImage is not retrieved from the database in this query
+                            infoTargetLanguage);
+
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
     public static bool DeleteStudentById(long id)
     {
         using (var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
@@ -541,7 +728,12 @@ namespace DataAccesLayer
             {
                 try
                 {
-                    // First, delete the student record
+                    GetStudentById(id, out StudentDTO? student);
+                    if (student == null)
+                    {
+                        transaction.Rollback();
+                        return false;
+                    }
                     string deleteStudentQuery = @"
                         DELETE FROM student
                         WHERE id = @id;
@@ -554,40 +746,34 @@ namespace DataAccesLayer
 
                         if (rowsAffected == 0)
                         {
-                            // No student found with the given ID
                             transaction.Rollback();
                             return false;
                         }
                     }
-
-                    if(!InfoTargetLanguage.DeleteInfoTargetLanguageById(id, transaction, connection))
+                    long infoTargetLanguageId = student.infoTargetLanguage?.Id ?? throw new InvalidOperationException("Info target language cannot be null.");
+                    if(!InfoTargetLanguage.DeleteInfoTargetLanguageById(infoTargetLanguageId, transaction, connection))
                     {
                         transaction.Rollback();
                         return false;
                     }
-                    if(!Person.DeletePersonById(id, transaction, connection))
+                    long personId = student.Person?.id ?? throw new InvalidOperationException("Person cannot be null.");
+                    if(!Person.DeletePersonById(personId, transaction, connection))
                     {
                         transaction.Rollback();
-                        return false;        
+                        return false;
                     }
+                    
+
+        
 
                     transaction.Commit();
                     return true;
                 }
-                catch  (Exception ex)
+                catch  //(Exception ex)
                 {
                     transaction.Rollback();
-                     string logDirectory = Path.Combine(AppContext.BaseDirectory, "Logs");
-                    Directory.CreateDirectory(logDirectory);
-
-                    string logFile = Path.Combine(logDirectory, "errors.txt");
-
-                    File.AppendAllText(
-                         logFile,
-                         $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] " +
-                         $"DATA ERROR: {ex}\n" +
-                         "----------------------------------------\n");
-
+                    // Con(ex);
+                    return false;
                     
                 }
             }
