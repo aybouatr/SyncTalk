@@ -123,3 +123,12 @@
 /home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/obj/Debug/net8.0/UserProf.43DE968F.Up2Date
 /home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/obj/Debug/net8.0/UserProfileService.Api.genruntimeconfig.cache
 /home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/obj/Debug/net8.0/ref/UserProfileService.Api.dll
+/src/UserProfileService.Api/bin/Debug/net8.0/BCrypt-Net-Next.dll
+/src/UserProfileService.Api/bin/Debug/net8.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll
+/src/UserProfileService.Api/bin/Debug/net8.0/Microsoft.IdentityModel.Abstractions.dll
+/src/UserProfileService.Api/bin/Debug/net8.0/Microsoft.IdentityModel.JsonWebTokens.dll
+/src/UserProfileService.Api/bin/Debug/net8.0/Microsoft.IdentityModel.Logging.dll
+/src/UserProfileService.Api/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.dll
+/src/UserProfileService.Api/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+/src/UserProfileService.Api/bin/Debug/net8.0/Microsoft.IdentityModel.Tokens.dll
+/src/UserProfileService.Api/bin/Debug/net8.0/System.IdentityModel.Tokens.Jwt.dll

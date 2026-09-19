@@ -2,20 +2,23 @@
 using Microsoft.AspNetCore.Mvc;
 using BusinessLogicLayer;
 using DataAccesLayer;
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace StudentProfileService.Api.Controllers;
-//                 
-
-
-
-
-[Route("api/[controller]")]
+              
+[Authorize]
+[Route("api/[controller]")] 
 [ApiController]
 public class StudentController : ControllerBase
-{
-     [HttpGet("GetAllStudents")]
+{   
+    [Authorize(Roles = "Student")]
+    // [AllowAnonymous]
+    [HttpGet("GetAllStudents")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public IActionResult GetStudents()
     {
         List<StudentResponseDTO>? students = StudentService.GetStudents();
@@ -27,7 +30,8 @@ public class StudentController : ControllerBase
 
         return NotFound("No students found.");
     }
-
+    
+    [Authorize(Roles = "Student")]
     [HttpGet("GetStudentById")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -106,6 +110,7 @@ public class StudentController : ControllerBase
 
     }
 
+    [Authorize (Roles = "Admin, Student")]
     [HttpPut("UpdateStudent")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -162,6 +167,7 @@ public class StudentController : ControllerBase
 
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("DeleteStudentById")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -252,6 +258,7 @@ public class StudentController : ControllerBase
             targetLanguage);
     }
 
+    [AllowAnonymous]
     [HttpPost("AddNewStudent")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

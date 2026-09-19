@@ -1,6 +1,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
 using Npgsql;
 using DataAccessLayerSetting;
 using Microsoft.Extensions.Logging;
@@ -44,6 +46,16 @@ namespace DataAccesLayer
 
     public class Student
     {
+        private static string HashPassword(string? password)
+        {
+            if (password is null)
+            {
+                return string.Empty;
+            }
+        
+            return BCrypt.Net.BCrypt.HashPassword(password);
+        }
+
     public static bool GetStudentById(long id, out StudentDTO? student)
     {
         student = null;
@@ -298,6 +310,33 @@ namespace DataAccesLayer
             }
         }
 
+        public static bool IsExistingStudent(string? Email)
+        {
+            using (var connection = new NpgsqlConnection(
+                SettingDataAccessConnectionString.ConnectionString))
+            {
+                connection.Open();
+
+                string query = @"
+                    SELECT EXISTS(
+                        SELECT 1
+                        FROM person 
+                        WHERE email = @email
+                    );
+                ";
+
+                using (var command = new NpgsqlCommand(
+                    query,
+                    connection))
+                {
+                    command.Parameters.AddWithValue("@email", Email ?? (object)DBNull.Value);
+
+                    return Convert.ToBoolean(
+                        command.ExecuteScalar());
+                }
+            }
+        }
+
     public static bool IsExistingStudent(string? FirstName,string? email)
         {
             using (var connection = new NpgsqlConnection(
@@ -333,6 +372,7 @@ namespace DataAccesLayer
        
     public static long? AddNewStudent(StudentDTO student)
     {
+        
         using (var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
         {
             connection.Open();
@@ -423,7 +463,7 @@ namespace DataAccesLayer
 
                          command.Parameters.AddWithValue(
                             "@password",
-                                     student.PassWord ?? (object)DBNull.Value);
+                                                 HashPassword(student.PassWord));
 
                          command.Parameters.AddWithValue(
                             "@pathOfImageProfile",
@@ -540,7 +580,7 @@ namespace DataAccesLayer
 
         }
     
-    public static bool GetStudentByEmail(string email, out StudentDTO? student)
+    public static bool GetStudentByEmail(string? email, out StudentDTO? student)
     {
                student = null;
 
@@ -592,7 +632,9 @@ namespace DataAccesLayer
 
             using (var command = new NpgsqlCommand(query, connection))
             {
-                command.Parameters.AddWithValue("@email", email);
+                command.Parameters.AddWithValue(
+                    "@email",
+                    (object?)email ?? DBNull.Value);
 
                 using (var reader = command.ExecuteReader())
                 {
@@ -714,8 +756,8 @@ namespace DataAccesLayer
                 }
             }
         }
-
         return false;
+
     }
 
     public static bool DeleteStudentById(long id)
@@ -781,6 +823,9 @@ namespace DataAccesLayer
         return false;
     }
 
+    
+   
+    
     }
 }
 
