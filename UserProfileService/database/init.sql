@@ -178,12 +178,6 @@ ALTER TABLE "student"
 
 
 ALTER TABLE "student"
-    ADD CONSTRAINT "interest_foreign"
-    FOREIGN KEY("interest")
-    REFERENCES "interests"("id");
-
-
-ALTER TABLE "student"
     ADD CONSTRAINT "student_fk_info_target_languge_foreign"
     FOREIGN KEY("FK_info_Target_languge")
     REFERENCES "info_Target_languge"("id");

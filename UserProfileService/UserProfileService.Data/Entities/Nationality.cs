@@ -198,7 +198,7 @@ namespace DataAccesLayer
                     {
                         command.Parameters.AddWithValue(
                             "@name",
-                            name);
+                            name ?? (object)DBNull.Value);
 
                         long newId =
                             Convert.ToInt64(

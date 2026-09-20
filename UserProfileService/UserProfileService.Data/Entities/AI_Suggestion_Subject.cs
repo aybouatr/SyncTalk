@@ -10,7 +10,7 @@ namespace DataAccesLayer
         public long Id { get; set; }
         public string? SubjectName { get; set; }
         public MatchInteractionsDTO? MatchInteraction { get; set; }
-        public DateTime? InteractionDate { get; set; }
+        public DateTime? InteractionDate { get; set; } 
 
         public AI_Suggestion_SubjectDTO(long id, string? subjectName, DateTime? interactionDate, MatchInteractionsDTO matchInteractions)
         {
@@ -25,6 +25,11 @@ namespace DataAccesLayer
     {
         public static bool Add_AI_Suggestion_SubjectDTO(ref AI_Suggestion_SubjectDTO? aiSuggestionSubject)
         {
+            if (aiSuggestionSubject == null)
+            {
+                return false;
+            }
+
             try
             {
                 using (var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))

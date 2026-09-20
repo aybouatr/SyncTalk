@@ -137,7 +137,9 @@ namespace DataAccesLayer
                 {
                     try
                     {
-                        command.Parameters.AddWithValue("@InterestName", name);
+                        command.Parameters.AddWithValue(
+                            "@InterestName",
+                            name ?? (object)DBNull.Value);
                         long newId = Convert.ToInt64(command.ExecuteScalar());
                         
                         return  newId;

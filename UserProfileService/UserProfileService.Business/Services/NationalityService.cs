@@ -34,6 +34,11 @@ namespace BusinessLogicLayer
 
         static public bool AddNewNationality(ref NationalityDTO? nationalityDTO)
         {
+                    if (nationalityDTO == null)
+                    {
+                        return false;
+                    }
+
           long newId =  Nationality.AddNewNationality(nationalityDTO.Name);
             if (newId > 0)
             {

@@ -16,8 +16,13 @@ namespace BusinessLogicLayer
 
         public Interest(InterestsDTO? interestDTO)
         {
-            Id = interestDTO?.Id ?? 0;
-            Name = interestDTO?.Name;
+            if (interestDTO == null)
+            {
+                throw new ArgumentNullException(nameof(interestDTO));
+            }
+
+            Id = interestDTO.Id ?? 0;
+            Name = interestDTO.Name;
             ValueToExtractInterests = interestDTO.ValueToExtractInterests;
         }
 

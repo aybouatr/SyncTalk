@@ -6,138 +6,141 @@ class Program
 {
     static void Main(string[] args)
     {
-        Console.WriteLine("===== AI SUGGESTION SUBJECT TEST =====");
+        Console.WriteLine("===== MESSAGES TESTS =====");
 
-        // ==========================================
-        // 1. GET MATCH INTERACTION
-        // ==========================================
+        long senderId = 1;
+        long conversationId = 2;
+        long messageId = 0;
 
-        long matchInteractionId = 1;
+        Console.WriteLine("\n--- AddMessage ---");
 
-        bool matchFound = MatchInteractions.GetMatchInteractionsById(matchInteractionId, out MatchInteractionsDTO? matchInteraction);
+        bool added = Messages.AddMessage(
+            senderId,
+            conversationId,
+            "Hello, this is a test message."
+        );
 
-        if (!matchFound || matchInteraction == null)
+        Console.WriteLine($"AddMessage result: {added}");
+
+        if (!added)
         {
-            Console.WriteLine($"Match interaction with ID {matchInteractionId} was not found.");
+            Console.WriteLine("Failed to add message.");
             return;
         }
 
-        Console.WriteLine("\n===== MATCH INTERACTION FOUND =====");
-        Console.WriteLine($"ID: {matchInteraction.Id}");
-        Console.WriteLine($"Student ID: {matchInteraction.StudentId}");
-        Console.WriteLine($"Matched Student ID: {matchInteraction.MatchedStudentId}");
+        Console.WriteLine("\n--- GetAllMessagesByConversation ---");
 
-
-        // ==========================================
-        // 2. ADD AI SUGGESTION SUBJECT
-        // ==========================================
-
-        AI_Suggestion_SubjectDTO? newSubject = new AI_Suggestion_SubjectDTO(-1, "Learning English Together", DateTime.Now, matchInteraction);
-
-        bool added = AI_Suggestion_Subject.Add_AI_Suggestion_SubjectDTO(ref newSubject);
-
-        if (!added || newSubject == null)
+        if (Messages.GetAllMessagesByConversation(
+            conversationId,
+            out List<MessagesDTO> conversationMessages))
         {
-            Console.WriteLine("\nFailed to add AI suggestion subject.");
-            return;
-        }
+            Console.WriteLine($"Found {conversationMessages.Count} message(s)");
 
-        Console.WriteLine("\n===== AI SUGGESTION SUBJECT ADDED =====");
-
-        Console.WriteLine($"ID: {newSubject.Id}");
-        Console.WriteLine($"Subject: {newSubject.SubjectName}");
-        Console.WriteLine($"Interaction Date: {newSubject.InteractionDate}");
-
-        if (newSubject.MatchInteraction != null)
-        {
-            Console.WriteLine($"Match Interaction ID: {newSubject.MatchInteraction.Id}");
-            Console.WriteLine($"Student ID: {newSubject.MatchInteraction.StudentId}");
-            Console.WriteLine($"Matched Student ID: {newSubject.MatchInteraction.MatchedStudentId}");
-        }
-
-
-        // ==========================================
-        // 3. UPDATE
-        // ==========================================
-
-        newSubject.SubjectName = "Practicing French Conversation";
-        newSubject.InteractionDate = DateTime.Now.AddDays(1);
-
-        bool updated = AI_Suggestion_Subject.Update_AI_Suggestion_SubjectDTO(newSubject);
-
-        if (updated)
-        {
-            Console.WriteLine("\n===== AI SUGGESTION SUBJECT UPDATED =====");
-
-            Console.WriteLine($"ID: {newSubject.Id}");
-            Console.WriteLine($"New Subject: {newSubject.SubjectName}");
-            Console.WriteLine($"New Interaction Date: {newSubject.InteractionDate}");
+            foreach (MessagesDTO message in conversationMessages)
+            {
+                Console.WriteLine(
+                    $"Message ID: {message.Id}, " +
+                    $"Sender: {message.SenderId}, " +
+                    $"Conversation: {message.ConversationId}, " +
+                    $"Message: {message.Message}"
+                );
+            }
         }
         else
         {
-            Console.WriteLine("\nFailed to update AI suggestion subject.");
+            Console.WriteLine("Failed to get conversation messages.");
         }
 
+        Console.WriteLine("\n--- GetAllMessagesBySender ---");
 
-        // ==========================================
-        // 4. GET BY MATCH INTERACTION ID
-        // ==========================================
-
-        bool found = AI_Suggestion_Subject.Get_AI_Suggestion_SubjectDTO_MatchInteractions_Id(matchInteractionId, out List<AI_Suggestion_SubjectDTO>? subjects);
-
-        if (found && subjects != null)
+        if (Messages.GetAllMessagesBySender(
+            senderId,
+            out List<MessagesDTO> senderMessages))
         {
-            Console.WriteLine("\n===== AI SUGGESTION SUBJECTS =====");
+            Console.WriteLine($"Found {senderMessages.Count} message(s)");
 
-            if (subjects.Count == 0)
+            foreach (MessagesDTO message in senderMessages)
             {
-                Console.WriteLine("No subjects found for this match interaction.");
+                Console.WriteLine(
+                    $"Message ID: {message.Id}, " +
+                    $"Sender: {message.SenderId}, " +
+                    $"Conversation: {message.ConversationId}, " +
+                    $"Message: {message.Message}"
+                );
+            }
+        }
+        else
+        {
+            Console.WriteLine("Failed to get sender messages.");
+        }
+
+        Console.WriteLine("\n--- GetMessageById ---");
+
+        if (Messages.GetAllMessagesByConversation(
+            conversationId,
+            out List<MessagesDTO> messageList)
+            && messageList.Count > 0)
+        {
+            messageId = messageList[messageList.Count - 1].Id;
+
+            if (Messages.GetMessageById(
+                messageId,
+                out MessagesDTO? message))
+            {
+                Console.WriteLine(
+                    $"Message ID: {message!.Id}, " +
+                    $"Sender: {message.SenderId}, " +
+                    $"Conversation: {message.ConversationId}, " +
+                    $"Message: {message.Message}"
+                );
             }
             else
             {
-                foreach (AI_Suggestion_SubjectDTO subject in subjects)
-                {
-                    Console.WriteLine("------------------------------");
-                    Console.WriteLine($"ID: {subject.Id}");
-                    Console.WriteLine($"Subject: {subject.SubjectName}");
-                    Console.WriteLine($"Interaction Date: {subject.InteractionDate}");
-
-                    if (subject.MatchInteraction != null)
-                    {
-                        Console.WriteLine($"Match Interaction ID: {subject.MatchInteraction.Id}");
-                        Console.WriteLine($"Student ID: {subject.MatchInteraction.StudentId}");
-                        Console.WriteLine($"Matched Student ID: {subject.MatchInteraction.MatchedStudentId}");
-                    }
-                }
+                Console.WriteLine("Message not found.");
             }
+
+            Console.WriteLine("\n--- UpdateMessage ---");
+
+            bool updated = Messages.UpdateMessage(
+                messageId,
+                "Updated test message."
+            );
+
+            Console.WriteLine($"UpdateMessage result: {updated}");
+
+            if (updated &&
+                Messages.GetMessageById(
+                    messageId,
+                    out MessagesDTO? updatedMessage))
+            {
+                Console.WriteLine(
+                    $"Updated message: {updatedMessage!.Message}"
+                );
+            }
+
+            Console.WriteLine("\n--- DeleteMessage ---");
+
+            // bool deleted = Messages.DeleteMessage(messageId);
+
+            // Console.WriteLine($"DeleteMessage result: {deleted}");
+
+            // if (Messages.GetMessageById(
+            //     messageId,
+            //     out MessagesDTO? deletedMessage))
+            // {
+            //     Console.WriteLine("Message still exists.");
+            // }
+            // else
+            // {
+            //     Console.WriteLine("Message deleted successfully.");
+            // }
         }
         else
         {
-            Console.WriteLine("\nFailed to retrieve AI suggestion subjects.");
+            Console.WriteLine("No message found for testing GetMessageById.");
         }
 
-
-        // ==========================================
-        // 5. DELETE
-        // ==========================================
-
-        bool deleted = AI_Suggestion_Subject.Delete_AI_Suggestion_SubjectDTO(newSubject.Id);
-
-        if (deleted)
-        {
-            Console.WriteLine("\n===== AI SUGGESTION SUBJECT DELETED =====");
-            Console.WriteLine($"Subject with ID {newSubject.Id} was deleted successfully.");
-        }
-        else
-        {
-            Console.WriteLine("\nFailed to delete AI suggestion subject.");
-        }
-
-
-        // ==========================================
-        // FINISHED
-        // ==========================================
-
-        Console.WriteLine("\n===== TEST FINISHED =====");
+        Console.WriteLine("\n===== TESTS FINISHED =====");
     }
 }
+
