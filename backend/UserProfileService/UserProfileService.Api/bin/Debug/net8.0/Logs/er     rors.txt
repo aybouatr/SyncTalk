@@ -1,0 +1,170 @@
+[2026-09-11 17:20:53] DATA ERROR: System.InvalidOperationException: Level language  does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 344
+----------------------------------------
+     [2026-09-11 17:20:54] DATA ERROR: System.InvalidOperationException: Level language  does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 344
+----------------------------------------
+     [2026-09-11 17:35:53] DATA ERROR: System.InvalidOperationException: Level language  does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student)
+----------------------------------------
+     [2026-09-11 17:36:27] DATA ERROR: System.InvalidOperationException: Level language  does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student)
+----------------------------------------
+     [2026-09-11 17:38:10] DATA ERROR: Npgsql.PostgresException (0x80004005): 23503: insert or update on table "person" violates foreign key constraint "person_native_language_foreign"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.<ReadMessage>g__ReadMessageSequential|49_0(NpgsqlConnector connector, Boolean async)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar(Boolean async, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar()
+   at DataAccesLayer.Person.AddNewPerson(PersonDTO person, NpgsqlTransaction transaction, NpgsqlConnection connection)
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student)
+  Exception data:
+    Severity: ERROR
+    SqlState: 23503
+    MessageText: insert or update on table "person" violates foreign key constraint "person_native_language_foreign"
+    Detail: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+    SchemaName: public
+    TableName: person
+    ConstraintName: person_native_language_foreign
+    File: ri_triggers.c
+    Line: 2608
+    Routine: ri_ReportViolation
+----------------------------------------
+     [2026-09-13 06:46:50] DATA ERROR: System.InvalidOperationException: Native language Frence does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 339
+----------------------------------------
+     [2026-09-13 06:48:15] DATA ERROR: Npgsql.PostgresException (0x80004005): 42703: column "pathofimageprofile" of relation "student" does not exist
+
+POSITION: 215
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult()
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar(Boolean async, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar()
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 428
+  Exception data:
+    Severity: ERROR
+    SqlState: 42703
+    MessageText: column "pathofimageprofile" of relation "student" does not exist
+    Position: 215
+    File: parse_target.c
+    Line: 1066
+    Routine: checkInsertTargets
+----------------------------------------
+     [2026-09-13 06:48:56] DATA ERROR: Npgsql.PostgresException (0x80004005): 42703: column "pathofimageprofile" of relation "student" does not exist
+
+POSITION: 215
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult()
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar(Boolean async, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar()
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 428
+  Exception data:
+    Severity: ERROR
+    SqlState: 42703
+    MessageText: column "pathofimageprofile" of relation "student" does not exist
+    Position: 215
+    File: parse_target.c
+    Line: 1066
+    Routine: checkInsertTargets
+----------------------------------------
+     [2026-09-13 06:51:04] DATA ERROR: Npgsql.PostgresException (0x80004005): 42703: column "pathofimageprofile" of relation "student" does not exist
+
+POSITION: 215
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult()
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar(Boolean async, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar()
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 428
+  Exception data:
+    Severity: ERROR
+    SqlState: 42703
+    MessageText: column "pathofimageprofile" of relation "student" does not exist
+    Position: 215
+    File: parse_target.c
+    Line: 1066
+    Routine: checkInsertTargets
+----------------------------------------
+     [2026-09-13 07:25:06] DATA ERROR: Npgsql.PostgresException (0x80004005): 23503: insert or update on table "student" violates foreign key constraint "interest_foreign"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.<ReadMessage>g__ReadMessageSequential|49_0(NpgsqlConnector connector, Boolean async)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult()
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar(Boolean async, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteScalar()
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student)
+  Exception data:
+    Severity: ERROR
+    SqlState: 23503
+    MessageText: insert or update on table "student" violates foreign key constraint "interest_foreign"
+    Detail: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+    SchemaName: public
+    TableName: student
+    ConstraintName: interest_foreign
+    File: ri_triggers.c
+    Line: 2608
+    Routine: ri_ReportViolation
+----------------------------------------
+     [2026-09-20 21:51:44] DATA ERROR: System.InvalidOperationException: Native language deault does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 388
+----------------------------------------
+     [2026-09-20 21:52:54] DATA ERROR: System.InvalidOperationException: Native language Arabic does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 388
+----------------------------------------
+     [2026-09-20 21:55:14] DATA ERROR: System.InvalidOperationException: Nationality dfault does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 397
+----------------------------------------
+     [2026-09-20 21:55:50] DATA ERROR: System.InvalidOperationException: Nationality Moroccan does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 397
+----------------------------------------
+     [2026-09-20 21:56:17] DATA ERROR: System.InvalidOperationException: Nationality Morocco does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 397
+----------------------------------------
+     [2026-09-20 21:57:20] DATA ERROR: System.InvalidOperationException: Nationality Morocco does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 397
+----------------------------------------
+     [2026-09-20 23:55:23] DATA ERROR: System.InvalidOperationException: Nationality dfault does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 397
+----------------------------------------
+     [2026-09-21 00:07:15] DATA ERROR: System.InvalidOperationException: Nationality dfault does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 397
+----------------------------------------
+     [2026-09-21 00:09:19] DATA ERROR: System.InvalidOperationException: Nationality dfault does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 397
+----------------------------------------
+     [2026-09-21 00:17:46] DATA ERROR: System.InvalidOperationException: Native language deault does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 388
+----------------------------------------
+     [2026-09-21 00:18:54] DATA ERROR: System.InvalidOperationException: Nationality dfault does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 397
+----------------------------------------
+     [2026-09-21 00:19:15] DATA ERROR: System.InvalidOperationException: Nationality dfault does not exist.
+   at DataAccesLayer.Student.AddNewStudent(StudentDTO student) in /src/UserProfileService.Data/Entities/Student.cs:line 397
+----------------------------------------
+     

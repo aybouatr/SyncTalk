@@ -52,7 +52,7 @@ shell:
 		exit 1; \
 	fi; \
 	echo "$(GREEN)Entering $$service...$(RESET)"; \
-	$(DOCKER_COMPOSE) exec "$$service" bash
+	$(DOCKER_COMPOSE) exec "$$service" sh
 
 clean:
 	docker system prune -f

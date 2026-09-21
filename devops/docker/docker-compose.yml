@@ -4,13 +4,88 @@ services:
     container_name: nginx
     build: ../nginx
     ports:
-      - 8080:80
+      - "8080:80"
+    depends_on:
+      - auth-service
+      - profile-service
+      - matching-service
     networks:
-      - frontend
-  # frontend:
-  #   image: nginx
-  #   container_name: nginx
+      - app-network
 
+  auth-service:
+    image: nginx:alpine
+    container_name: auth-service
+    ports:
+      - "8000:80"
+    networks:
+      - app-network
+    command: >
+      sh -c "mkdir -p /usr/share/nginx/html &&
+      echo 'Auth service ready' > /usr/share/nginx/html/index.html &&
+      nginx -g 'daemon off;'"
+
+  profile-service:
+    build:
+      context: ../../backend/UserProfileService
+      dockerfile: Dockerfile.dev
+    container_name: profile-service
+    ports:
+      - "8081:8080"
+      - "8444:8443"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_HTTPS_PORTS: 8443
+      CERT_PASSWORD: "YourPassword123"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/aspnetapp.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: "YourPassword123"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../../backend/UserProfileService:/src
+      - https_certificate:/https
+    networks:
+      - app-network
+
+  matching-service:
+    image: nginx:alpine
+    container_name: matching-service
+    ports:
+      - "8001:80"
+    networks:
+      - app-network
+    command: >
+      sh -c "mkdir -p /usr/share/nginx/html &&
+      echo 'Matching service ready' > /usr/share/nginx/html/index.html &&
+      nginx -g 'daemon off;'"
+
+  postgres:
+    image: postgres:16
+    container_name: user-profile-postgres
+    environment:
+      POSTGRES_DB: userprofiledb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+    ports:
+      - "5433:5432"
+    volumes:
+      - ../../backend/UserProfileService/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ../../backend/UserProfileService/database/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d userprofiledb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
 
 networks:
-  frontend:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  https_certificate:
