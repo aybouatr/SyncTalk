@@ -1,32 +1,3 @@
-# ft_transcendence
-
-Hey team,
-
-To keep our work organized and `main` stable, please follow this branching workflow:
-
-**Branch naming:** `feature/<feature-name>` or `service/<service-name>` or `docs/update-readme`
-Examples:
-- feature/auth
-- feature/matching
-- feature/chat
-- feature/notification
-
-**Workflow:**
-1. Pull the latest `main` before creating your branch
-2. Create your branch: `git switch -c feature/your-feature`
-3. Work and commit with clear messages (e.g., "Add login validation logic")
-4. Push your branch: `git push -u origin feature/your-feature`
-5. Open a Pull Request (PR) into `main`
-6. Wait for review and approval before merging
-
-⚠️ Please do not push directly to `main`.
-
-This keeps our history clean and makes collaboration easier for everyone.
-
-## Status
-Project is in early setup stage. Tech stack, services, and CI/CD
-will be defined as the team progresses.
-
 ## Docker and microservice routing setup
 The project uses one Docker Compose stack and Nginx as the public entry point.
 
@@ -101,3 +72,77 @@ Access points:
 
 ### Current service note
 The repo currently contains the user profile backend as the main app service, while auth and matching are scaffolded as placeholders behind Nginx. These are ready to be replaced by real service implementations later. The `register` recommendation above is an API design direction, not an endpoint currently provided by the placeholder auth service.
+
+## Test the API
+
+Start the stack before running the requests below:
+
+```bash
+make build
+make up
+make ps
+```
+
+The public gateway listens on `http://localhost:8080`. Use `-i` with `curl` to
+show the HTTP status and response headers.
+
+### Check the services
+
+The profile service does not currently expose a dedicated health endpoint. A
+reference-data request is a simple way to verify that Nginx, the API, and the
+database are reachable:
+
+```bash
+curl -i "http://localhost:8080/api/profile/api/Interest/GetAllInterests"
+curl -i "http://localhost:8080/api/profile/api/Nationality/GetAllNationalities"
+```
+
+### Create a student profile
+
+`AddNewStudent` is currently anonymous, so it can be tested without a token.
+Use a new email each time to avoid violating database constraints:
+
+```bash
+curl -i -X POST "http://localhost:8080/api/profile/Student/AddNewStudent" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "firstName": "Test",
+    "lastName": "Student",
+    "dateOfBirth": "2000-01-15T00:00:00Z",
+    "nativeLanguage": "English",
+    "levelTargetLanguage": "Intermediate",
+    "targetLanguage": "English",
+    "nationality": "France",
+    "phoneNumber": "+33123456789",
+    "email": "test-student-001@example.com",
+    "password": "123456",
+    "interest": 0
+  }'
+```
+
+A successful insert returns `200 OK`. The request must use values that already
+exist in the database for `nationality`, `nativeLanguage`, `targetLanguage`,
+and `levelTargetLanguage`.
+
+### Call protected endpoints
+
+Student listing and lookup require a JWT whose role is `Student`. Once an auth
+service returns a token, store it in an environment variable and call the
+endpoint as follows:
+
+```bash
+export TOKEN="paste-the-jwt-token-here"
+
+curl -i "http://localhost:8080/api/profile/Student/GetAllStudents" \
+  -H "Authorization: Bearer $TOKEN"
+
+curl -i "http://localhost:8080/api/profile/Student/GetStudentById?id=1" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The current `auth-service` and `matching-service` containers are Nginx
+placeholders, not implemented APIs. Therefore login and match requests cannot
+be tested end to end until those services are replaced with their real
+implementations. For interactive testing of the profile service in development,
+open `http://localhost:8081/swagger` directly after the profile container is
+running.
