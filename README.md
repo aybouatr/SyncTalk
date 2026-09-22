@@ -58,6 +58,26 @@ POST /api/auth/register
 
 The created account can still receive the `Student` role and have a student profile internally. This keeps the API aligned with authentication terminology and leaves room for other account types such as admins or teachers. Until that endpoint is implemented, clients should use the existing `POST /api/profile/Student/AddNewStudent` endpoint.
 
+### Message for Ayoub's team
+
+Hi Ayoub's team, I was thinking about separating authentication from the
+`UserProfileService`. What do you think? The Auth service could own
+registration, login, password verification, JWT creation, refresh tokens, and
+authentication-related errors. The UserProfile service could continue to own
+student profile data, interests, languages, nationalities, and profile updates.
+
+The public contract should be:
+
+```text
+POST /api/auth/register
+POST /api/auth/login
+```
+
+After login, the Auth service returns a JWT. The client sends that token to
+protected UserProfile endpoints through Nginx. This separation prevents the
+profile service from becoming responsible for account authentication and leaves
+room for other account types such as admins or teachers.
+
 ### Run the stack
 ```bash
 cd /home/eazmir/Desktop/ft_transcendence
