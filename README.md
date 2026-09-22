@@ -146,3 +146,141 @@ be tested end to end until those services are replaced with their real
 implementations. For interactive testing of the profile service in development,
 open `http://localhost:8081/swagger` directly after the profile container is
 running.
+
+## Authentication service container
+
+The project currently has one real .NET container, `profile-service`. The
+`auth-service` container is still an Nginx placeholder. The existing login
+business logic is located in the profile backend, but it should be moved into a
+dedicated Auth API before exposing public authentication routes.
+
+### Target Auth API structure
+
+Create a separate ASP.NET project with a structure similar to:
+
+```text
+backend/AuthService/
+  AuthService.Api/
+  AuthService.Business/
+  AuthService.Data/
+  Dockerfile
+```
+
+The Auth API should expose routes without the public `/api/auth/` prefix:
+
+```csharp
+[ApiController]
+[Route("")]
+public class AuthController : ControllerBase
+{
+    [HttpPost("register")]
+    public IActionResult Register(...) { ... }
+
+    [HttpPost("login")]
+    public IActionResult Login(...) { ... }
+}
+```
+
+The public endpoints will then be:
+
+```text
+POST http://localhost:8080/api/auth/register
+POST http://localhost:8080/api/auth/login
+```
+
+### Auth service in Docker Compose
+
+Replace the placeholder `auth-service` definition in
+`devops/docker/docker-compose.yml` with the real .NET service:
+
+```yaml
+auth-service:
+  build:
+    context: ../../backend/AuthService
+    dockerfile: Dockerfile
+  container_name: auth-service
+  expose:
+    - "8080"
+  environment:
+    ASPNETCORE_URLS: http://+:8080
+    ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD"
+  depends_on:
+    postgres:
+      condition: service_healthy
+  networks:
+    - app-network
+```
+
+The Auth service Dockerfile should publish and run the API on port `8080`:
+
+```dockerfile
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY . .
+RUN dotnet restore AuthService.Api/AuthService.Api.csproj
+RUN dotnet publish AuthService.Api/AuthService.Api.csproj \
+    -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish .
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "AuthService.Api.dll"]
+```
+
+### Nginx routing
+
+Configure `devops/nginx/config/nginx.conf` so Nginx removes `/api/auth/` and
+forwards the remaining path to the Auth API:
+
+```nginx
+location /api/auth/ {
+    proxy_pass http://auth-service:8080/;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+The forwarding works as follows:
+
+```text
+/api/auth/register -> http://auth-service:8080/register
+/api/auth/login    -> http://auth-service:8080/login
+```
+
+Start the complete stack with:
+
+```bash
+docker compose -f devops/docker/docker-compose.yml up --build
+```
+
+Then test the public gateway with:
+
+```bash
+curl -i -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"123456"}'
+
+curl -i -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"123456"}'
+```
+
+The login response should contain a JWT. Send it to protected profile routes:
+
+```bash
+export TOKEN="paste-the-jwt-token-here"
+curl -i http://localhost:8080/api/profile/Student/GetAllStudents \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Until the Auth API is created, `/api/auth/*` still points to the placeholder
+container. The existing profile registration endpoint remains:
+
+```text
+POST http://localhost:8080/api/profile/Student/AddNewStudent
+```
