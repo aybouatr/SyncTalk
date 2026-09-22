@@ -58,9 +58,9 @@ POST /api/auth/register
 
 The created account can still receive the `Student` role and have a student profile internally. This keeps the API aligned with authentication terminology and leaves room for other account types such as admins or teachers. Until that endpoint is implemented, clients should use the existing `POST /api/profile/Student/AddNewStudent` endpoint.
 
-### Message for Ayoub's team
+### Message for Ayoub
 
-Hi Ayoub's team, I was thinking about separating authentication from the
+Hi Ayoub, I was thinking about separating authentication from the
 `UserProfileService`. What do you think? The Auth service could own
 registration, login, password verification, JWT creation, refresh tokens, and
 authentication-related errors. The UserProfile service could continue to own
