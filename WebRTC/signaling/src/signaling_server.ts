@@ -13,29 +13,46 @@ const io = new Server(httpServer, {
     });
 
 interface Room {
-    userAid: String;
-    userBid: String;
+    userAId: string;
+    userBId: string;
 }
 
-const onlineUsers = new Map<String, String>();
-const rooms = new Map<String, String>();
+const onlineUsers = new Map<string, string>();
+const rooms = new Map<string, Room>();
 
-const generateRoomId = (pairsId: Room) => `room-${pairsId.userAid}-${pairsId.userBid}`;
+const generateRoomId = (pairsId: Room) => `room-${pairsId.userAId}-${pairsId.userBId}`;
 
 app.post("/internal/match-created", (req: Request, res: Response) => {
-    const {userAid, userBid} = req.body;
+    const {userAId, userBId} = req.body;
 
-    if (!userAid || !userBid) {
+    if (!userAId || !userBId) {
         return res.status(400).json({error : "Invalid payload structure"});
     }
 
-    const RoomId = generateRoomId({userAid, userBid});
+    const roomId = generateRoomId({userAId, userBId});
 
-    const socketAid = onlineUsers.get(userAid);
-    const socketBid = onlineUsers.get(userBid);
+    rooms.set(roomId, {userAId, userBId});
 
-    io.to(socketAid).emit('match-found', `{RoomId: ${RoomId}}`);
-    io.to(socketBid).emit('match-found', `{RoomId: ${RoomId}}`);
+    const socketAid = onlineUsers.get(userAId);
+    const socketBid = onlineUsers.get(userBId);
+
+    if (socketAid) {
+        const sock_clientA = io.sockets.sockets.get(socketAid);
+        if (sock_clientA) {
+            sock_clientA.join(roomId);
+        }
+        io.to(socketAid).emit('match-found', { roomId });
+        io.to(socketAid).emit('status', `roomid is ${roomId}`);
+    }
+    if (socketBid) {
+        const sock_clientB = io.sockets.sockets.get(socketBid);
+        if (sock_clientB) {
+            sock_clientB.join(roomId);
+        }
+        io.to(socketBid).emit('match-found', { roomId }); 
+        io.to(socketBid).emit('status', `roomid is ${roomId}`);
+    }
+
 
     res.status(201).json({ message: "Match processed successfully" });
 });
@@ -43,24 +60,48 @@ app.post("/internal/match-created", (req: Request, res: Response) => {
 io.on('connection', (socket: Socket) => {
     console.log(`user connected user id is ${socket.id}`);
 
-    socket.on('register', (userId: String) => {
-        console.log(`user ${userId} has been successfully registered`);
-        onlineUsers.set(userId, socket.id);
-        socket.emit('status', 'waiting for match to found ...');
+    socket.on('register', (data : { userId: string }) => {
+        console.log(`user ${data.userId} has been successfully registered`);
+        onlineUsers.set(data.userId, socket.id);
+        socket.emit('status', `user ${socket.id} waiting for match to found ...`);
     });
 
-    socket.on('webrtc-offer', () => {
 
-    })
-
-    socket.on('webrtc-answer', () => {
-
+    socket.on('chat-test', (data: { roomId : string, msg : string }) => {
+        if (!data.roomId) {
+            console.log('umdifind');
+            return ;
+        }
+        console.log(`server recieve room id ${data.roomId}`);
+        socket.to(data.roomId).emit('chat-test' ,data.msg);
     });
 
-    socket.on('webrtc-condidate', () => {
-
+    socket.on('webrtc-offer', (data: { roomId: string; Offer: any }) => {
+        socket.to(data.roomId).emit('webrtc-offer', {
+            Offer : data.Offer,
+            SenderId : socket.id
+        });
     });
 
+    socket.on('webrtc-answer', (data: { roomId: string, Answer : any}) => {
+        socket.to(data.roomId).emit('webrtc-answer', {
+            Answer : data.Answer,
+            SenderId : socket.id
+        });
+    });
+
+    socket.on('webrtc-ice-condidate', (data: {roomId: string, Ice: any}) => {
+        socket.to(data.roomId).emit('webrtc-ice-condidate', {
+            Ice : data.Ice,
+            SenderId : socket.id
+        });
+    });
+
+    socket.on('disconnect', (userId : string) => {
+        console.log(`user ${socket.id} disconnected`);
+        onlineUsers.delete(userId);
+        // i have to call saad's api to tell him that this user avialable for another match (add it to the waiting room again) 
+    });
 });
 
 const PORT = 8080;

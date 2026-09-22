@@ -8,4 +8,4 @@ COPY ./config/turnserver.conf.template /etc/coturn/turnserver.conf.template
 COPY ./tools/entrypoint.sh .
 RUN chmod +x entrypoint.sh
 
-ENTRYPOINT ["/entrypoint.sh"]
+ENTRYPOINT ["./entrypoint.sh"]

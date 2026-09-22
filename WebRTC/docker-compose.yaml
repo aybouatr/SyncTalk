@@ -5,8 +5,6 @@ services:
     container_name: coturn-server
     restart: unless-stopped
     network_mode: host
-    env_file:
-      - ./coturn/.env
 
   signaling:
     build: ./signaling
@@ -16,7 +14,15 @@ services:
       - signaling-network
     ports:
       - 8080:8080
+    
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - signaling
+    restart: always
 
 networks:
   signaling-network:
-    type: bridge
+    driver: bridge

@@ -1,3 +1,4 @@
+#!/bin/bash
 set -e
 
 export PUBLIC_IP=$(curl -s ifconfig.me)
