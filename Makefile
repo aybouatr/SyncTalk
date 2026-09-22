@@ -33,6 +33,9 @@ logs:
 ps:
 	$(DOCKER_COMPOSE) ps
 
+ps-all:
+	$(DOCKER_COMPOSE) ps -a
+
 shell:
 	@services="$$( $(DOCKER_COMPOSE) ps --services --filter "status=running" )"; \
 	if [ -z "$$services" ]; then \
@@ -55,7 +58,13 @@ shell:
 	$(DOCKER_COMPOSE) exec "$$service" sh
 
 clean:
-	docker system prune -f
-	docker volume prune -f
+	@echo "WARNING: This will permanently delete all unused Docker containers, networks, images, and volumes!"
+	@read -p "Are you sure you want to run this command (yes/no): " choice; \
+	if [ "$$choice" = "yes" ]; then \
+		docker system prune -f; \
+		docker volume prune -f; \
+	else \
+		echo "Operation cancelled."; \
+	fi
 
 .PHONY: help build up down restart logs ps shell clean
