@@ -1,17 +1,47 @@
 using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("AuthLimiter", httpContext =>
+    {
+        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: ip,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 15,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
+    });
+});
 
 builder.Services.AddControllers();
 
-builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("StudentOwnerOrAdmin", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.AddRequirements(new StudentOwnerOrAdminRequirement());
+    });
+});
 
-// swagger + JWT
+builder.Services.AddSingleton<IAuthorizationHandler, StudentOwnerOrAdminHandler>();
+
+builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
 {
@@ -41,8 +71,6 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// CORS
-
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("StudentApiCorsPolicy", policy =>
@@ -57,11 +85,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// JWT Authentication
-
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -74,24 +98,15 @@ builder.Services
             ValidAudience = builder.Configuration["Jwt:Audience"],
 
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(
-                    builder.Configuration["Jwt:SecretKey"]
-                    ?? throw new InvalidOperationException(
-                        "Jwt:SecretKey is not configured.")
+                Encoding.UTF8.GetBytes( builder.Configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException( "Jwt:SecretKey is not configured.")
                 )
-            )
+            ),
+
+            ClockSkew = TimeSpan.Zero
         };
     });
 
-// ============================================================
-// Build application
-// ============================================================
-
 var app = builder.Build();
-
-// ============================================================
-// Swagger
-// ============================================================
 
 if (app.Environment.IsDevelopment())
 {
@@ -99,23 +114,18 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// ============================================================
-// HTTPS
-// HTTP -> HTTPS redirect
-// ============================================================
+// app.UseHttpsRedirection();
 
-app.UseHttpsRedirection();
-
-// middleware
+app.UseRateLimiter();
 
 app.UseCors("StudentApiCorsPolicy");
 
 app.UseAuthentication();
 
-app.UseAuthorization();
 
-// controllers
+app.UseAuthorization();
 
 app.MapControllers();
 
 app.Run();
+

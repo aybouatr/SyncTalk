@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Npgsql;
 using DataAccessLayerSetting;
 using Npgsql;
 

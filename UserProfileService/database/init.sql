@@ -92,7 +92,8 @@ ALTER TABLE "adminer"
 CREATE TABLE "match_interactions"(
     "id" BIGINT GENERATED ALWAYS AS IDENTITY,
     "fr_pair1" BIGINT NOT NULL,
-    "fr_pair2" BIGINT NOT NULL
+    "fr_pair2" BIGINT NOT NULL,
+    "date_matched" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 ALTER TABLE "match_interactions"

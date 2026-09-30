@@ -8,23 +8,28 @@ namespace DataAccesLayer
     {
         public long Id { get; set; }
         public long StudentId { get; set; }
-        public long MatchedStudentId { get; set; }
+        public long HostStudentId { get; set; }
+
+        public DateTime DateMatched { get; set; }
 
         public MatchInteractionsDTO(
             long id,
             long studentId,
-            long matchedStudentId)
+            long HostStudentId,
+            DateTime? dateMatched = null)
         {
-            Id = id;
-            StudentId = studentId;
-            MatchedStudentId = matchedStudentId;
+            this.Id = id;
+            this.StudentId = studentId;
+            this.HostStudentId = HostStudentId;
+            this.DateMatched = dateMatched ?? DateTime.UtcNow; 
         }
 
         public MatchInteractionsDTO()
         {
             Id = -1;
             StudentId = -1;
-            MatchedStudentId = -1;
+            HostStudentId = -1;
+            DateMatched = DateTime.UtcNow;
         }
     }
 
@@ -43,7 +48,7 @@ namespace DataAccesLayer
                 connection.Open();
 
                 string query = @"
-                    SELECT id, fr_pair1, fr_pair2
+                    SELECT id, fr_pair1, fr_pair2, date_matched
                     FROM public.match_interactions
                     WHERE id = @id;
                 ";
@@ -64,7 +69,8 @@ namespace DataAccesLayer
                         new MatchInteractionsDTO(
                             matchId,
                             studentId,
-                            matchedStudentId);
+                            matchedStudentId,
+                            reader.GetDateTime(3));
 
                     return true;
                 }
@@ -160,7 +166,7 @@ namespace DataAccesLayer
             }
         }
 
-        public static bool AddMatchInteractions(ref MatchInteractionsDTO matchInteraction)
+        public static bool AddMatchInteractions(MatchInteractionsDTO matchInteraction)
         {
             try
             {
@@ -172,9 +178,9 @@ namespace DataAccesLayer
 
                 string query = @"
                     INSERT INTO public.match_interactions
-                        (fr_pair1, fr_pair2)
+                        (fr_pair1, fr_pair2, date_matched)
                     VALUES
-                        (@studentId, @matchedStudentId)
+                        (@studentId, @matchedStudentId, @dateMatched)
                     RETURNING id;
                 ";
 
@@ -186,7 +192,10 @@ namespace DataAccesLayer
 
                 command.Parameters.AddWithValue(
                     "@matchedStudentId",
-                    matchInteraction.MatchedStudentId);
+                    matchInteraction.HostStudentId);
+                command.Parameters.AddWithValue(
+                    "@dateMatched",
+                    matchInteraction.DateMatched);
 
                 object? result = command.ExecuteScalar();
 
@@ -207,5 +216,75 @@ namespace DataAccesLayer
 
             return false;
         }
+
+        public static bool GetRecentMatchInteractionsByStudentId(long  studentId,int NumberOfMatched, out List<MatchInteractionsDTO>? matchInteractions)
+        {
+            matchInteractions = new List<MatchInteractionsDTO>();
+
+            try
+            {
+                using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                    SELECT id, fr_pair1, fr_pair2, date_matched
+                    FROM public.match_interactions
+                    WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId
+                    ORDER BY date_matched DESC;
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@studentId", studentId);
+
+                using var reader = command.ExecuteReader();
+                int count = 0;
+                while (reader.Read())
+                {
+                    long matchId = reader.GetInt64(0);
+                    long student1Id = reader.GetInt64(1);
+                    long HostStudentId = reader.GetInt64(2);
+                    DateTime dateMatched = reader.GetDateTime(3);
+                    if (HostStudentId != studentId)
+                    {
+                       long temp = student1Id;
+                       student1Id = HostStudentId;
+                       HostStudentId = temp;
+                    }
+                    else
+                    {
+                        long temp = HostStudentId;
+                        HostStudentId = student1Id;
+                        student1Id = temp;
+                    }
+
+                    MatchInteractionsDTO matchInteraction = new MatchInteractionsDTO(
+                        matchId,
+                        student1Id,
+                        HostStudentId,
+                        dateMatched);
+                    matchInteractions.Add(matchInteraction);
+                    count++;
+                    if (count >= NumberOfMatched)
+                        break; 
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error retrieving recent MatchInteractions by Student ID: {ex.Message}");
+            }
+
+            return false;
+        }
+
+        public static bool IsExistingMatchInteractions(long studentId,long matchedStudentId)
+        {
+            return GetIDByStudentIds(studentId, matchedStudentId, out long matchInteractionId);
+        }
+
     }
 }

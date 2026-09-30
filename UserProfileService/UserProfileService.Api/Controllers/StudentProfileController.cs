@@ -6,41 +6,54 @@ using Microsoft.AspNetCore.Authorization;
 
 
 namespace StudentProfileService.Api.Controllers;
-              
+
 [Authorize]
-[Route("api/[controller]")] 
+[Route("api/[controller]")]
 [ApiController]
 public class StudentController : ControllerBase
-{   
-    [Authorize(Roles = "Student")]
-    // [AllowAnonymous]
-    [HttpGet("GetAllStudents")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public IActionResult GetStudents()
+{
+    private readonly IAuthorizationService authorizationService;
+
+    public StudentController(IAuthorizationService authorizationService)
     {
-        List<StudentResponseDTO>? students = StudentService.GetStudents();
-
-        if (students?.Count > 0)
-        {
-            return Ok(students);
-        }
-
-        return NotFound("No students found.");
+        this.authorizationService = authorizationService;
     }
-    
+
+    // [Authorize(Roles = "Student")]
+    // // [AllowAnonymous]
+    // [HttpGet("GetAllStudents")]
+    // [ProducesResponseType(StatusCodes.Status200OK)]
+    // [ProducesResponseType(StatusCodes.Status404NotFound)]
+    // [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    // [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    // public IActionResult GetStudents()
+    // {
+    //     List<StudentResponseDTO>? students = StudentService.GetStudents();
+
+    //     if (students?.Count > 0)
+    //     {
+    //         return Ok(students);
+    //     }
+
+    //     return NotFound("No students found.");
+    // }
+
     [Authorize(Roles = "Student")]
     [HttpGet("GetStudentById")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult GetStudentById(long id)
+    public async Task<ActionResult> GetStudentById(long id)
     {
         if (id <= 0)
         {
             return BadRequest("Invalid student ID.");
+        }
+
+        var authResult = await authorizationService.AuthorizeAsync(User, id, "StudentOwnerOrAdmin");
+        if (!authResult.Succeeded)
+        {
+            return Forbid();
         }
 
         StudentResponseDTO? student = StudentService.FindSTO(id);
@@ -55,7 +68,7 @@ public class StudentController : ControllerBase
 
     private void UpdateDataInClass(StudentService existingStudent, StudentResponseDTO student)
     {
-    
+
         if (existingStudent == null || student == null)
         {
             throw new ArgumentNullException(nameof(existingStudent), "Existing student cannot be null.");
@@ -81,7 +94,7 @@ public class StudentController : ControllerBase
         {
             existingStudent.Persone.DateOfBirth = student.DateOfBirth.Value;
         }
-       
+
         if (existingStudent.Persone.Nationality != null)
         {
             existingStudent.Persone.Nationality.Name = student.Nationality ?? existingStudent.Persone.Nationality.Name;
@@ -110,19 +123,20 @@ public class StudentController : ControllerBase
 
     }
 
-    [Authorize (Roles = "Admin, Student")]
+    [Authorize(Roles = "Student")]
     [HttpPut("UpdateStudent")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult UpdateStudent(long id, [FromBody] StudentResponseDTO student)
+    public async Task<ActionResult> UpdateStudent(long id, [FromBody] StudentResponseDTO student)
     {
-        
-        if (id <= 0 || student == null || id != student.Id)
+        var authResult = await authorizationService.AuthorizeAsync(User, id, "StudentOwnerOrAdmin");
+        if (!authResult.Succeeded)
         {
-            return BadRequest("Invalid student ID or student data.");
+            return Forbid();
         }
+
 
         StudentService? existingStudent = StudentService.Find(id);
         if (existingStudent == null)
@@ -130,7 +144,7 @@ public class StudentController : ControllerBase
             // Console.WriteLine($"Student with ID {id} not found.");
             return NotFound($"Student with ID {id} not found.");
         }
-        
+
         existingStudent.JoinDate = student.JoinDate;
 
         if (existingStudent.Persone == null)
@@ -148,17 +162,17 @@ public class StudentController : ControllerBase
         }
         catch (Exception ex)
         {
-            
-             string logDirectory = Path.Combine(AppContext.BaseDirectory, "Logs");
-                    Directory.CreateDirectory(logDirectory);
 
-                    string logFile = Path.Combine(logDirectory, "errors.txt");
+            string logDirectory = Path.Combine(AppContext.BaseDirectory, "Logs");
+            Directory.CreateDirectory(logDirectory);
 
-                    System.IO.File.AppendAllText(
-                         logFile,
-                         $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] " +
-                         $"DATA ERROR: {ex}\n" +
-                         "----------------------------------------\n");
+            string logFile = Path.Combine(logDirectory, "errors.txt");
+
+            System.IO.File.AppendAllText(
+                 logFile,
+                 $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] " +
+                 $"DATA ERROR: {ex}\n" +
+                 "----------------------------------------\n");
             return StatusCode(StatusCodes.Status500InternalServerError, $"Error updating student data: {ex.Message}");
         }
 
@@ -167,26 +181,33 @@ public class StudentController : ControllerBase
 
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Student")]
     [HttpDelete("DeleteStudentById")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult DeleteStudent(long id)
+    public async Task<ActionResult> DeleteStudent(long id)
     {
         if (id <= 0)
         {
             return BadRequest("Invalid student ID.");
         }
 
-        if (StudentService.IsExistingStudent(id) == false )
+        if (StudentService.IsExistingStudent(id) == false)
         {
             return NotFound($"Student with ID {id} not found.");
         }
 
         try
         {
+
+            var authResult = await authorizationService.AuthorizeAsync(User, id, "StudentOwnerOrAdmin");
+            if (!authResult.Succeeded)
+            {
+                return Forbid();
+            }
+
             if (StudentService.Delete(id))
             {
                 return Ok($"Student with ID {id} has been deleted successfully.");
@@ -208,7 +229,7 @@ public class StudentController : ControllerBase
         {
             throw new ArgumentNullException(nameof(existingStudent), "Existing student cannot be null.");
         }
-        
+
 
         existingStudent.JoinDate = student.JoinDate;
         existingStudent.interst = student.Interest;
@@ -230,7 +251,7 @@ public class StudentController : ControllerBase
         {
             existingStudent.Persone.DateOfBirth = student.DateOfBirth.Value;
         }
-       
+
         if (existingStudent.Persone.Nationality != null)
         {
             existingStudent.Persone.Nationality.Name = student.Nationality ?? existingStudent.Persone.Nationality.Name;
@@ -259,19 +280,19 @@ public class StudentController : ControllerBase
     }
 
     [AllowAnonymous]
-    [HttpPost("AddNewStudent")]
+    [HttpPost("Register")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public IActionResult AddNewStudent([FromBody] StudentResponseDTO student)
     {
-      
+
         if (student == null)
         {
             return BadRequest("Student data is required.");
         }
-        
+
         StudentService existingStudent = new StudentService();
         try
         {
@@ -290,7 +311,7 @@ public class StudentController : ControllerBase
 
             return StatusCode(500, $"An error occurred while saving the student: {ex.Message}");
         }
-            
+
 
         return StatusCode(StatusCodes.Status500InternalServerError, "Failed to add the student.");
     }

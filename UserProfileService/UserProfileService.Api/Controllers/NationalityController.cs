@@ -9,20 +9,7 @@ namespace NationalityController.Api.Controllers
     [ApiController]
     public class NationalityController : ControllerBase
     {
-        [HttpGet("GetNationalityById")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult GetNationalityById(long id)
-        {
-            if (nationalitY.GetNationalityById(id, out NationalityDTO? nationality))
-            {
-                return Ok(nationality);
-            }
-            else
-            {
-                return NotFound();
-            }
-        }
+
 
         [HttpGet("GetAllNationalities")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -38,20 +25,6 @@ namespace NationalityController.Api.Controllers
         }
 
 
-        [HttpPost("AddNewNationality")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public IActionResult AddNewNationality([FromBody] NationalityDTO? nationalityDTO)
-        {
-            if (nationalityDTO != null && nationalitY.AddNewNationality(ref nationalityDTO))
-            {
-                return Ok(nationalityDTO);
-            }
-            else
-            {
-                return BadRequest("Failed to add new nationality.");
-            }
-        }
-
+       
     }
 }
