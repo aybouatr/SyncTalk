@@ -1,46 +1,43 @@
-import React from 'react';
-import { twMerge } from 'tailwind-merge'; // 1. Import twMerge
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { twMerge } from 'tailwind-merge';
 
-export default function Button({
-  children,
-  variant = 'primary', // primary, secondary, outline, danger
-  size = 'md',         // sm, md, lg
-  isLoading = false,
-  onClick,
-  className = '',
-  ...props
-}) {
-  // Base styles applied to all buttons
-  const baseStyles = "font-medium rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100";
+type Variant = 'primary' | 'secondary' | 'outline' | 'danger';
+type Size = 'sm' | 'md' | 'lg';
 
-  // Variant styles
-  const variants = {
-    primary: "bg-white text-blue-600 hover:bg-blue-50 shadow-md",
-    secondary: "bg-blue-700/50 hover:bg-blue-700/80 text-white border border-white/20 backdrop-blur-sm",
-    outline: "border-2 border-blue-600 text-blue-600 hover:bg-blue-50",
-    danger: "bg-rose-600 hover:bg-rose-500 text-white shadow-md"
-  };
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  children?: ReactNode;
+  variant?: Variant;
+  size?: Size;
+  isLoading?: boolean;
+}
 
-  // Size styles
-  const sizes = {
-    sm: "px-3 py-1.5 text-xs",
-    md: "px-5 py-2.5 text-sm",
-    lg: "px-7 py-3.5 text-base"
-  };
+const variants: Record<Variant, string> = {
+  primary: 'bg-blue-600 text-white hover:bg-blue-700',
+  secondary: 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+  outline: 'border border-slate-300 text-slate-700 hover:bg-slate-50',
+  danger: 'bg-red-50 text-red-600 hover:bg-red-100',
+};
 
-  // 2. Use twMerge to combine and intelligently resolve styling conflicts
-  const buttonStyles = twMerge(baseStyles, variants[variant], sizes[size], className);
+const sizes: Record<Size, string> = {
+  sm: 'px-3 py-1.5 text-sm',
+  md: 'px-4 py-2.5 text-sm',
+  lg: 'px-6 py-3 text-base',
+};
 
+export default function Button({children, variant = 'primary', size = 'md', isLoading = false, className = '', disabled, ...props}: ButtonProps) {
   return (
     <button
-      onClick={onClick}
-      disabled={isLoading || props.disabled}
-      className={buttonStyles}
+      disabled={disabled || isLoading}
+      className={twMerge('inline-flex items-center justify-center gap-2 rounded-lg font-semibold cursor-pointer transition-all duration-150 enabled:active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed',
+        variants[variant],
+        sizes[size],
+        className
+      )}
       {...props}
     >
-      {isLoading ? (
+      {isLoading && (
         <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-      ) : null}
+      )}
       {children}
     </button>
   );

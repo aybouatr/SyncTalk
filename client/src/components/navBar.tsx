@@ -1,5 +1,6 @@
 import { useState, useRef, useLayoutEffect } from 'react';
 import logo from '../assets/logo.svg';
+import OnlineStatusBadge from '../components/OnlineStatusBadge'
 
 const links = [
     { id: 'Home', label: 'Home', href: '#Home' },
@@ -8,7 +9,8 @@ const links = [
     { id: 'RecentPartners', label: 'Recent Partners', href: '#RecentPartners' },
 ];
 
-function Navbar() {
+
+export default function NavBar() {
     const [activeLink, setActiveLink] = useState('Home');
     const [pillStyle, setPillStyle] = useState({ width: 0, transform: 'translateX(0px)' });
     const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
@@ -56,12 +58,8 @@ function Navbar() {
                     </span>
                 </a>
 
-                <div className='flex items-center space-x-2 rounded-full px-3 py-1 bg-green-50 border border-green-200 shadow-xs'>
-                    <span className="w-2.5 h-2.5 bg-green-600 rounded-full inline-block animate-pulse"></span>
-                    <span className='text-xs font-medium text-green-800 whitespace-nowrap'>
-                        142 active peers online
-                    </span>
-                </div>
+                <OnlineStatusBadge/>
+
             </div>
 
             {/* Middle: Sliding Pill Navigation Bar */}
@@ -97,5 +95,3 @@ function Navbar() {
         </nav>
     );
 }
-
-export default Navbar;
