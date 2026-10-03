@@ -1,97 +1,58 @@
-import { useState, useRef, useLayoutEffect } from 'react';
-import logo from '../assets/logo.svg';
+import logo from '../assets/logo.svg'
 import OnlineStatusBadge from '../components/OnlineStatusBadge'
+import { Link, NavLink } from 'react-router-dom'
 
 const links = [
-    { id: 'Home', label: 'Home', href: '#Home' },
-    { id: 'AudioCheck', label: 'Audio & Video Check', href: '#AudioCheck' },
-    { id: 'MyProgress', label: 'My Progress', href: '#MyProgress' },
-    { id: 'RecentPartners', label: 'Recent Partners', href: '#RecentPartners' },
-];
+  { to: '/',                label: 'Home',                end: true },
+  { to: '/device-check',    label: 'Audio & Video Check' },
+  { to: '/progress',        label: 'My Progress' },
+  { to: '/recent-partners', label: 'Recent Partners' },
+]
 
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+    isActive ? 'bg-indigo-100 text-indigo-900' : 'text-slate-600 hover:text-indigo-700'
+  }`
 
 export default function NavBar() {
-    const [activeLink, setActiveLink] = useState('Home');
-    const [pillStyle, setPillStyle] = useState({ width: 0, transform: 'translateX(0px)' });
-    const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  return (
+    <nav className="flex items-center justify-between border-b border-gray-100 bg-white px-8 py-3 shadow-md">
+      {/* left: logo + online badge */}
+      <div className="flex items-center space-x-4">
+        <Link to="/" className="group flex items-center gap-2">
+          <img
+            src={logo}
+            alt="Synctalk Logo"
+            className="size-8 transition-transform duration-200 group-hover:scale-110"
+          />
+          <span className="text-xl font-bold tracking-wider text-gray-900 transition-colors duration-200 group-hover:text-blue-600">
+            Synctalk
+          </span>
+        </Link>
 
-    useLayoutEffect(() => {
-        const measure = () => {
-            const el = linkRefs.current[activeLink];
-            if (el) {
-                setPillStyle({
-                    width: el.offsetWidth,
-                    transform: `translateX(${el.offsetLeft}px)`,
-                });
-            }
-        };
-        measure();
-        window.addEventListener('resize', measure);
-        return () => window.removeEventListener('resize', measure);
-    }, [activeLink]);
+        <OnlineStatusBadge className='ml-15'/>
+      </div>
 
-    const getLinkClass = (linkName: string) => {
-        const baseClass = "relative z-10 px-3.5 py-2 rounded-lg transition-colors duration-200 text-sm font-medium inline-block text-center";
-        const activeClass = "text-blue-700 font-semibold";
-        const inactiveClass = "text-gray-600 hover:text-blue-600 hover:bg-blue-50";
+      {/* middle: page links */}
+      <ul className="flex items-center gap-2">
+        {links.map(({ to, label, end }) => (
+          <li key={to}>
+            <NavLink to={to} end={end} className={linkClass}>
+              {label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
 
-        return `${baseClass} ${activeLink === linkName ? activeClass : inactiveClass}`;
-    };
-
-    return (
-        <nav className="flex items-center justify-between px-8 py-3 bg-white shadow-md border-b border-gray-100">
-
-            {/* Left side: Logo & Online Badge */}
-            <div className="flex items-center space-x-4">
-                <a 
-                    href="#Home"
-                    onClick={() => setActiveLink('Home')}
-                    className="flex items-center space-x-2.5 group cursor-pointer"
-                >
-                    <img
-                        src={logo}
-                        alt="Synctalk Logo"
-                        className="w-8 h-8 transform group-hover:scale-110 duration-200 transition-transform"
-                    />
-                    <span className="text-xl font-bold tracking-wider text-gray-900 group-hover:text-blue-600 transition-colors duration-200">
-                        Synctalk
-                    </span>
-                </a>
-
-                <OnlineStatusBadge/>
-
-            </div>
-
-            {/* Middle: Sliding Pill Navigation Bar */}
-            <ul className="relative flex items-center space-x-2 px-2 py-2">
-                <span
-                    className="absolute top-2 left-0 h-[calc(100%-16px)] bg-blue-100 border border-blue-200/50 rounded-lg shadow-xs transition-all duration-300 ease-out"
-                    style={pillStyle}
-                />
-                {links.map((link) => (
-                    <li key={link.id}>
-                        <a
-                            ref={(el) => { linkRefs.current[link.id] = el; }}
-                            href={link.href}
-                            onClick={() => setActiveLink(link.id)}
-                            className={getLinkClass(link.id)}
-                        >
-                            {link.label}
-                        </a>
-                    </li>
-                ))}
-            </ul>
-
-            {/* Right side: Profile */}
-            <div className="flex items-center space-x-2.5 cursor-pointer group">
-                <div className='w-8 h-8 bg-blue-50 rounded-full flex items-center justify-center overflow-hidden border border-gray-200 group-hover:border-blue-500 transition-colors'>
-                    <a href='#Profile' className="text-xs font-bold text-blue-700">ST</a>
-                </div>
-                <a href='#Profile' className='text-sm font-medium text-gray-700 group-hover:text-blue-600 transition-colors whitespace-nowrap'>
-                    Profile
-                </a>
-            </div>
-            
-        </nav>
-    );
+      {/* right: profile */}
+      <NavLink to="/profile" className="group flex items-center gap-2.5">
+        <span className="flex size-8 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-blue-50 text-xs font-bold text-blue-700 transition-colors group-hover:border-blue-500">
+          ST
+        </span>
+        <span className="whitespace-nowrap text-sm font-medium text-gray-700 transition-colors group-hover:text-blue-600">
+          Profile
+        </span>
+      </NavLink>
+    </nav>
+  )
 }

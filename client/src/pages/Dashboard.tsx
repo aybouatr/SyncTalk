@@ -8,36 +8,10 @@ import Container from '../components/Container'
 import VideoCallHomeImage from '../../public/vedio-call-home-image.jpg'
 import HighlightCard from '../components/high-light-card'
 import DeviceField from '../components/device-failed'
-
-import {
-  ArrowRight,
-  CheckCircle2,
-  DoorOpen,
-  Hash,
-  MessagesSquare,
-  Mic,
-  ShieldCheck,
-  SlidersHorizontal,
-  Timer,
-  TrendingUp,
-  Video,
-  Volume2,
-  Zap,
-} from 'lucide-react'
-
-function CardLink({ children }: { children: ReactNode }) {
-  return (
-    <div className="mt-auto pt-4">
-      <a
-        href="#"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 transition-colors hover:text-indigo-900"
-      >
-        {children}
-        <ArrowRight className="size-4" />
-      </a>
-    </div>
-  )
-}
+import CardLink from '../components/card-link'
+import { ArrowRight, CheckCircle2, DoorOpen, Hash, MessagesSquare, Mic, 
+  ShieldCheck, SlidersHorizontal, Timer, 
+  TrendingUp, Video, Volume2, Zap, } from 'lucide-react'
 
 export default function Dashboard() {
   const username = 'Oukhiar'
@@ -229,6 +203,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {/* 1. speaking practice */}
           <HighlightCard
+            className=''
             icon={<TrendingUp className="size-5" />}
             iconClass="bg-indigo-100 text-indigo-700"
             aside={
@@ -254,6 +229,7 @@ export default function Dashboard() {
 
           {/* 2. recent partner */}
           <HighlightCard
+            className=''
             icon={<MessagesSquare className="size-5" />}
             iconClass="bg-indigo-100 text-indigo-700"
             aside={<span className="text-xs font-semibold text-slate-500">Today 14:20</span>}
@@ -275,6 +251,7 @@ export default function Dashboard() {
 
           {/* 3. timers */}
           <HighlightCard
+            className=''
             icon={<Timer className="size-5" />}
             iconClass="bg-emerald-100 text-emerald-700"
             aside={
