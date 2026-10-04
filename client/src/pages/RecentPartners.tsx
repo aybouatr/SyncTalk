@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import {
   Bookmark,
-  CalendarClock,
   Radio,
   Star,
   UserPlus,
@@ -10,8 +10,9 @@ import {
 import NavBar from '../components/navBar'
 import AppBackground from '../components/app-background'
 import StatCard, {type Stat} from '../components/StateCard'
-import PartnerCard, {type Partner} from '../components/Partners'
+import PartnerCard, {type Partner} from '../components/PartnersCard'
 import Footer from '../components/Footer'
+import ScheduleModal from '../components/ScheduleModal'
 
 const STATS : Stat[] = [
   {
@@ -90,7 +91,7 @@ const PARTNERS: Partner[] = [
     interest: ['surfing', 'guitar', 'environment', 'podcasts'],
   },
   {
-    userName: 'Amira Mansoor',
+    userName: 'Oualid Khiar',
     is_online: true,
     nativeLanguage: 'Arabic',
     targetLanguage: 'French',
@@ -132,6 +133,9 @@ const PARTNERS: Partner[] = [
 ];
 
 export default function RecentPartners() {
+
+  const [schedulePartner, setSchedulePartner] = useState<string | null>(null)
+
   return (
     <div>
       <NavBar />
@@ -152,13 +156,6 @@ export default function RecentPartners() {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition-colors hover:bg-slate-50"
-          >
-            <CalendarClock className="size-4 text-indigo-700" />
-            Schedule Session
-          </button>
           <Link
             to="/"
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-indigo-800"
@@ -179,9 +176,20 @@ export default function RecentPartners() {
       {/* Partners */}
       <section className="mx-6 mb-10 mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
         {PARTNERS.map((p) => (
-          <PartnerCard key={p.userName} {...p} />
+          <PartnerCard onSchedule={setSchedulePartner} key={p.userName} {...p} />
         ))}
       </section>
+      {/* schedule condition for render */}
+      {schedulePartner && (
+        <ScheduleModal
+          partner={schedulePartner}
+          onClose={() => setSchedulePartner(null)}
+          onSubmit={({ startAtISO }) => {
+            console.log('schedule request', schedulePartner, startAtISO)
+            setSchedulePartner(null)
+          }}
+        />
+      )}
       <Footer/>
     </div>
   )

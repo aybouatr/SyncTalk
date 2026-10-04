@@ -11,6 +11,10 @@ export interface Partner {
   interest: string[]
 }
 
+interface PartnerCardProps extends Partner {
+  onSchedule: (partnerName: string) => void
+}
+
 const AVATAR_COLORS = [
   'from-indigo-500 to-indigo-700',
   'from-emerald-500 to-emerald-700',
@@ -31,7 +35,8 @@ export default function PartnerCard({
   mutualRating,
   preferredTopicsToDiscuss,
   interest,
-}: Partner) {
+  onSchedule,
+}: PartnerCardProps) {
   const color = AVATAR_COLORS[userName.length % AVATAR_COLORS.length]
 
   return (
@@ -134,6 +139,7 @@ export default function PartnerCard({
         ) : (
           <button
             type="button"
+            onClick={() => onSchedule(userName)}
             className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-indigo-100"
           >
             <CalendarClock className="size-4 text-indigo-700" />
