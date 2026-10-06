@@ -10,12 +10,27 @@
   "targetLanguage": "French",
   "nationality": "France",
   "phoneNumber": "+33100000001",
+   preferredTopicsToDiscuss: string,
   "email": "ayoub@gmail.com",
-  "password": "$2a$11$wwl74MYyICYE3TgAHVMOc.Rv3iqoLJLWZSZbhaiwH9YO6TM2r6Pdi",
   "pathToProfileImage": ""
 }
-add : Number of hours 
-add : number of calls practice 
+
+export interface Partner {
+  userName: string
+  is_online: boolean
+  nativeLanguage: string
+  targetLanguage: string
+  languageLevel: string
+  mutualRating: number
+  preferredTopicsToDiscuss: string
+  interest: string[]
+}
+
+add : Numberofhours 
+add : numberofcallsIntiracte
+
+
+CountAllPartnerMatchedByStudentId
 
 
 

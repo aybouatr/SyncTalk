@@ -4,25 +4,6 @@ using DataAccessLayerSetting;
 
 namespace DataAccesLayer
 {
-
-//     id
-// fr_student1
-// fr_student2
-
-    public class FriendsDTO
-    {
-        public long Id { get; set; }
-        public long Student1Id { get; set; }
-        public long Student2Id { get; set; }
-
-        public FriendsDTO(long id, long student1Id, long student2Id)
-        {
-            Id = id;
-            Student1Id = student1Id;
-            Student2Id = student2Id;
-        }
-    }
- 
     public class Friends
     {
         public static bool AddFriend(long fr_student1, long fr_student2)
@@ -54,7 +35,7 @@ namespace DataAccesLayer
                 return false;
             }
         }
-    
+
         public static bool GetFriendsById(long id, out FriendsDTO? friend)
         {
             friend = null;
@@ -96,7 +77,7 @@ namespace DataAccesLayer
 
             return false;
         }
-    
+
         public static bool GetAllFriends(long FK_friend, out List<FriendsDTO> friendsList)
         {
             friendsList = new List<FriendsDTO>();
@@ -208,7 +189,7 @@ namespace DataAccesLayer
                 return false;
             }
         }
-        
+
 
     }
 

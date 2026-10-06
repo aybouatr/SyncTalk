@@ -4,38 +4,12 @@ using DataAccessLayerSetting;
 
 namespace DataAccesLayer
 {
-    public class MatchInteractionsDTO
-    {
-        public long Id { get; set; }
-        public long StudentId { get; set; }
-        public long HostStudentId { get; set; }
-
-        public DateTime DateMatched { get; set; }
-
-        public MatchInteractionsDTO(
-            long id,
-            long studentId,
-            long HostStudentId,
-            DateTime? dateMatched = null)
-        {
-            this.Id = id;
-            this.StudentId = studentId;
-            this.HostStudentId = HostStudentId;
-            this.DateMatched = dateMatched ?? DateTime.UtcNow; 
-        }
-
-        public MatchInteractionsDTO()
-        {
-            Id = -1;
-            StudentId = -1;
-            HostStudentId = -1;
-            DateMatched = DateTime.UtcNow;
-        }
-    }
-
     public class MatchInteractions
     {
-        public static bool GetMatchInteractionsById(long id,out MatchInteractionsDTO? matchInteraction)
+
+
+
+        public static bool GetMatchInteractionsById(long id, out MatchInteractionsDTO? matchInteraction)
         {
             matchInteraction = null;
 
@@ -84,7 +58,7 @@ namespace DataAccesLayer
             return false;
         }
 
-        public static bool GetIDByStudentIds(long studentId,long matchedStudentId,out long matchInteractionId)
+        public static bool GetIDByStudentIds(long studentId, long matchedStudentId, out long matchInteractionId)
         {
             matchInteractionId = -1;
 
@@ -217,7 +191,7 @@ namespace DataAccesLayer
             return false;
         }
 
-        public static bool GetRecentMatchInteractionsByStudentId(long  studentId,int NumberOfMatched, out List<MatchInteractionsDTO>? matchInteractions)
+        public static bool GetRecentMatchInteractionsByStudentId(long studentId, int NumberOfMatched, out List<MatchInteractionsDTO>? matchInteractions)
         {
             matchInteractions = new List<MatchInteractionsDTO>();
 
@@ -248,9 +222,9 @@ namespace DataAccesLayer
                     DateTime dateMatched = reader.GetDateTime(3);
                     if (HostStudentId != studentId)
                     {
-                       long temp = student1Id;
-                       student1Id = HostStudentId;
-                       HostStudentId = temp;
+                        long temp = student1Id;
+                        student1Id = HostStudentId;
+                        HostStudentId = temp;
                     }
                     else
                     {
@@ -267,7 +241,7 @@ namespace DataAccesLayer
                     matchInteractions.Add(matchInteraction);
                     count++;
                     if (count >= NumberOfMatched)
-                        break; 
+                        break;
                 }
 
                 return true;
@@ -281,10 +255,49 @@ namespace DataAccesLayer
             return false;
         }
 
-        public static bool IsExistingMatchInteractions(long studentId,long matchedStudentId)
+        public static bool IsExistingMatchInteractions(long studentId, long matchedStudentId)
         {
             return GetIDByStudentIds(studentId, matchedStudentId, out long matchInteractionId);
         }
 
+        public static bool CountAllMatchInteractionsByStudentId(long studentId, out long count)
+        {
+            count = 0;
+
+            try
+            {
+                using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                    SELECT COUNT(*)
+                    FROM public.match_interactions
+                    WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId;
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@studentId", studentId);
+
+                object? result = command.ExecuteScalar();
+
+                if (result != null && long.TryParse(result.ToString(), out long totalCount))
+                {
+                    count = totalCount;
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error counting MatchInteractions by Student ID: {ex.Message}");
+            }
+
+            return false;
+        }
+
+
+
+    
     }
 }

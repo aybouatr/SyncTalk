@@ -78,7 +78,8 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "https://localhost:7215",
-                "http://localhost:3000"
+                "http://localhost:3000",
+                "http://localhost:5002"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
@@ -98,7 +99,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
             ValidAudience = builder.Configuration["Jwt:Audience"],
 
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes( builder.Configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException( "Jwt:SecretKey is not configured.")
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException("Jwt:SecretKey is not configured.")
                 )
             ),
 

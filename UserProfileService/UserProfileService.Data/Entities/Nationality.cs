@@ -5,23 +5,9 @@ using DataAccessLayerSetting;
 
 namespace DataAccesLayer
 {
-    public class NationalityDTO
-    {
-        public long Id { get; set; }
-        public string? Name { get; set; }
-
-        public NationalityDTO(
-            long id,
-            string? name)
-        {
-            Id = id;
-            Name = name;
-        }
-    }
-
     public class Nationality
     {
-        public static bool GetNationalityById(long id,out NationalityDTO? nationality)
+        public static bool GetNationalityById(long id, out NationalityDTO? nationality)
         {
             nationality = null;
 
@@ -72,7 +58,7 @@ namespace DataAccesLayer
             return false;
         }
 
-        public static bool GetNationalityByName(string name,out NationalityDTO? nationality)
+        public static bool GetNationalityByName(string name, out NationalityDTO? nationality)
         {
             nationality = null;
 
@@ -171,7 +157,7 @@ namespace DataAccesLayer
             return nationalities.Count > 0;
         }
 
-        public static long AddNewNationality( string? name)
+        public static long AddNewNationality(string? name)
         {
             using (var connection = new NpgsqlConnection(
                 SettingDataAccessConnectionString.ConnectionString))
@@ -217,7 +203,7 @@ namespace DataAccesLayer
             }
         }
 
-        public static bool IsExistingNationality( string name)
+        public static bool IsExistingNationality(string name)
         {
             using (var connection = new NpgsqlConnection(
                 SettingDataAccessConnectionString.ConnectionString))
@@ -247,7 +233,7 @@ namespace DataAccesLayer
             }
         }
 
-        public static bool UpdateNationality(long id,string name)
+        public static bool UpdateNationality(long id, string name)
         {
             using (var connection = new NpgsqlConnection(
                 SettingDataAccessConnectionString.ConnectionString))
@@ -319,7 +305,7 @@ namespace DataAccesLayer
                 }
             }
         }
-    
-    
+
+
     }
 }

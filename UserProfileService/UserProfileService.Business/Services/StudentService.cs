@@ -4,83 +4,6 @@ using DataAccesLayer;
 
 namespace BusinessLogicLayer
 {
-
-
-
-    public class StudentResponseDTO
-    {
-        public long Id { get; set; }
-        public DateTime JoinDate { get; set; }
-        public long Interest { get; set; }
-
-        public string? FirstName { get; set; }
-        public string? LastName { get; set; }
-        public DateTime? DateOfBirth { get; set; }
-
-        public string? NativeLanguage { get; set; }
-        public string? LevelTargetLanguage { get; set; }
-        public string? TargetLanguage { get; set; }
-
-        public string? Nationality { get; set; }
-        public string? PhoneNumber { get; set; }
-        public string? Email { get; set; }
-
-        public string? Password { get; set; }
-
-        public string PathToProfileImage { get; set; } = string.Empty;
-
-        public StudentResponseDTO(StudentDTO student)
-        {
-            Id = student.Id;
-            JoinDate = student.JoinDate;
-            Interest = student.Interest;
-
-            FirstName = student.Person?.FirstName;
-            LastName = student.Person?.LastName;
-            DateOfBirth = student.Person?.DateOfBirth;
-
-            NativeLanguage = student.Person?.Native_Language?.Name;
-            LevelTargetLanguage = student.infoTargetLanguage?.Level?.LevelName;
-            TargetLanguage = student.infoTargetLanguage?.Language?.Name;
-
-            Nationality = student.Person?.Nationality?.Name;
-            Password = student.PassWord;
-            PathToProfileImage = student.PathToProfileImage;
-            PhoneNumber = student.Person?.PhoneNumber;
-            Email = student.Person?.Email;
-
-        }
-
-        public StudentResponseDTO()
-        {
-
-        }
-
-        public StudentResponseDTO(string firstName, string lastName, DateTime? dateOfBirth, string? nativeLanguage, string? levelTargetLanguage, string? targetLanguage, string? nationality, string? phoneNumber, string? email, long id, DateTime joinDate, string PathToProfileImage, long interest)
-        {
-            Id = id;
-            JoinDate = joinDate;
-            Interest = interest;
-
-            FirstName = firstName;
-            LastName = lastName;
-            DateOfBirth = dateOfBirth;
-
-            NativeLanguage = nativeLanguage;
-            LevelTargetLanguage = levelTargetLanguage;
-            TargetLanguage = targetLanguage;
-
-            Nationality = nationality;
-            PhoneNumber = phoneNumber;
-            this.PathToProfileImage = PathToProfileImage;
-            Email = email;
-        }
-
-
-
-    }
-
-
     public enum enMode
     {
         AddNew = 1,
@@ -101,6 +24,7 @@ namespace BusinessLogicLayer
         public string? PassWord { get; set; }
 
         public string PathToProfileImage { get; set; } = string.Empty;
+        public string? PreferredTopicsToDiscuss { get; set; }
 
         public InfoTargetLanguageDTO? InfoTargetLanguage { get; set; }
         // long person_id, string firstName, string lastName, LanguageDTO nativeLanguage, string email, DateTime dateOfBirth, NationalityDTO nationality, string phoneNumber
@@ -113,6 +37,7 @@ namespace BusinessLogicLayer
             interst = 0;
             PassWord = string.Empty;
             PathToProfileImage = string.Empty;
+            PreferredTopicsToDiscuss = null;
             InfoTargetLanguage = null;
 
         }
@@ -126,6 +51,7 @@ namespace BusinessLogicLayer
             interst = student.Interest;
             PassWord = student.PassWord;
             PathToProfileImage = student.PathToProfileImage;
+            PreferredTopicsToDiscuss = student.PreferredTopicsToDiscuss;
             InfoTargetLanguage = student.infoTargetLanguage;
         }
 
@@ -169,6 +95,33 @@ namespace BusinessLogicLayer
             return null;
         }
 
+        public static bool ChangePassword(long studentId, string currentPassword, string newPassword)
+        {
+            if (string.IsNullOrWhiteSpace(currentPassword) || string.IsNullOrWhiteSpace(newPassword))
+            {
+                return false;
+            }
+
+            if (newPassword.Length < 8)
+            {
+                return false;
+            }
+
+            StudentService? student = Find(studentId);
+
+            if (student == null)
+            {
+                return false;
+            }
+
+            if (BCrypt.Net.BCrypt.Verify(currentPassword, student.PassWord) == false)
+            {
+                return false;
+            }
+
+            return Student.ChangePassword(studentId, newPassword);
+        }
+
         public static StudentService? Find(long id)
         {
             if (Student.GetStudentById(
@@ -182,7 +135,8 @@ namespace BusinessLogicLayer
                     student.Interest,
                     student.PassWord,
                     student.PathToProfileImage,
-                    student.infoTargetLanguage));
+                    student.infoTargetLanguage,
+                    student.PreferredTopicsToDiscuss));
 
             }
             else
@@ -198,7 +152,12 @@ namespace BusinessLogicLayer
                 id,
                 out StudentDTO? student) && student is not null)
             {
-                return ConvertToStudentResponseDTO(student);
+                StudentResponseDTO response = ConvertToStudentResponseDTO(student);
+                response.numberofcallsIntiracte =
+                    ServiceMatch_Interactions.CountAllPartnerMatchedByStudentId(id);
+                response.Numberofhours =
+                    response.numberofcallsIntiracte * 7m / 60m;
+                return response;
             }
             return null;
         }
@@ -225,7 +184,8 @@ namespace BusinessLogicLayer
                      this.interst,
                      this.PassWord,
                      this.PathToProfileImage,
-                     this.InfoTargetLanguage)) > 0)
+                     this.InfoTargetLanguage,
+                     this.PreferredTopicsToDiscuss)) > 0)
             {
                 return true;
             }
@@ -242,7 +202,8 @@ namespace BusinessLogicLayer
                     this.interst,
                     this.PassWord,
                     this.PathToProfileImage,
-                    this.InfoTargetLanguage)))
+                    this.InfoTargetLanguage,
+                    this.PreferredTopicsToDiscuss)))
             {
                 return true;
             }

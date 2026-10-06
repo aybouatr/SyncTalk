@@ -5,43 +5,6 @@ using Npgsql;
 
 namespace DataAccesLayer
 {
-    
-    public class PersonDTO
-    {
-
-        // id FirstName Last Name birthday native_language email phone_number fr_nationality
-        public long id { get; set; }
-        public string FirstName { get; set; }
-        public string LastName { get; set; }
-        public string Email { get; set; }
-        public DateTime DateOfBirth { get; set; }
-        public LanguageDTO? Native_Language { get; set; }
-        public string PhoneNumber { get; set; }
-        public NationalityDTO? Nationality { get; set; }
-
-        public PersonDTO(long person_id, string firstName, string lastName, LanguageDTO nativeLanguage, string email, DateTime dateOfBirth, NationalityDTO nationality, string phoneNumber)
-        {
-                if (nativeLanguage == null)
-                {
-                    throw new ArgumentNullException(nameof(nativeLanguage), "Native language cannot be null.");
-                }
-                if (nationality == null)
-                {
-                    throw new ArgumentNullException(nameof(nationality), "Nationality cannot be null.");
-                }
-
-                this.id = person_id;
-                this.FirstName = firstName;
-                this.LastName = lastName;
-                this.Native_Language = nativeLanguage;
-                this.Email = email;
-                this.DateOfBirth = dateOfBirth;
-                this.Nationality = nationality;
-                this.PhoneNumber = phoneNumber;
-        }
-    
-    }
-   
     public class Person
     {
 
@@ -69,17 +32,17 @@ namespace DataAccesLayer
                             string phoneNumber = reader.GetString(reader.GetOrdinal("phone_number"));
 
                             int nativeLanguageId = reader.GetInt32(reader.GetOrdinal("native_language"));
-                             Language.GetLanguageById(nativeLanguageId, out LanguageDTO? nativeLanguage);
+                            Language.GetLanguageById(nativeLanguageId, out LanguageDTO? nativeLanguage);
 
                             int nationalityId = reader.GetInt32(reader.GetOrdinal("fr_nationality"));
-                             Nationality.GetNationalityById(nationalityId, out NationalityDTO? nationality);
+                            Nationality.GetNationalityById(nationalityId, out NationalityDTO? nationality);
 
                             person = new PersonDTO(personId, firstName, lastName, nativeLanguage!, email, dateOfBirth, nationality!, phoneNumber);
                             if (person != null)
                             {
                                 return true;
                             }
-                            
+
                         }
                     }
                 }
@@ -103,12 +66,12 @@ namespace DataAccesLayer
                         return true;
                     }
                 }
-            } 
+            }
             return false;
         }
-        
+
         public static long? AddNewPerson(PersonDTO person, NpgsqlTransaction transaction, NpgsqlConnection connection)
-        {   
+        {
             string query = @"
                 INSERT INTO person
                 (
@@ -157,8 +120,8 @@ namespace DataAccesLayer
                 return scalar is null || scalar == DBNull.Value ? null : Convert.ToInt64(scalar);
             }
         }
-    
-        public static bool UpdatePerson(PersonDTO person,NpgsqlTransaction transaction,NpgsqlConnection connection)
+
+        public static bool UpdatePerson(PersonDTO person, NpgsqlTransaction transaction, NpgsqlConnection connection)
         {
             string query = @"
                 UPDATE person
@@ -173,7 +136,7 @@ namespace DataAccesLayer
                 WHERE id = @id;
             ";
 
-            using (var command = new Npgsql.NpgsqlCommand(query,connection,transaction))
+            using (var command = new Npgsql.NpgsqlCommand(query, connection, transaction))
             {
                 command.Parameters.AddWithValue("@id", person.id);
 

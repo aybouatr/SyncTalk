@@ -13,7 +13,7 @@ namespace NationalityController.Api.Controllers
     public class MatchInteractionsController : ControllerBase
     {
 
-        [Authorize(Roles = "Student")]
+        // [Authorize(Roles = "Student")]
         [HttpGet("GetRecentPartners")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

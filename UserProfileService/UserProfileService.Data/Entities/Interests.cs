@@ -5,23 +5,6 @@ using DataAccessLayerSetting;
 
 namespace DataAccesLayer
 {
-
-    public class InterestsDTO
-    {
-        public long? Id { get; set; }
-        public string? Name { get; set; }
-
-        public long ValueToExtractInterests { get; set; }
-
-        public InterestsDTO(long id,long  ValueToExtractInterests,string? name)
-        {
-            this.Id = id;
-            this.ValueToExtractInterests = ValueToExtractInterests;
-            this.Name = name;
-        }
-
-    }
-
     public class Interests
     {
 
@@ -38,7 +21,7 @@ namespace DataAccesLayer
                                     FROM ""interests""
                                     WHERE interest = @name;
                                 ";
-                                   
+
 
                 using (var command = new Npgsql.NpgsqlCommand(query, connection))
                 {
@@ -50,7 +33,7 @@ namespace DataAccesLayer
                         {
                             long InterestID = reader.GetInt64(
                                 reader.GetOrdinal("id"));
-                            
+
                             long value_to_extract = reader.GetInt64(
                                 reader.GetOrdinal("value_to_extract"));
 
@@ -141,8 +124,8 @@ namespace DataAccesLayer
                             "@InterestName",
                             name ?? (object)DBNull.Value);
                         long newId = Convert.ToInt64(command.ExecuteScalar());
-                        
-                        return  newId;
+
+                        return newId;
                     }
                     catch (Exception ex)
                     {
@@ -152,7 +135,7 @@ namespace DataAccesLayer
                 }
             }
         }
-    
+
     }
 
 }

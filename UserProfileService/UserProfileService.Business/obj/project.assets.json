@@ -594,19 +594,19 @@
     ]
   },
   "packageFolders": {
-    "/root/.nuget/packages/": {}
+    "/home/aybouatr/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/src/UserProfileService.Business/UserProfileService.Business.csproj",
+      "projectUniqueName": "/home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Business/UserProfileService.Business.csproj",
       "projectName": "UserProfileService.Business",
-      "projectPath": "/src/UserProfileService.Business/UserProfileService.Business.csproj",
-      "packagesPath": "/root/.nuget/packages/",
-      "outputPath": "/src/UserProfileService.Business/obj/",
+      "projectPath": "/home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Business/UserProfileService.Business.csproj",
+      "packagesPath": "/home/aybouatr/.nuget/packages/",
+      "outputPath": "/home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Business/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/root/.nuget/NuGet/NuGet.Config"
+        "/home/aybouatr/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
@@ -618,8 +618,8 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "/src/UserProfileService.Data/UserProfileService.Data.csproj": {
-              "projectPath": "/src/UserProfileService.Data/UserProfileService.Data.csproj"
+            "/home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Data/UserProfileService.Data.csproj": {
+              "projectPath": "/home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Data/UserProfileService.Data.csproj"
             }
           }
         }
@@ -664,7 +664,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.425/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/snap/dotnet-sdk/256/sdk/8.0.407/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

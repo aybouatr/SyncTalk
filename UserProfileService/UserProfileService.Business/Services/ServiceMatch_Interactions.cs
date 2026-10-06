@@ -5,26 +5,22 @@ using System.Collections.Generic;
 
 namespace BusinessLogicLayer
 {
-
-    public class MatchInteractionsPartnerDTO
-    {
-        public StudentResponseDTO? PartnerStudent { get; set; }
-        public DateTime DateMatched { get; set; }
-
-    }
-
-    public class MatchInteractionsResponseDTO
-    {
-        public long Id { get; set; }
-
-        // public 
-        public long HostStudentId { get; set; }
-        public List<StudentResponseDTO> AllStudentMatched { get; set; } = new List<StudentResponseDTO>();
-
-    }
-
     public class ServiceMatch_Interactions
     {
+
+
+        private static StudentPartnerDTO SerializeToStudentPartner(StudentResponseDTO studentResponse)
+        {
+            return new StudentPartnerDTO(
+                studentResponse.FirstName + " " + studentResponse.LastName,
+                studentResponse.NativeLanguage,
+                studentResponse.TargetLanguage,
+                studentResponse.LevelTargetLanguage,
+                5, // Placeholder for mutualRating
+                studentResponse.PreferredTopicsToDiscuss,
+                studentResponse.Interest
+            );
+        }
 
         public static bool FindAllPartnerMatchedByStudentId(long studentId, int NumberOfPartner, out MatchInteractionsResponseDTO? matchInteractionsResponse)
         {
@@ -32,7 +28,7 @@ namespace BusinessLogicLayer
 
             try
             {
-                if (!MatchInteractions.GetRecentMatchInteractionsByStudentId(  studentId, NumberOfPartner, out List<MatchInteractionsDTO>? matchInteractionsList))
+                if (!MatchInteractions.GetRecentMatchInteractionsByStudentId(studentId, NumberOfPartner, out List<MatchInteractionsDTO>? matchInteractionsList))
                 {
                     return false;
                 }
@@ -53,7 +49,7 @@ namespace BusinessLogicLayer
                     StudentResponseDTO? matchedStudent = StudentService.FindSTO(matchInteraction.StudentId);
                     if (matchedStudent != null)
                     {
-                        matchInteractionsResponse.AllStudentMatched.Add(matchedStudent);
+                        matchInteractionsResponse.AllStudentMatched.Add(SerializeToStudentPartner(matchedStudent));
                     }
 
                 }
@@ -67,6 +63,23 @@ namespace BusinessLogicLayer
             }
         }
 
+        public static long CountAllPartnerMatchedByStudentId(long studentId)
+        {
+            try
+            {
+                if (!MatchInteractions.CountAllMatchInteractionsByStudentId(studentId, out long count))
+                {
+                    return 0;
+                }
+
+                return count;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in CountAllPartnerMatchedByStudentId: {ex.Message}");
+                return 0;
+            }
+        }
 
         public static bool AddMatchInteraction(long studentId, long HostStudentId)
         {
@@ -77,15 +90,15 @@ namespace BusinessLogicLayer
                     Console.WriteLine("Cannot add match interaction: studentId and HostStudentId are the same or one of them does not exist.");
                     return false;
                 }
-                
 
-               return MatchInteractions.AddMatchInteractions(new MatchInteractionsDTO
+
+                return MatchInteractions.AddMatchInteractions(new MatchInteractionsDTO
                 {
                     StudentId = studentId,
                     HostStudentId = HostStudentId,
                     DateMatched = DateTime.UtcNow
                 });
-              
+
 
             }
             catch (Exception ex)
@@ -93,7 +106,7 @@ namespace BusinessLogicLayer
                 Console.WriteLine($"Error in AddMatchInteraction: {ex.Message}");
                 return false;
             }
-            
+
         }
 
     }

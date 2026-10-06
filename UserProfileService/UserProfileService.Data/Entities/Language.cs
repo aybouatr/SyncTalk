@@ -5,21 +5,7 @@ using DataAccessLayerSetting;
 
 namespace DataAccesLayer
 {
-
-    public class LanguageDTO
-    {
-        public long? Id { get; set; }
-        public string? Name { get; set; }
-
-        public LanguageDTO(long id, string? name)
-        {
-            this.Id = id;
-            this.Name = name;
-        }
-
-    }
-
-    public class Language
+    public class Language 
     {
         public static bool GetLanguageById(long id, out LanguageDTO? language)
         {
@@ -171,7 +157,7 @@ namespace DataAccesLayer
                 }
             }
         }
-    
+
         public static bool IsExistingLanguage(string name)
         {
             using (var connection = new Npgsql.NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
@@ -192,7 +178,7 @@ namespace DataAccesLayer
                 }
             }
         }
-    
+
 
     }
 

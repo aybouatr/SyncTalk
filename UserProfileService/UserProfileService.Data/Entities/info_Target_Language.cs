@@ -5,26 +5,9 @@ using Npgsql;
 
 namespace DataAccesLayer
 {
-    public class InfoTargetLanguageDTO
-    {
-        public long Id { get; set; }
-        public LevelLanguageDTO? Level { get; set; }
-        public LanguageDTO? Language { get; set; }
-
-        public InfoTargetLanguageDTO(
-            long id,
-            LevelLanguageDTO? level,
-            LanguageDTO? language)
-        {
-            Id = id;
-            Level = level;
-            Language = language;
-        }
-    }
-
     public class InfoTargetLanguage
     {
-        public static bool GetInfoTargetLanguageById(long id,out InfoTargetLanguageDTO? infoTargetLanguage)
+        public static bool GetInfoTargetLanguageById(long id, out InfoTargetLanguageDTO? infoTargetLanguage)
         {
             infoTargetLanguage = null;
 
@@ -93,7 +76,7 @@ namespace DataAccesLayer
 
             return true;
         }
-        public static bool GetAllInfoTargetLanguages( out List<InfoTargetLanguageDTO> infoTargetLanguages)
+        public static bool GetAllInfoTargetLanguages(out List<InfoTargetLanguageDTO> infoTargetLanguages)
         {
             infoTargetLanguages =
                 new List<InfoTargetLanguageDTO>();
@@ -169,7 +152,7 @@ namespace DataAccesLayer
 
             return infoTargetLanguages.Count > 0;
         }
-        public static long AddNewInfoTargetLanguage(long languageId,long levelId)
+        public static long AddNewInfoTargetLanguage(long languageId, long levelId)
         {
             using (var connection = new NpgsqlConnection(
                 SettingDataAccessConnectionString.ConnectionString))
@@ -219,7 +202,7 @@ namespace DataAccesLayer
                 }
             }
         }
-        public static long AddNewInfoTargetLanguage(InfoTargetLanguageDTO infoTargetLanguage,NpgsqlTransaction transaction,NpgsqlConnection connection)
+        public static long AddNewInfoTargetLanguage(InfoTargetLanguageDTO infoTargetLanguage, NpgsqlTransaction transaction, NpgsqlConnection connection)
         {
             string query = @"
                 INSERT INTO ""info_Target_languge""
@@ -264,7 +247,7 @@ namespace DataAccesLayer
                 }
             }
         }
-        public static bool IsExistingInfoTargetLanguage( long languageId,long levelId)
+        public static bool IsExistingInfoTargetLanguage(long languageId, long levelId)
         {
             using (var connection = new NpgsqlConnection(
                 SettingDataAccessConnectionString.ConnectionString))
@@ -297,7 +280,7 @@ namespace DataAccesLayer
                 }
             }
         }
-        public static bool UpdateInfoTargetLanguage( long id,long languageId, long levelId)
+        public static bool UpdateInfoTargetLanguage(long id, long languageId, long levelId)
         {
             using (var connection = new NpgsqlConnection(
                 SettingDataAccessConnectionString.ConnectionString))
@@ -335,7 +318,7 @@ namespace DataAccesLayer
                 }
             }
         }
-        public static bool UpdateInfoTargetLanguage(InfoTargetLanguageDTO infoTargetLanguage,NpgsqlTransaction transaction,NpgsqlConnection connection)
+        public static bool UpdateInfoTargetLanguage(InfoTargetLanguageDTO infoTargetLanguage, NpgsqlTransaction transaction, NpgsqlConnection connection)
         {
             string query = @"
                 UPDATE ""info_Target_languge""
@@ -368,10 +351,10 @@ namespace DataAccesLayer
                 return rowsAffected > 0;
             }
         }
-        
-        
-        
-        public static bool DeleteInfoTargetLanguageById(long id,NpgsqlTransaction transaction,NpgsqlConnection connection)
+
+
+
+        public static bool DeleteInfoTargetLanguageById(long id, NpgsqlTransaction transaction, NpgsqlConnection connection)
         {
             string query = @"
                 DELETE FROM ""info_Target_languge""
@@ -393,6 +376,6 @@ namespace DataAccesLayer
                 return rowsAffected > 0;
             }
         }
-    
+
     }
 }

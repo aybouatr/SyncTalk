@@ -6,30 +6,9 @@ using Npgsql;
 using DataAccessLayerSetting;
 using Microsoft.Extensions.Logging;
 
-namespace DataAccesLayer 
+namespace DataAccesLayer
 {
     // id student_id token_hash expires_at revoked_at created_at
-    public class RefreshTokenDTO
-    {
-        public long Id { get; set; }
-        public long StudentId { get; set; }
-        public string? Token_Hash { get; set; }
-        public DateTime ExpiresAt { get; set; }
-        public DateTime? RevokedAt { get; set; }
-        public DateTime CreatedAt { get; set; }
-
-        public RefreshTokenDTO(long id, long studentId, string? token, DateTime expiresAt, DateTime? revokedAt)
-        {
-            Id = id;
-            StudentId = studentId;
-            Token_Hash = token;
-            ExpiresAt = expiresAt;
-            RevokedAt = revokedAt;
-            CreatedAt = DateTime.UtcNow;
-        }
-
-    }
-
     public class RefreshToken
     {
         public static RefreshTokenDTO? GetRfeshTokenByTokonHash(string? tokenHash)
@@ -62,7 +41,7 @@ namespace DataAccesLayer
             }
             return null;
         }
-        
+
         public static bool AddRfeshToken(RefreshTokenDTO refreshTokenDTO)
         {
             using (var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
@@ -76,14 +55,14 @@ namespace DataAccesLayer
                     command.Parameters.AddWithValue("@studentId", refreshTokenDTO.StudentId);
                     command.Parameters.AddWithValue("@tokenHash", refreshTokenDTO.Token_Hash);
                     command.Parameters.AddWithValue("@expiresAt", refreshTokenDTO.ExpiresAt);
-                    command.Parameters.AddWithValue("@revokedAt", refreshTokenDTO.RevokedAt.HasValue ? (object)refreshTokenDTO.RevokedAt.Value : DBNull.  Value);
+                    command.Parameters.AddWithValue("@revokedAt", refreshTokenDTO.RevokedAt.HasValue ? (object)refreshTokenDTO.RevokedAt.Value : DBNull.Value);
 
                     int rowsAffected = command.ExecuteNonQuery();
                     return rowsAffected > 0;
                 }
             }
         }
-    
+
         public static bool RevokeRefreshToken(string? tokenHash)
         {
             using (var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
