@@ -12,3 +12,5 @@
 *.suo
 
 docker-compose.override.yml
+
+Keys/private.pem

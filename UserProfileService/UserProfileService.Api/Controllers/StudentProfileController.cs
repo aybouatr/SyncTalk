@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace StudentProfileService.Api.Controllers;
 
-[Authorize]
 [Route("api/[controller]")]
 [ApiController]
 public class StudentController : ControllerBase
@@ -36,7 +35,7 @@ public class StudentController : ControllerBase
         var authResult = await authorizationService.AuthorizeAsync(User, id, "StudentOwnerOrAdmin");
         if (!authResult.Succeeded)
         {
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         StudentResponseDTO? student = StudentService.FindSTO(id);
@@ -117,7 +116,7 @@ public class StudentController : ControllerBase
         var authResult = await authorizationService.AuthorizeAsync(User, id, "StudentOwnerOrAdmin");
         if (!authResult.Succeeded)
         {
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
 
@@ -175,7 +174,7 @@ public class StudentController : ControllerBase
             return BadRequest("Student password change data is required.");
         }
 
-        if (string.IsNullOrWhiteSpace(studentChangePssWordDTO.OldPassword) ||  string.IsNullOrWhiteSpace(studentChangePssWordDTO.NewPassword))
+        if (string.IsNullOrWhiteSpace(studentChangePssWordDTO.OldPassword) || string.IsNullOrWhiteSpace(studentChangePssWordDTO.NewPassword))
         {
             return BadRequest("Current and new passwords are required.");
         }
@@ -184,7 +183,7 @@ public class StudentController : ControllerBase
 
         if (!authResult.Succeeded)
         {
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if (StudentService.ChangePassword(studentChangePssWordDTO.StudentId, studentChangePssWordDTO.OldPassword, studentChangePssWordDTO.NewPassword))
@@ -204,38 +203,38 @@ public class StudentController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> DeleteStudent(long id)
     {
-            if (id <= 0)
+        if (id <= 0)
+        {
+            return BadRequest("Invalid student ID.");
+        }
+
+        if (StudentService.IsExistingStudent(id) == false)
+        {
+            return NotFound($"Student with ID {id} not found.");
+        }
+
+        try
+        {
+
+            var authResult = await authorizationService.AuthorizeAsync(User, id, "StudentOwnerOrAdmin");
+            if (!authResult.Succeeded)
             {
-                return BadRequest("Invalid student ID.");
+                return StatusCode(StatusCodes.Status403Forbidden);
             }
 
-            if (StudentService.IsExistingStudent(id) == false)
+            if (StudentService.Delete(id))
             {
-                return NotFound($"Student with ID {id} not found.");
+                return Ok($"Student with ID {id} has been deleted successfully.");
             }
-
-            try
+            else
             {
-
-                var authResult = await authorizationService.AuthorizeAsync(User, id, "StudentOwnerOrAdmin");
-                if (!authResult.Succeeded)
-                {
-                    return Forbid();
-                }
-
-                if (StudentService.Delete(id))
-                {
-                    return Ok($"Student with ID {id} has been deleted successfully.");
-                }
-                else
-                {
-                    return StatusCode(StatusCodes.Status404NotFound, "Failed to delete the student.");
-                }
+                return StatusCode(StatusCodes.Status404NotFound, "Failed to delete the student.");
             }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, $"Error deleting student: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, $"Error deleting student: {ex.Message}");
+        }
     }
 
     private void AssignDataToStudentService(StudentService? existingStudent, StudentResponseDTO student)

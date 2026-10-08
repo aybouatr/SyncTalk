@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using BusinessLogicLayer;
 using StudentApi.DTOs.Auth;
-using Microsoft.AspNetCore.RateLimiting;
 
 namespace UserProfileService.Api.Controllers
 {
@@ -19,7 +18,6 @@ namespace UserProfileService.Api.Controllers
 
 
         [HttpPost("login")]
-        [EnableRateLimiting("AuthLimiter")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult Login([FromBody] LoginRequest loginRequest)
@@ -55,7 +53,6 @@ namespace UserProfileService.Api.Controllers
         }
 
         [HttpPost("refresh")]
-        [EnableRateLimiting("AuthLimiter")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult Refresh([FromBody] RefreshRequest request)
@@ -88,7 +85,6 @@ namespace UserProfileService.Api.Controllers
 
 
         [HttpPost("logout")]
-        [EnableRateLimiting("AuthLimiter")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult Logout([FromBody] LogoutRequest request)

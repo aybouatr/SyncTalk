@@ -1,5 +1,71 @@
 # User Profile Service
 
+## Current Microservice Architecture
+
+NGINX is the only public HTTP entry point in the Docker Compose setup:
+
+```text
+Client -> NGINX :5000 -> Auth Service or User Profile Service
+												 |
+												 +-> Matching Service (future)
+												 `-> Schedule Service (future)
+```
+
+The gateway configuration is in `ApiGateway/nginx.conf`. Public authentication
+requests are routed to `auth-service`:
+
+```text
+POST /api/auth/register
+```
+
+Registration validates the profile fields and password, then reuses the
+existing StudentService/Data-layer insert path. The older profile registration
+route remains for compatibility but should not be used by new clients.
+
+```text
+POST /api/auth/login
+POST /api/auth/refresh
+POST /api/auth/logout
+```
+
+All other `/api/...` requests use NGINX `auth_request` and call:
+
+```text
+GET http://auth-service:8080/internal/verify
+```
+
+The verification endpoint is internal to the Docker network. NGINX forwards
+the client's `Authorization: Bearer ...` header to it. Auth returns `204` for
+a valid JWT and `401` for a missing, expired, malformed, or invalid token.
+If Auth is unavailable, NGINX fails closed and does not forward the protected
+request.
+
+The Auth service currently reuses `UserProfileService.Business` and
+`UserProfileService.Data`, so the existing database schema continues to work
+during this migration. A later step should give Auth its own database and move
+password and refresh-token tables out of the profile database.
+
+Authentication and authorization remain separate:
+
+- Auth verifies identity and creates RS256 JWTs.
+- Auth validates the JWT once through NGINX `auth_request`.
+- NGINX forwards verified `X-User-Id`, `X-User-Email`, and `X-User-Role`
+	headers to business services.
+- The profile service creates `HttpContext.User` from those internal headers
+	and performs authorization and ownership checks.
+- Business services enforce roles and resource ownership.
+- `StudentOwnerOrAdminHandler` prevents a valid Student token from accessing
+	another student's resource.
+
+Only Auth receives `private.pem` through a Docker secret. Profile and future
+Matching/Schedule services need only `public.pem`. Services in C#, Node.js,
+Python, or Go can validate the same RS256 token when they use the same issuer,
+audience, algorithm, and claim names.
+
+The profile service is not published to a host port in Compose. Use the gateway
+at `http://localhost:5000`; internal service names such as
+`user-profile-service:8080` work only on the Docker network.
+
 The User Profile Service is a .NET 8 Web API for managing student profiles and
 profile-related reference data such as nationalities and interests. It uses
 PostgreSQL for persistence and exposes an interactive Swagger UI in development.
@@ -152,17 +218,20 @@ Compose starts:
 
 | Service | Container port | Host port |
 | --- | ---: | ---: |
-| API | `8080` | `5002` |
+| Auth service | `8080` | internal only |
+| API | `8080` | internal only |
 | PostgreSQL | `5432` | `5433` |
 
 The database schema is initialized from `database/init.sql` and development
 records are inserted from `database/seed.sql` the first time the PostgreSQL
 volume is created. The seed is safe to run more than once and creates two demo
-students (`alice` and `bob`) plus their reference data and match. The API is
-available at:
+students (`alice` and `bob`) plus their reference data and match. The public
+API is available through the gateway at:
 
-- Swagger UI: http://localhost:5002/swagger/index.html
-- OpenAPI JSON: http://localhost:5002/swagger/v1/swagger.json
+- Gateway: http://localhost:5000
+
+The profile Swagger UI is not exposed by Compose. Run the profile API locally
+or add a temporary development-only port when debugging Swagger.
 
 To stop the services:
 

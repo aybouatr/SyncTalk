@@ -267,19 +267,19 @@
     ]
   },
   "packageFolders": {
-    "/root/.nuget/packages/": {}
+    "/home/aybouatr/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/src/UserProfileService.Data/UserProfileService.Data.csproj",
+      "projectUniqueName": "/home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Data/UserProfileService.Data.csproj",
       "projectName": "UserProfileService.Data",
-      "projectPath": "/src/UserProfileService.Data/UserProfileService.Data.csproj",
-      "packagesPath": "/root/.nuget/packages/",
-      "outputPath": "/src/UserProfileService.Data/obj/",
+      "projectPath": "/home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Data/UserProfileService.Data.csproj",
+      "packagesPath": "/home/aybouatr/.nuget/packages/",
+      "outputPath": "/home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Data/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/root/.nuget/NuGet/NuGet.Config"
+        "/home/aybouatr/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
@@ -337,7 +337,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.425/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/snap/dotnet-sdk/256/sdk/8.0.407/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

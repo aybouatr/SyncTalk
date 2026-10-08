@@ -1,32 +1,9 @@
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Security.Cryptography;
-using Microsoft.AspNetCore.RateLimiting;
-using System.Threading.RateLimiting;
+using System.Security.Claims;
 
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-
-    options.AddPolicy("AuthLimiter", httpContext =>
-    {
-        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-
-        return RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: ip,
-            factory: _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 15,
-                Window = TimeSpan.FromMinutes(1),
-                QueueLimit = 0
-            });
-    });
-});
 
 builder.Services.AddControllers();
 
@@ -86,43 +63,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-
-            IssuerSigningKey = LoadPublicSigningKey(builder.Configuration),
-
-            ClockSkew = TimeSpan.Zero
-        };
-    });
-
-static RsaSecurityKey LoadPublicSigningKey(IConfiguration configuration)
-{
-    var publicKeyPath = configuration["Jwt:PublicKeyPath"]
-        ?? throw new InvalidOperationException("Jwt:PublicKeyPath is not configured.");
-
-    if (!File.Exists(publicKeyPath))
-    {
-        throw new InvalidOperationException($"JWT public key was not found: {publicKeyPath}");
-    }
-
-    var rsa = RSA.Create();
-    rsa.ImportFromPem(File.ReadAllText(publicKeyPath));
-
-    return new RsaSecurityKey(rsa)
-    {
-        KeyId = configuration["Jwt:KeyId"]
-    };
-}
-
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -133,12 +73,30 @@ if (app.Environment.IsDevelopment())
 
 // app.UseHttpsRedirection();
 
-app.UseRateLimiter();
-
 app.UseCors("StudentApiCorsPolicy");
 
-app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    var userId = context.Request.Headers["X-User-Id"].FirstOrDefault();
+    var email = context.Request.Headers["X-User-Email"].FirstOrDefault();
+    var role = context.Request.Headers["X-User-Role"].FirstOrDefault();
 
+    if (!string.IsNullOrWhiteSpace(userId) &&
+        !string.IsNullOrWhiteSpace(email) &&
+        !string.IsNullOrWhiteSpace(role))
+    {
+        var claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, userId),
+            new Claim(ClaimTypes.Email, email),
+            new Claim(ClaimTypes.Role, role)
+        };
+
+        context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Gateway"));
+    }
+
+    await next();
+});
 
 app.UseAuthorization();
 
