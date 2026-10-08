@@ -2,7 +2,7 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
@@ -98,14 +98,30 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
 
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException("Jwt:SecretKey is not configured.")
-                )
-            ),
+            IssuerSigningKey = LoadPublicSigningKey(builder.Configuration),
 
             ClockSkew = TimeSpan.Zero
         };
     });
+
+static RsaSecurityKey LoadPublicSigningKey(IConfiguration configuration)
+{
+    var publicKeyPath = configuration["Jwt:PublicKeyPath"]
+        ?? throw new InvalidOperationException("Jwt:PublicKeyPath is not configured.");
+
+    if (!File.Exists(publicKeyPath))
+    {
+        throw new InvalidOperationException($"JWT public key was not found: {publicKeyPath}");
+    }
+
+    var rsa = RSA.Create();
+    rsa.ImportFromPem(File.ReadAllText(publicKeyPath));
+
+    return new RsaSecurityKey(rsa)
+    {
+        KeyId = configuration["Jwt:KeyId"]
+    };
+}
 
 var app = builder.Build();
 

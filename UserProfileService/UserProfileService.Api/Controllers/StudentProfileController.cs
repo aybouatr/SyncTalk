@@ -19,24 +19,7 @@ public class StudentController : ControllerBase
         this.authorizationService = authorizationService;
     }
 
-    // [Authorize(Roles = "Student")]
-    // // [AllowAnonymous]
-    // [HttpGet("GetAllStudents")]
-    // [ProducesResponseType(StatusCodes.Status200OK)]
-    // [ProducesResponseType(StatusCodes.Status404NotFound)]
-    // [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    // [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    // public IActionResult GetStudents()
-    // {
-    //     List<StudentResponseDTO>? students = StudentService.GetStudents();
 
-    //     if (students?.Count > 0)
-    //     {
-    //         return Ok(students);
-    //     }
-
-    //     return NotFound("No students found.");
-    // }
 
     [Authorize(Roles = "Student")]
     [HttpGet("GetStudentById")]
@@ -180,8 +163,6 @@ public class StudentController : ControllerBase
 
 
     }
-
-
 
     [HttpPatch("ChangePassword")]
     [ProducesResponseType(StatusCodes.Status200OK)]

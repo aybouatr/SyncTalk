@@ -86,7 +86,6 @@
 /home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/obj/Debug/net8.0/UserProfileService.Api.pdb
 /home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/bin/Debug/net8.0/appsettings.Development.json
 /home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/bin/Debug/net8.0/appsettings.json
-/home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/bin/Debug/net8.0/UserProfileService.Api
 /home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/bin/Debug/net8.0/UserProfileService.Api.deps.json
 /home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/bin/Debug/net8.0/UserProfileService.Api.runtimeconfig.json
 /home/aybouatr/ft_transcendence/UserProfileService/UserProfileService.Api/bin/Debug/net8.0/UserProfileService.Api.dll

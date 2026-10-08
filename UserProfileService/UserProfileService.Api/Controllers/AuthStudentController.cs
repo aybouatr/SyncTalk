@@ -33,7 +33,7 @@ namespace UserProfileService.Api.Controllers
 
             try
             {
-                AuthService loginStudent = new AuthService(loginRequest,configuration);
+                AuthService loginStudent = new AuthService(loginRequest, configuration);
 
                 loginStudent.Login();
 
@@ -54,39 +54,31 @@ namespace UserProfileService.Api.Controllers
             }
         }
 
-
         [HttpPost("refresh")]
         [EnableRateLimiting("AuthLimiter")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public IActionResult Refresh( [FromBody] RefreshRequest request)
+        public IActionResult Refresh([FromBody] RefreshRequest request)
         {
-            if (string.IsNullOrEmpty(request.Email) ||
-                string.IsNullOrEmpty(request.RefreshToken))
+            if (string.IsNullOrEmpty(request.Email) || string.IsNullOrEmpty(request.RefreshToken))
             {
-                return BadRequest(
-                    "Email and refresh token are required.");
+                return BadRequest("Email and refresh token are required.");
             }
 
             try
             {
-                AuthService loginStudent =
-                    new AuthService(
-                        configuration,
-                        request);
+                AuthService loginStudent = new AuthService(configuration, request);
 
                 loginStudent.RenewRefreshToken();
 
                 if (loginStudent.LoginStatus == Status.success)
                 {
-                   
-                    var token = loginStudent.GetTokens();
 
+                    var token = loginStudent.GetTokens();
                     return Ok(token);
                 }
 
-                return Unauthorized(
-                    "Invalid refresh token.");
+                return Unauthorized("Invalid refresh token.");
             }
             catch (Exception ex)
             {
@@ -103,8 +95,7 @@ namespace UserProfileService.Api.Controllers
         {
             if (string.IsNullOrEmpty(request.RefreshToken))
             {
-                return BadRequest(
-                    "Refresh token is required.");
+                return BadRequest("Refresh token is required.");
             }
 
             try
@@ -113,8 +104,7 @@ namespace UserProfileService.Api.Controllers
 
                 loginStudent.RevokeRefreshToken();
 
-                return Ok(
-                    "Logged out successfully.");
+                return Ok("Logged out successfully.");
             }
             catch (Exception ex)
             {
@@ -123,6 +113,6 @@ namespace UserProfileService.Api.Controllers
                     ex.Message);
             }
         }
-    
+
     }
 }

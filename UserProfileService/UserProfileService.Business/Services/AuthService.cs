@@ -148,42 +148,6 @@ namespace BusinessLogicLayer
             return refreshToken;
         }
 
-        private string GenerateJwtToken()
-        {
-            var claims = new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, this.Id.ToString()),
-                new Claim(ClaimTypes.Email, this.Email ?? string.Empty),
-                new Claim(ClaimTypes.Role, "Student")
-            };
-
-            var secretKey = GetSecretKey() ?? throw new InvalidOperationException("JWT secret key is not configured.");
-
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
-
-            var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-            var token = new JwtSecurityToken(
-                issuer: "StudentApi",
-                audience: "StudentApiUsers",
-                claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(configuration.GetValue<int>("Jwt:AccessTokenMinutes")),
-                signingCredentials: credentials
-            );
-
-            return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
-        private string? GetSecretKey()
-        {
-            if (configuration == null)
-            {
-                throw new InvalidOperationException("JWT configuration is not available.");
-            }
-
-            return configuration["Jwt:SecretKey"];
-        }
-
         public bool SaveRefreshToken()
         {
             if (string.IsNullOrEmpty(refreshTokenHash))
@@ -191,7 +155,7 @@ namespace BusinessLogicLayer
                 return false;
             }
 
-            var expiresAt = DateTime.UtcNow.AddDays(configuration.GetValue<int>("Jwt:RefreshTokenDays"));
+            var expiresAt = DateTime.UtcNow.AddDays(configuration!.GetValue<int>("Jwt:RefreshTokenDays"));
 
             var refreshTokenDTO = new RefreshTokenDTO(0, this.Id, refreshTokenHash, expiresAt, null);
 
@@ -232,6 +196,78 @@ namespace BusinessLogicLayer
 
             throw new InvalidOperationException("Refresh token not found.");
         }
+
+        private string GenerateJwtToken()
+        {
+            if (configuration == null)
+            {
+                throw new InvalidOperationException("JWT configuration is not available.");
+            }
+
+            if (LoginStatus != Status.success)
+            {
+                throw new InvalidOperationException("Authentication must succeed before issuing tokens.");
+            }
+
+            var privateKeyPath = configuration["Jwt:PrivateKeyPath"] ?? throw new InvalidOperationException("Jwt:PrivateKeyPath is not configured.");
+
+            var issuer = configuration["Jwt:Issuer"] ?? throw new InvalidOperationException("Jwt:Issuer is not configured.");
+
+            var audience = configuration["Jwt:Audience"] ?? throw new InvalidOperationException("Jwt:Audience is not configured.");
+
+            var keyId = configuration["Jwt:KeyId"] ?? throw new InvalidOperationException("Jwt:KeyId is not configured.");
+
+            var accessTokenMinutes = configuration.GetValue<int>("Jwt:AccessTokenMinutes");
+
+            if (accessTokenMinutes <= 0)
+            {
+                throw new InvalidOperationException("Jwt:AccessTokenMinutes must be greater than zero.");
+            }
+
+            // Private key: available only inside the Auth Service.
+            using var rsa = RSA.Create();
+
+            rsa.ImportFromPem(File.ReadAllText(privateKeyPath));
+
+            var signingKey = new RsaSecurityKey(rsa)
+            {
+                KeyId = keyId
+            };
+
+            var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.RsaSha256)
+            {
+                // This RSA instance is disposed after signing.
+                CryptoProviderFactory = new CryptoProviderFactory
+                {
+                    CacheSignatureProviders = false
+                }
+            };
+
+            var claims = new[]
+            {
+                new Claim( JwtRegisteredClaimNames.Sub, Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+
+                new Claim(JwtRegisteredClaimNames.Email, Email ?? string.Empty),
+
+                new Claim("role", "Student"),
+
+                new Claim( JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N"))
+            };
+
+            var now = DateTime.UtcNow;
+
+            var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
+                claims: claims,
+                notBefore: now,
+                expires: now.AddMinutes(accessTokenMinutes),
+                signingCredentials: credentials
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
     }
 
 }

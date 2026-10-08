@@ -10,6 +10,7 @@ namespace BusinessLogicLayer
     public class Interest
     {
         public long Id { get; set; }
+
         public string? Name { get; set; }
 
         public long ValueToExtractInterests { get; set; }
@@ -25,7 +26,6 @@ namespace BusinessLogicLayer
             Name = interestDTO.Name;
             ValueToExtractInterests = interestDTO.ValueToExtractInterests;
         }
-
 
         static public Interest? GetInterestByName(string? name)
         {
@@ -44,7 +44,6 @@ namespace BusinessLogicLayer
             return Interests.AddNewInetrest(name);
         }
 
-
         static public List<Interest> GetAllInterests()
         {
             List<Interest> interests = new List<Interest>();
@@ -60,9 +59,6 @@ namespace BusinessLogicLayer
             return interests;
         }
 
-
     }
-
-
 }
 

@@ -1,5 +1,22 @@
 services:
 
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ApiGateway/Dockerfile
+
+    container_name: transcendence-api-gateway
+
+    ports:
+      - "5000:8080"
+
+    depends_on:
+      user-profile-service:
+        condition: service_started
+
+    networks:
+      - userprofile-network
+
   user-profile-service:
     build:
       context: .
@@ -16,6 +33,8 @@ services:
       ASPNETCORE_HTTP_PORTS: 8080
 
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD"
+      Jwt__PrivateKeyPath: /src/Keys/private.pem
+      Jwt__PublicKeyPath: /src/Keys/public.pem
 
     depends_on:
       postgres:

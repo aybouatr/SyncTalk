@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("UserProfileService.ManualTests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+64af7e79c1a0e56237874a18463e126d164c36c8")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cf33a157f9c9c465982997d6c58cda3a2f3d3ea1")]
 [assembly: System.Reflection.AssemblyProductAttribute("UserProfileService.ManualTests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("UserProfileService.ManualTests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
