@@ -5,8 +5,9 @@ import { Link, NavLink } from 'react-router-dom'
 const links = [
   { to: '/',                label: 'Home',                end: true },
   { to: '/device-check',    label: 'Audio & Video Check' },
-  { to: '/progress',        label: 'My Progress' },
+  { to: '/user-progress',        label: 'My Progress' },
   { to: '/recent-partners', label: 'Recent Partners' },
+  { to: '/scheduled-sessions', label: 'Sessions' },
 ]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>

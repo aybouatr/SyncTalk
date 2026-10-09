@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import NavBar from '../components/navBar'
 import Button from '../components/Button'
 import Footer from '../components/Footer'
@@ -11,16 +11,77 @@ import DeviceField from '../components/device-failed'
 import CardLink from '../components/card-link'
 import { ArrowRight, CheckCircle2, DoorOpen, Hash, MessagesSquare, Mic, 
   ShieldCheck, SlidersHorizontal, Timer, 
-  TrendingUp, Video, Volume2, Zap, } from 'lucide-react'
+  TrendingUp, Video, Volume2, Zap } from 'lucide-react'
+
+interface DashboardData {
+  username: string;
+  memberStatus: string;
+  languages: { learning: string; native: string };
+  onlinePartnersCount: number;
+  matchTime: string;
+  availableLanguages: string;
+  deviceInfo: {
+    camera: { status: string; value: string };
+    microphone: { status: string; value: string };
+    sensitivityDb: string;
+    activeBars: number;
+  };
+  highlights: {
+    speakingPractice: { sessionsDone: number; spokenTime: string; badgeText: string };
+    recentPartner: { name: string; languages: string; time: string; duration: string; avatarInitials: string };
+    telemetry: { latency: string; protocol: string };
+  };
+}
 
 export default function Dashboard() {
-  const username = 'Oukhiar'
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [onlineUsers, setOnlineUsers] = useState<string>('0');
+
+  useEffect(() => {
+    async function getOnlineUsersCount() {
+      try {
+        const response = await fetch('/api/notification/online-users');
+        const json = await response.json();
+        setOnlineUsers(json.onlineUsers);
+      }
+      catch(error) {
+        console.log("Failed to get the online users count:", error);
+      }
+    }
+
+    getOnlineUsersCount();
+  }, []);
+
+  useEffect(() => {
+    async function getDashboardData() {
+      try {
+        const response = await fetch('/api/dashboard');
+        const json = await response.json();
+        setData(json);
+      } catch (error) {
+        console.error("Failed to load dashboard data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    getDashboardData();
+  }, []);
 
   const controls = [
     { Icon: Mic, label: 'Microphone' },
     { Icon: Video, label: 'Camera' },
     { Icon: Volume2, label: 'Speaker' },
   ]
+
+  if (loading || !data) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <p className="text-slate-500 font-medium">Loading your dashboard...</p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -36,15 +97,15 @@ export default function Dashboard() {
 
           <div className="min-w-0">
             <div className="flex items-center gap-3">
-              <h1 className="text-xl font-bold text-slate-900">Welcome back, {username}</h1>
+              <h1 className="text-xl font-bold text-slate-900">Welcome back, {data.username}</h1>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-700">
                 <span className="size-1.5 rounded-full bg-indigo-700" />
-                Active member
+                {data.memberStatus}
               </span>
             </div>
             <p className="mt-1 truncate text-sm text-slate-600">
               Practicing:{' '}
-              <strong className="font-semibold text-slate-900">Spanish (B2) & French (Native)</strong>
+              <strong className="font-semibold text-slate-900">{data.languages.learning} & {data.languages.native}</strong>
               {' '}• Connect 1-on-1 with native speakers worldwide for 15-minute speaking practice sessions
             </p>
           </div>
@@ -73,11 +134,11 @@ export default function Dashboard() {
           {/* status banner */}
           <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-3 text-xs text-slate-600">
             <span className="size-2 rounded-full bg-emerald-600" />
-            <span className="font-bold text-slate-900">34 partners online</span>
+            <span className="font-bold text-slate-900">{onlineUsers} partners online</span>
             <span>•</span>
-            <span>Spanish, French, English, German</span>
+            <span>{data.availableLanguages}</span>
             <span className="rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700">
-              Avg match time: ~5 sec
+              Avg match time: {data.matchTime}
             </span>
           </div>
 
@@ -129,7 +190,6 @@ export default function Dashboard() {
 
         {/* RIGHT */}
         <Container className="min-w-0 rounded-xl border border-slate-100 bg-white p-6 shadow-sm lg:col-span-2">
-          {/* header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Video className="size-5 text-indigo-700" />
@@ -168,8 +228,8 @@ export default function Dashboard() {
 
           {/* device fields */}
           <div className="mt-5 space-y-4">
-            <DeviceField id="camera" label="Camera source" status="Connected" value="FaceTime HD Camera (Built-in)" />
-            <DeviceField id="mic" label="Audio input (microphone)" status="Working" value="Default Microphone (MacBook Pro)" />
+            <DeviceField id="camera" label="Camera source" status={data.deviceInfo.camera.status} value={data.deviceInfo.camera.value} />
+            <DeviceField id="mic" label="Audio input (microphone)" status={data.deviceInfo.microphone.status} value={data.deviceInfo.microphone.value} />
 
             {/* sensitivity */}
             <div className="rounded-lg border border-slate-100 bg-indigo-50/60 px-3 py-3">
@@ -178,13 +238,13 @@ export default function Dashboard() {
                   <SlidersHorizontal className="size-3.5 text-slate-400" />
                   Input Sensitivity
                 </span>
-                <span className="text-xs font-bold text-emerald-700">-10 dB</span>
+                <span className="text-xs font-bold text-emerald-700">{data.deviceInfo.sensitivityDb}</span>
               </div>
               <div className="mt-2 flex gap-1">
                 {Array.from({ length: 8 }).map((_, i) => (
                   <span
                     key={i}
-                    className={`h-1.5 flex-1 rounded-full ${i < 6 ? 'bg-emerald-700' : 'bg-slate-300'}`}
+                    className={`h-1.5 flex-1 rounded-full ${i < data.deviceInfo.activeBars ? 'bg-emerald-700' : 'bg-slate-300'}`}
                   />
                 ))}
               </div>
@@ -208,7 +268,7 @@ export default function Dashboard() {
             iconClass="bg-indigo-100 text-indigo-700"
             aside={
               <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
-                +6 this week
+                {data.highlights.speakingPractice.badgeText}
               </span>
             }
             title="Speaking Practice"
@@ -216,11 +276,11 @@ export default function Dashboard() {
           >
             <div className="mt-4 grid grid-cols-2 gap-4 rounded-lg bg-indigo-50/60 px-4 py-3">
               <div>
-                <p className="text-2xl font-bold text-slate-900">48</p>
+                <p className="text-2xl font-bold text-slate-900">{data.highlights.speakingPractice.sessionsDone}</p>
                 <p className="text-[11px] font-semibold text-slate-500">Sessions Done</p>
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-900">16.4h</p>
+                <p className="text-2xl font-bold text-slate-900">{data.highlights.speakingPractice.spokenTime}</p>
                 <p className="text-[11px] font-semibold text-slate-500">Spoken Time</p>
               </div>
             </div>
@@ -232,19 +292,19 @@ export default function Dashboard() {
             className=''
             icon={<MessagesSquare className="size-5" />}
             iconClass="bg-indigo-100 text-indigo-700"
-            aside={<span className="text-xs font-semibold text-slate-500">Today 14:20</span>}
+            aside={<span className="text-xs font-semibold text-slate-500">{data.highlights.recentPartner.time}</span>}
             title="Recent Tandem Partner"
             description="Reconnect with familiar peers or pick up where your talk left off."
           >
             <div className="mt-4 flex items-center gap-3 rounded-lg bg-indigo-50/60 px-3 py-3">
               <div className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-500 to-orange-700 text-xs font-bold text-white">
-                AM
+                {data.highlights.recentPartner.avatarInitials}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900">Alex M.</p>
-                <p className="truncate text-xs text-slate-600">🇪🇸 Spanish Native • Fluent French</p>
+                <p className="text-sm font-bold text-slate-900">{data.highlights.recentPartner.name}</p>
+                <p className="truncate text-xs text-slate-600">{data.highlights.recentPartner.languages}</p>
               </div>
-              <span className="ml-auto shrink-0 text-[11px] font-semibold text-slate-500">15 min</span>
+              <span className="ml-auto shrink-0 text-[11px] font-semibold text-slate-500">{data.highlights.recentPartner.duration}</span>
             </div>
             <CardLink>View Partner History</CardLink>
           </HighlightCard>
@@ -265,11 +325,11 @@ export default function Dashboard() {
             <div className="mt-4 space-y-2 rounded-lg bg-indigo-50/60 px-4 py-3 text-xs font-semibold text-slate-700">
               <p className="flex items-center gap-2">
                 <ShieldCheck className="size-4 text-indigo-700" />
-                Direct Secure WebRTC Mesh
+                {data.highlights.telemetry.protocol}
               </p>
               <p className="flex items-center gap-2">
                 <Zap className="size-4 text-indigo-700" />
-                &lt;40ms audio roundtrip latency
+                {data.highlights.telemetry.latency}
               </p>
             </div>
             <p className="mt-auto flex items-center gap-2 pt-4 text-xs text-slate-600">
