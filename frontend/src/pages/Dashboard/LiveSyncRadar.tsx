@@ -1,296 +1,324 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { Bot, Languages, Video } from "lucide-react";
 
-/* ---------- Particle globe (canvas) ---------- */
-function ParticleGlobe() {
-  const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = ref.current!;
-    const parent = canvas.parentElement!;
-    const ctx = canvas.getContext("2d")!;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    let w = 0;
-    let h = 0;
-    let raf = 0;
-    let angle = 0;
-    let tiltX = 0;
-    const mouse = { x: -9999, y: -9999 };
-
-    const resize = () => {
-      const r = parent.getBoundingClientRect();
-      w = r.width;
-      h = r.height;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(parent);
-
-    /* Build the points */
-    type P = {
-      x: number; y: number; z: number; // position on the unit sphere
-      ox: number; oy: number;          // offset caused by the mouse
-      vx: number; vy: number;          // speed of that offset
-      dust: boolean;
-    };
-    const pts: P[] = [];
-    const golden = Math.PI * (3 - Math.sqrt(5));
-    const SPHERE = 1500;
-
-    for (let i = 0; i < SPHERE; i++) {
-      const y = 1 - (i / (SPHERE - 1)) * 2;
-      const r = Math.sqrt(1 - y * y);
-      const th = golden * i;
-      let x = Math.cos(th) * r;
-      let z = Math.sin(th) * r;
-      let yy = y;
-      // small bumps, so it feels organic and not a perfect ball
-      const k = 1 + 0.07 * Math.sin(5 * x + 3 * yy) * Math.cos(4 * z);
-      x *= k; yy *= k; z *= k;
-      pts.push({ x, y: yy, z, ox: 0, oy: 0, vx: 0, vy: 0, dust: false });
-    }
-    for (let i = 0; i < 350; i++) {
-      const u = Math.random() * 2 - 1;
-      const t = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(1 - u * u);
-      const d = 1.15 + Math.random() * 0.9;
-      pts.push({
-        x: Math.cos(t) * r * d, y: u * d, z: Math.sin(t) * r * d,
-        ox: 0, oy: 0, vx: 0, vy: 0, dust: true,
-      });
-    }
-
-    /* Mouse */
-    const onMove = (e: MouseEvent) => {
-      const r = parent.getBoundingClientRect();
-      mouse.x = e.clientX - r.left;
-      mouse.y = e.clientY - r.top;
-    };
-    const onLeave = () => { mouse.x = -9999; mouse.y = -9999; };
-    parent.addEventListener("mousemove", onMove);
-    parent.addEventListener("mouseleave", onLeave);
-
-    /* Animation loop */
-    const RADIUS = 110; // mouse effect size in px
-    const frame = () => {
-      ctx.clearRect(0, 0, w, h);
-      if (!reduce) angle += 0.003;
-
-      // the globe leans toward the mouse
-      const targetTilt = mouse.y > -9000 ? (mouse.y / h - 0.5) * 0.7 : 0;
-      tiltX += (targetTilt - tiltX) * 0.05;
-
-      const R = Math.min(w, h) * 0.3;
-      const ca = Math.cos(angle), sa = Math.sin(angle);
-      const cx = Math.cos(tiltX), sx = Math.sin(tiltX);
-
-      for (const p of pts) {
-        // 1) rotate in 3D
-        const x1 = p.x * ca + p.z * sa;
-        const z1 = -p.x * sa + p.z * ca;
-        const y2 = p.y * cx - z1 * sx;
-        const z2 = p.y * sx + z1 * cx;
-
-        // 2) perspective: near points look bigger and move more
-        const f = 1 / (1 - z2 * 0.3);
-        const px = w / 2 + x1 * R * f;
-        const py = h / 2 + y2 * R * f;
-
-        // 3) the mouse pushes the dot away
-        const dx = px + p.ox - mouse.x;
-        const dy = py + p.oy - mouse.y;
-        const d = Math.hypot(dx, dy);
-        let near = 0;
-        if (d < RADIUS && d > 0.001) {
-          near = 1 - d / RADIUS;
-          p.vx += (dx / d) * near * 2.2;
-          p.vy += (dy / d) * near * 2.2;
-        }
-
-        // 4) a spring pulls it back, friction slows it down
-        p.vx += -p.ox * 0.04; p.vy += -p.oy * 0.04;
-        p.vx *= 0.9; p.vy *= 0.9;
-        p.ox += p.vx; p.oy += p.vy;
-
-        // 5) draw: far = dim, near = bright
-        const depth = (z2 + 1) / 2; // 0..1
-        const base = p.dust ? 0.15 + depth * 0.3 : 0.2 + depth * 0.8;
-        const a = Math.min(1, base + near * 0.6);
-        const s = (p.dust ? 1 : 1.4) * f;
-        ctx.fillStyle = near > 0.2
-          ? `rgba(220,255,230,${a})`
-          : `rgba(74,222,128,${a})`;
-        ctx.fillRect(px + p.ox, py + p.oy, s, s);
-      }
-      raf = requestAnimationFrame(frame);
-    };
-    frame();
-
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      parent.removeEventListener("mousemove", onMove);
-      parent.removeEventListener("mouseleave", onLeave);
-    };
-  }, []);
-
-  return <canvas ref={ref} className="absolute inset-0 h-full w-full" />;
-}
-
-/* ---------- Panel: one dark HUD card ---------- */
-type PanelProps = {
-  code: string;
-  status: ReactNode;
-  pos: string;
-  width: string;
-  float: string;
-  children: ReactNode;
-};
-
-function Panel({ code, status, pos, width, float, children }: PanelProps) {
-  return (
-    <div className={`absolute z-10 ${pos} ${float}`}>
-      <div
-        className={`${width} rounded-xl border border-white/10 bg-neutral-900/70 font-mono text-white shadow-2xl shadow-black/60 backdrop-blur-md`}
-      >
-        <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5 text-[10px] tracking-widest text-green-400">
-          <span>{code}</span>
-          <span className="flex items-center gap-1.5">{status}</span>
-        </div>
-        <div className="p-3">{children}</div>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Main ---------- */
+//good One
 export default function LiveSyncRadar() {
   return (
-    <div className="relative h-[560px] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#0a0a0a] bg-[radial-gradient(ellipse_at_center,rgba(34,197,94,0.14),transparent_60%)]">
-      <ParticleGlobe />
+    <div className="relative flex items-center justify-center h-[520px] w-full max-w-xl mx-auto">
+      {/* Background Soft Glow & Orbit Ring */}
+      <div className="absolute w-[420px] h-[420px] rounded-full border border-dashed border-indigo-200/60 dark:border-indigo-500/40 animate-[spin_90s_linear_infinite]" />
+      <div className="absolute w-[320px] h-[320px] bg-indigo-50/50 rounded-full blur-3xl pointer-events-none dark:bg-indigo-950/50" />
 
-      {/* Connection lines */}
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        {[
-          [22, 16],
-          [80, 48],
-          [24, 86],
-        ].map(([x, y], i) => (
-          <line
-            key={i}
-            x1="50" y1="50" x2={x} y2={y}
-            stroke="#4ade80"
-            strokeOpacity="0.35"
-            strokeWidth="1"
-            strokeDasharray="3 5"
-            vectorEffect="non-scaling-stroke"
-            className="motion-safe:animate-[dash_1.2s_linear_infinite]"
-          />
-        ))}
+      {/* SVG Connection Lines */}
+      <svg className="absolute inset-0 w-full h-full pointer-events-none z-10">
+        <line x1="28%" y1="28%" x2="50%" y2="50%" stroke="#6366F1" strokeWidth="2" strokeDasharray="4 4" className="opacity-40" />
+        <line x1="72%" y1="72%" x2="50%" y2="50%" stroke="#6366F1" strokeWidth="2" strokeDasharray="4 4" className="opacity-40" />
       </svg>
 
-      {/* Center label */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
-        <div className="relative flex items-center gap-2 rounded-full bg-green-400 px-4 py-2 font-mono text-[11px] font-bold tracking-[0.2em] text-black shadow-[0_0_40px_rgba(74,222,128,0.6)]">
-          <span className="absolute inset-0 rounded-full border border-green-300 motion-safe:animate-ping" />
-          <Languages size={16} />
-          ENGLISH
+      {/* CENTRAL HUB: Dynamic Voice Waveform */}
+      <div className="relative z-20 bg-white shadow-2xl shadow-indigo-500/15 rounded-3xl p-5 flex flex-col items-center justify-center w-32 h-32 border border-indigo-100 dark:border-indigo-900 dark:bg-slate-900">
+        {/* Animated Sound Wave Indicator */}
+        <div className="relative bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-2xl p-3 mb-2 shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-1 w-14 h-12">
+          <span className="w-1 bg-white rounded-full h-4 animate-[bounce_1s_infinite_100ms]"></span>
+          <span className="w-1 bg-white rounded-full h-7 animate-[bounce_1s_infinite_200ms]"></span>
+          <span className="w-1 bg-white rounded-full h-5 animate-[bounce_1s_infinite_300ms]"></span>
+          <span className="w-1 bg-white rounded-full h-8 animate-[bounce_1s_infinite_150ms]"></span>
+          <span className="w-1 bg-white rounded-full h-3 animate-[bounce_1s_infinite_250ms]"></span>
+
+          {/* Active Listening Status Indicator */}
+          <span className="absolute -top-1 -right-1 flex h-3 w-3">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+          </span>
+        </div>
+
+        <span className="text-[10px] font-black tracking-wider text-slate-800 dark:text-slate-100">AI VOICE</span>
+        <span className="text-[9px] font-medium text-emerald-600">Analyzing Speech</span>
+      </div>
+
+      {/* TOP-LEFT CARD: Speaker 1 + Live AI Grammar Fix */}
+      <div className="absolute top-6 left-2 sm:left-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/20">
+        <div className="flex items-center gap-3 mb-2.5">
+          <div className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-indigo-500/30">
+            A
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">Alex M.</h4>
+              <span className="bg-indigo-50 text-indigo-700 text-[9px] font-bold px-1.5 py-0.5 rounded border border-indigo-100 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-300">B2 Learner</span>
+            </div>
+            <p className="text-[10px] text-slate-400">Speaking now...</p>
+          </div>
+        </div>
+
+        {/* Live Correction Bubble */}
+        <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100 dark:border-slate-700 dark:bg-slate-800">
+          <div className="flex items-center justify-between text-[10px] mb-1">
+            <span className="font-bold text-indigo-600">Grammar Fix</span>
+            <span className="text-emerald-600 font-semibold">Instantly</span>
+          </div>
+          <p className="text-xs text-slate-700 font-medium dark:text-slate-200">
+            &quot;I <span className="text-rose-500 line-through">didn&apos;t saw</span> <span className="text-emerald-600 font-bold underline">didn&apos;t see</span> him.&quot;
+          </p>
         </div>
       </div>
 
-      {/* Tiny system text */}
-      <p className="absolute left-5 top-4 font-mono text-[9px] tracking-widest text-neutral-500">
-        SYS://SYNCTALK · ONLINE
-      </p>
-
-      {/* Panel 01: live call */}
-      <Panel
-        code="[01] LIVE_CALL"
-        status={
-          <>
-            <span className="h-1.5 w-1.5 rounded-full bg-green-400 motion-safe:animate-[blink_1s_steps(2)_infinite]" />
-            WEBRTC
-          </>
-        }
-        pos="left-[3%] top-[8%]"
-        width="w-56"
-        float="motion-safe:animate-[float_6s_ease-in-out_infinite]"
-      >
-        <div className="flex items-center gap-2 text-[11px] text-neutral-300">
-          <Video size={14} className="text-green-400" /> SARA ↔ ALEX
-        </div>
-        <div className="mt-3 flex h-8 items-end gap-1">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <span
-              key={i}
-              className="h-full w-1.5 origin-bottom rounded-sm bg-green-400 motion-safe:animate-[bar_1s_ease-in-out_infinite]"
-              style={{ animationDelay: `${i * 0.1}s` }}
-            />
-          ))}
-        </div>
-        <p className="mt-2 text-[10px] text-neutral-500">LATENCY: 42ms</p>
-      </Panel>
-
-      {/* Panel 02: AI feedback */}
-      <Panel
-        code="[02] AI_FEEDBACK"
-        status={
-          <>
-            <Bot size={12} /> LIVE
-          </>
-        }
-        pos="right-[3%] top-[38%]"
-        width="w-60"
-        float="motion-safe:animate-[float_7s_ease-in-out_infinite_1s]"
-      >
-        <p className="text-[11px] text-neutral-500 line-through">
-          - I go to school yesterday.
-        </p>
-        <p className="mt-1 text-[11px] font-bold text-green-400">
-          + I went to school yesterday.
-        </p>
-        <div className="mt-3 flex gap-1 text-[10px]">
-          <span className="rounded border border-white/20 px-2 py-0.5 text-neutral-300">
-            GRAMMAR
-          </span>
-          <span className="rounded bg-green-400 px-2 py-0.5 font-bold text-black">
-            ACC 87%
+      {/* BOTTOM-RIGHT CARD: Speaker 2 + Real-Time Fluency & Pronunciation */}
+      <div className="absolute bottom-6 right-2 sm:right-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/20">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-violet-500/30">
+              S
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">Sarah K.</h4>
+              <p className="text-[10px] text-emerald-600 font-semibold">96% Pronunciation</p>
+            </div>
+          </div>
+          <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-100">
+            Native Pace
           </span>
         </div>
-      </Panel>
 
-      {/* Panel 03: level */}
-      <Panel
-        code="[03] LEVEL"
-        status="B1 → B2"
-        pos="bottom-[7%] left-[5%]"
-        width="w-52"
-        float="motion-safe:animate-[float_8s_ease-in-out_infinite_2s]"
-      >
-        <div className="flex gap-0.5">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <span
-              key={i}
-              className={`h-3 flex-1 rounded-sm ${
-                i < 7 ? "bg-green-400" : "bg-white/10"
-              }`}
-            />
-          ))}
+        {/* Real-Time Metrics */}
+        <div className="space-y-1.5">
+          <div className="flex justify-between text-[10px] text-slate-500 font-medium dark:text-slate-400">
+            <span>Fluency Score</span>
+            <span className="text-slate-900 font-bold dark:text-slate-100">96/100</span>
+          </div>
+          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden dark:bg-slate-700">
+            <div className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full w-[96%] rounded-full" />
+          </div>
         </div>
-        <p className="mt-2 text-[10px] text-neutral-500">
-          PROGRESS: 68% TO NEXT LEVEL
-        </p>
-      </Panel>
+      </div>
     </div>
   );
 }
+
+// export default function LiveSyncRadar() {
+//   return (
+//     <div className="relative flex items-center justify-center h-[520px] w-full max-w-xl mx-auto">
+//       {/* Background Soft Glow & Orbit Ring */}
+//       <div className="absolute w-[420px] h-[420px] rounded-full border border-dashed border-indigo-200/60 animate-[spin_90s_linear_infinite]" />
+//       <div className="absolute w-[320px] h-[320px] bg-indigo-50/50 rounded-full blur-3xl pointer-events-none" />
+
+//       {/* SVG Connection Lines */}
+//       <svg className="absolute inset-0 w-full h-full pointer-events-none z-10">
+//         <line x1="28%" y1="28%" x2="50%" y2="50%" stroke="#6366F1" strokeWidth="2" strokeDasharray="4 4" className="opacity-40" />
+//         <line x1="72%" y1="72%" x2="50%" y2="50%" stroke="#6366F1" strokeWidth="2" strokeDasharray="4 4" className="opacity-40" />
+//       </svg>
+
+//       {/* CENTRAL HUB: Live AI Language Engine */}
+//       <div className="relative z-20 bg-white shadow-2xl shadow-indigo-500/15 rounded-3xl p-5 flex flex-col items-center justify-center w-32 h-32 border border-indigo-100">
+//         <div className="relative bg-gradient-to-tr from-indigo-600 to-violet-600 text-white p-3.5 rounded-2xl mb-1.5 shadow-lg shadow-indigo-500/30">
+//           <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+//             <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+//           </svg>
+//           <span className="absolute -top-1 -right-1 flex h-3 w-3">
+//             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+//             <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+//           </span>
+//         </div>
+//         <span className="text-[10px] font-black tracking-wider text-slate-800">AI FEEDBACK</span>
+//         <span className="text-[9px] font-medium text-emerald-600">Active Listening</span>
+//       </div>
+
+//       {/* TOP-LEFT CARD: Speaker 1 + Live AI Grammar Fix */}
+//       <div className="absolute top-6 left-2 sm:left-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100">
+//         <div className="flex items-center gap-3 mb-2.5">
+//           <div className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-indigo-500/30">
+//             A
+//           </div>
+//           <div>
+//             <div className="flex items-center gap-1.5">
+//               <h4 className="text-xs font-bold text-slate-900">Alex M.</h4>
+//               <span className="bg-indigo-50 text-indigo-700 text-[9px] font-bold px-1.5 py-0.5 rounded border border-indigo-100">B2 Learner</span>
+//             </div>
+//             <p className="text-[10px] text-slate-400">Speaking now...</p>
+//           </div>
+//         </div>
+
+//         {/* Live Correction Bubble */}
+//         <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+//           <div className="flex items-center justify-between text-[10px] mb-1">
+//             <span className="font-bold text-indigo-600">Grammar Fix</span>
+//             <span className="text-emerald-600 font-semibold">Instantly</span>
+//           </div>
+//           <p className="text-xs text-slate-700 font-medium">
+//             &quot;I <span className="text-rose-500 line-through">didn&apos;t saw</span> <span className="text-emerald-600 font-bold underline">didn&apos;t see</span> him.&quot;
+//           </p>
+//         </div>
+//       </div>
+
+//       {/* BOTTOM-RIGHT CARD: Speaker 2 + Real-Time Fluency & Pronunciation */}
+//       <div className="absolute bottom-6 right-2 sm:right-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100">
+//         <div className="flex items-center justify-between mb-3">
+//           <div className="flex items-center gap-2.5">
+//             <div className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-violet-500/30">
+//               S
+//             </div>
+//             <div>
+//               <h4 className="text-xs font-bold text-slate-900">Sarah K.</h4>
+//               <p className="text-[10px] text-emerald-600 font-semibold">96% Pronunciation</p>
+//             </div>
+//           </div>
+//           <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-100">
+//             Native Pace
+//           </span>
+//         </div>
+
+//         {/* Real-time metrics */}
+//         <div className="space-y-1.5">
+//           <div className="flex justify-between text-[10px] text-slate-500 font-medium">
+//             <span>Fluency Score</span>
+//             <span className="text-slate-900 font-bold">96/100</span>
+//           </div>
+//           <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+//             <div className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full w-[96%] rounded-full" />
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default function LiveSyncRadar() {
+//   return (
+//     <div className="relative flex items-center justify-center h-[520px] w-full max-w-xl mx-auto">
+//       {/* Background Soft Glow & Orbit Ring */}
+//       <div className="absolute w-[420px] h-[420px] rounded-full border border-dashed border-indigo-200/60 animate-[spin_90s_linear_infinite]" />
+//       <div className="absolute w-[320px] h-[320px] bg-indigo-50/50 rounded-full blur-3xl pointer-events-none" />
+
+//       {/* SVG Connection Lines */}
+//       <svg className="absolute inset-0 w-full h-full pointer-events-none z-10">
+//         <line x1="28%" y1="28%" x2="50%" y2="50%" stroke="#6366F1" strokeWidth="2" strokeDasharray="4 4" className="opacity-40" />
+//         <line x1="72%" y1="72%" x2="50%" y2="50%" stroke="#6366F1" strokeWidth="2" strokeDasharray="4 4" className="opacity-40" />
+//       </svg>
+
+//       {/* CENTRAL HUB: Live AI Language Engine with Soundwave & AI Node Icon */}
+//       <div className="relative z-20 bg-white shadow-2xl shadow-indigo-500/15 rounded-3xl p-5 flex flex-col items-center justify-center w-32 h-32 border border-indigo-100">
+//         <div className="relative bg-gradient-to-tr from-indigo-600 to-violet-600 text-white p-3.5 rounded-2xl mb-1.5 shadow-lg shadow-indigo-500/30 flex items-center justify-center">
+//           <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+//             <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
+//           </svg>
+//           {/* Active Pulse Dot */}
+//           <span className="absolute -top-1 -right-1 flex h-3 w-3">
+//             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+//             <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+//           </span>
+//         </div>
+//         <span className="text-[10px] font-black tracking-wider text-slate-800">AI FEEDBACK</span>
+//         <span className="text-[9px] font-medium text-emerald-600">Active Listening</span>
+//       </div>
+
+//       {/* TOP-LEFT CARD: Speaker 1 + Live AI Grammar Fix */}
+//       <div className="absolute top-6 left-2 sm:left-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100">
+//         <div className="flex items-center gap-3 mb-2.5">
+//           <div className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-indigo-500/30">
+//             A
+//           </div>
+//           <div>
+//             <div className="flex items-center gap-1.5">
+//               <h4 className="text-xs font-bold text-slate-900">Alex M.</h4>
+//               <span className="bg-indigo-50 text-indigo-700 text-[9px] font-bold px-1.5 py-0.5 rounded border border-indigo-100">B2 Learner</span>
+//             </div>
+//             <p className="text-[10px] text-slate-400">Speaking now...</p>
+//           </div>
+//         </div>
+
+//         {/* Live Correction Bubble */}
+//         <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+//           <div className="flex items-center justify-between text-[10px] mb-1">
+//             <span className="font-bold text-indigo-600">Grammar Fix</span>
+//             <span className="text-emerald-600 font-semibold">Instantly</span>
+//           </div>
+//           <p className="text-xs text-slate-700 font-medium">
+//             &quot;I <span className="text-rose-500 line-through">didn&apos;t saw</span> <span className="text-emerald-600 font-bold underline">didn&apos;t see</span> him.&quot;
+//           </p>
+//         </div>
+//       </div>
+
+//       {/* BOTTOM-RIGHT CARD: Speaker 2 + Real-Time Fluency & Pronunciation */}
+//       <div className="absolute bottom-6 right-2 sm:right-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100">
+//         <div className="flex items-center justify-between mb-3">
+//           <div className="flex items-center gap-2.5">
+//             <div className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-violet-500/30">
+//               S
+//             </div>
+//             <div>
+//               <h4 className="text-xs font-bold text-slate-900">Sarah K.</h4>
+//               <p className="text-[10px] text-emerald-600 font-semibold">96% Pronunciation</p>
+//             </div>
+//           </div>
+//           <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-100">
+//             Native Pace
+//           </span>
+//         </div>
+
+//         {/* Real-time metrics */}
+//         <div className="space-y-1.5">
+//           <div className="flex justify-between text-[10px] text-slate-500 font-medium">
+//             <span>Fluency Score</span>
+//             <span className="text-slate-900 font-bold">96/100</span>
+//           </div>
+//           <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+//             <div className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full w-[96%] rounded-full" />
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
+// export default function LiveSyncRadar() {
+//   return (
+//     <div className="relative flex items-center justify-center h-[500px] w-full">
+//       {/* Concentric Radar Rings */}
+//       <div className="absolute w-[400px] h-[400px] rounded-full border border-purple-200/60 flex items-center justify-center animate-pulse">
+//         <div className="absolute w-[280px] h-[280px] rounded-full border border-purple-300/60 flex items-center justify-center">
+//           <div className="absolute w-[160px] h-[160px] rounded-full border border-purple-400/40" />
+//         </div>
+//       </div>
+
+//       {/* Central Hub */}
+//       <div className="relative z-10 bg-white shadow-xl shadow-purple-500/10 rounded-2xl p-4 flex flex-col items-center justify-center w-24 h-24 border border-purple-100">
+//         <div className="bg-indigo-600 text-white p-2.5 rounded-xl mb-1 shadow-md shadow-indigo-500/30">
+//           <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+//             <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V5l12 7-12 7z" />
+//           </svg>
+//         </div>
+//         <span className="text-[10px] font-bold tracking-wider text-slate-800">LIVE SYNC</span>
+//       </div>
+
+//       {/* Floating Card Top-Left: Match */}
+//       <div className="absolute top-12 left-4 sm:left-12 z-20 bg-white shadow-xl shadow-slate-200 rounded-2xl p-4 w-52 border border-slate-100">
+//         <div className="flex items-start gap-3">
+//           <div className="bg-emerald-100 text-emerald-600 p-2 rounded-xl">
+//             ⚡
+//           </div>
+//           <div>
+//             <h4 className="text-xs font-bold text-slate-900">Matched!</h4>
+//             <p className="text-[11px] text-emerald-600 font-medium">98% Interest Match</p>
+//           </div>
+//         </div>
+//         <div className="flex gap-1 mt-3">
+//           <span className="bg-slate-100 text-slate-600 text-[10px] px-2 py-0.5 rounded-md">#AI</span>
+//           <span className="bg-slate-100 text-slate-600 text-[10px] px-2 py-0.5 rounded-md">#Startup</span>
+//         </div>
+//       </div>
+
+//       {/* Floating Card Bottom-Right: User Speaking */}
+//       <div className="absolute bottom-12 right-4 sm:right-12 z-20 bg-white shadow-xl shadow-slate-200 rounded-2xl p-3.5 w-48 border border-slate-100">
+//         <div className="flex items-center gap-3">
+//           <div className="w-9 h-9 rounded-full bg-cyan-500 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-cyan-500/30">
+//             A
+//           </div>
+//           <div>
+//             <h4 className="text-xs font-bold text-slate-900">Alex M.</h4>
+//             <p className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5">
+//               <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-ping"></span>
+//               Speaking now...
+//             </p>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
