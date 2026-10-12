@@ -5,17 +5,17 @@ import Navbar from "./Navbar";
 import WeeklyActivityChart from "../../components/WeeklyActivityChart";
 import AlertMessage from "../../components/AlertMessage";
 import { useLoginActions } from "../../hooks/useLoginActions";
-
+import { useNavigate } from "react-router-dom";
 const labelClass = "block text-xs font-semibold text-slate-700 mb-1.5 dark:text-slate-300";
 const inputClass =
   "w-full px-3.5 py-2.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100";
 
-type LoginProps = {
-  // Called when the user clicks "Sign Up" (e.g. navigate to your register page)
-  onSignUp?: () => void;
-};
+// type LoginProps = {
+//   // Called when the user clicks "Sign Up" (e.g. navigate to your register page)
+//   onSignUp?: () => void;
+// };
 
-function Login({ onSignUp }: LoginProps) {
+function Login() {
   const {
     notice,
     showPassword,
@@ -29,6 +29,7 @@ function Login({ onSignUp }: LoginProps) {
     forgotPassword,
   } = useLoginActions();
 
+  const Nav = useNavigate();
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white font-sans text-slate-900 selection:bg-indigo-600 selection:text-white dark:bg-slate-950 dark:text-slate-100">
       <Navbar />
@@ -88,7 +89,7 @@ function Login({ onSignUp }: LoginProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={onSignUp}
+                  onClick={() => Nav("/register")}
                   className="flex-1 py-2.5 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-all"
                 >
                   Sign Up
