@@ -9,11 +9,11 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Dashboard />}/>
-        <Route path='/Recent-Partners' element={<RecentPartners/>}/>
+        <Route path='/recent-partners' element={<RecentPartners/>}/>
         {/* <Route path='/scheduled-sessions' element={<Sessions/>}/> */}
       </Routes>
     </Router>
   );
 }
 
-export default App
+export default App;

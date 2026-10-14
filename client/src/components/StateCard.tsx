@@ -1,15 +1,54 @@
-import type { LucideIcon } from 'lucide-react'
+import {Users, Radio, Bookmark, Star, type LucideIcon} from 'lucide-react'
+import type { ApiStatsResponse } from '../pages/RecentPartners';
 
-export interface Stat {
-  label: string
-  value: string
-  extra?: string
-  extraClass?: string
-  caption: string
-  Icon: LucideIcon
+export interface StatCardProps {
+  label: string;
+  value: string;
+  extra?: string;
+  extraClass?: string;
+  caption?: string;
+  Icon: LucideIcon;
 }
 
-export default function StatCard({ label, value, extra, extraClass, caption, Icon }: Stat) {
+export function formatStatsForUI(data: ApiStatsResponse): StatCardProps[] {
+  return [
+    {
+      label: 'Total Partners',
+      value: String(data.totalPartners),
+      extra: `+${data.monthlyPartnersGained} this mo`,
+      extraClass: 'text-emerald-600',
+      caption: 'Connected WebRTC tandems',
+      Icon: Users,
+    },
+    {
+      label: 'Online Now',
+      value: String(data.onlineNowCount),
+      extra: 'ready to talk',
+      extraClass: 'text-emerald-600',
+      caption: 'Instant 1-click call enabled',
+      Icon: Radio,
+    },
+    {
+      label: 'Favorite Partners',
+      value: String(data.favoritePartnersCount),
+      extra: 'bookmarked',
+      extraClass: 'text-slate-500',
+      caption: 'High practice frequency',
+      Icon: Bookmark,
+    },
+    {
+      label: 'Mutual Rating',
+      value: data.mutualRating.toFixed(1),
+      extra: '/ 5.0',
+      extraClass: 'text-slate-500',
+      caption: `Across ${data.totalCompletedCalls} completed calls`,
+      Icon: Star,
+    },
+  ];
+}
+
+
+export function StatCard({ label, value, extra, extraClass, caption, Icon }: StatCardProps) {
   return (
     <div className="min-w-0 rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between">

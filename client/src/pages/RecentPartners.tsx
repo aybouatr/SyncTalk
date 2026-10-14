@@ -1,140 +1,68 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
-import {
-  Bookmark,
-  Radio,
-  Star,
-  UserPlus,
-  Users,
-} from 'lucide-react'
+import { useEffect, useState } from 'react'
 import NavBar from '../components/navBar'
 import AppBackground from '../components/app-background'
-import StatCard, {type Stat} from '../components/StateCard'
 import PartnerCard, {type Partner} from '../components/PartnersCard'
 import Footer from '../components/Footer'
 import ScheduleModal from '../components/ScheduleModal'
+import Loading from '../components/LoadingData'
+import { Users, UserPlus } from 'lucide-react';
+import { StatCard, formatStatsForUI, type StatCardProps} from '../components/StateCard'
 
-const STATS : Stat[] = [
-  {
-    label: 'Total Partners',
-    value: '28',
-    extra: '+4 this mo',
-    extraClass: 'text-emerald-600',
-    caption: 'Connected WebRTC tandems',
-    Icon: Users,
-  },
-  {
-    label: 'Online Now',
-    value: '6',
-    extra: 'ready to talk',
-    extraClass: 'text-emerald-600',
-    caption: 'Instant 1-click call enabled',
-    Icon: Radio,
-  },
-  {
-    label: 'Favorite Partners',
-    value: '8',
-    extra: 'bookmarked',
-    extraClass: 'text-slate-500',
-    caption: 'High practice frequency',
-    Icon: Bookmark,
-  },
-  {
-    label: 'Mutual Rating',
-    value: '4.9',
-    extra: '/ 5.0',
-    extraClass: 'text-slate-500',
-    caption: 'Across 48 completed calls',
-    Icon: Star,
-  },
-]
-
-const PARTNERS: Partner[] = [
-  {
-    userName: 'Sofia Larsson',
-    is_online: false,
-    nativeLanguage: 'French',
-    targetLanguage: 'German',
-    languageLevel: 'B2',
-    mutualRating: 4.5,
-    preferredTopicsToDiscuss: 'philosophical ideas, traveling, the future of AI, and so on...',
-    interest: ['football', 'AI', 'languages learning', 'hiking'],
-  },
-  {
-    userName: 'Hiroshi Tanaka',
-    is_online: true,
-    nativeLanguage: 'Japanese',
-    targetLanguage: 'English',
-    languageLevel: 'C1',
-    mutualRating: 4.9,
-    preferredTopicsToDiscuss: 'culinary traditions, anime history, photography techniques, and gaming.',
-    interest: ['cooking', 'photography', 'anime', 'video games'],
-  },
-  {
-    userName: 'Elena Rostova',
-    is_online: true,
-    nativeLanguage: 'Russian',
-    targetLanguage: 'Spanish',
-    languageLevel: 'A2',
-    mutualRating: 4.2,
-    preferredTopicsToDiscuss: 'classical literature, local folklore, architecture, and art history.',
-    interest: ['reading', 'museums', 'painting', 'traveling'],
-  },
-  {
-    userName: 'Mateo Silva',
-    is_online: false,
-    nativeLanguage: 'Portuguese',
-    targetLanguage: 'English',
-    languageLevel: 'B1',
-    mutualRating: 4.7,
-    preferredTopicsToDiscuss: 'climate change solutions, indie music scenes, surfing spots, and psychology.',
-    interest: ['surfing', 'guitar', 'environment', 'podcasts'],
-  },
-  {
-    userName: 'Oualid Khiar',
-    is_online: true,
-    nativeLanguage: 'Arabic',
-    targetLanguage: 'French',
-    languageLevel: 'C2',
-    mutualRating: 5.0,
-    preferredTopicsToDiscuss: 'global economics, cryptocurrency trends, startup culture, and mentoring.',
-    interest: ['business', 'investing', 'networking', 'chess'],
-  },
-  {
-    userName: 'Lukas Weber',
-    is_online: false,
-    nativeLanguage: 'German',
-    targetLanguage: 'Italian',
-    languageLevel: 'B2',
-    mutualRating: 4.6,
-    preferredTopicsToDiscuss: 'Mediterranean cooking, espresso history, cycling routes, and European politics.',
-    interest: ['cycling', 'coffee', 'politics', 'baking'],
-  },
-  {
-    userName: 'Chloe Dubois',
-    is_online: true,
-    nativeLanguage: 'French',
-    targetLanguage: 'Japanese',
-    languageLevel: 'A1',
-    mutualRating: 4.4,
-    preferredTopicsToDiscuss: 'fashion trends, cinema history, graphic novel design, and cafe culture.',
-    interest: ['fashion', 'movies', 'drawing', 'cafes'],
-  },
-  {
-    userName: 'Ji-Woo Kim',
-    is_online: false,
-    nativeLanguage: 'Korean',
-    targetLanguage: 'English',
-    languageLevel: 'B2',
-    mutualRating: 4.8,
-    preferredTopicsToDiscuss: 'K-pop industry evolution, skin care routines, artificial intelligence ethics, and urban planning.',
-    interest: ['skincare', 'music production', 'tech', 'dancing'],
-  }
-];
+export interface ApiStatsResponse {
+  totalPartners: number;
+  monthlyPartnersGained: number;
+  onlineNowCount: number;
+  favoritePartnersCount: number;
+  mutualRating: number;
+  totalCompletedCalls: number;
+}
 
 export default function RecentPartners() {
 
   const [schedulePartner, setSchedulePartner] = useState<string | null>(null)
+  const [is_loading, setLoading] = useState<boolean>(true);
+  const [stats, setStats] = useState<StatCardProps[]>([]);
+  const [partners, setPartners] = useState<Partner[]>([]);
+
+  useEffect(() => {
+    async function getRecentPageStat() {
+      try {
+        const response = await fetch('/api/recent-partners/stat');
+        const json = await response.json();
+		const formattedStats = formatStatsForUI(json);
+		setStats(formattedStats);
+      }
+      catch(error) {
+		console.log("Failed to get the recent page stat:", error);
+      }
+    }
+    getRecentPageStat()
+  }, []);
+
+  useEffect(() => {
+	async function loadPartners() {
+		try {
+			const response = await fetch('/api/recent-partners/partners');
+			const json = await response.json();
+			setPartners(json);
+		}
+		catch(error) {
+			console.log('failed to load partners data:', error);
+		}
+		finally {
+			setLoading(false);
+		}
+	}
+
+	loadPartners();
+  }, []);
+
+	if (is_loading) {
+		return (
+			<Loading/>
+		);
+	};
 
   return (
     <div>
@@ -168,14 +96,14 @@ export default function RecentPartners() {
 
       {/* stats */}
       <section className="mx-6 mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {STATS.map((s) => (
+        {stats.map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
       </section>
 
       {/* Partners */}
       <section className="mx-6 mb-10 mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {PARTNERS.map((p) => (
+        {partners.map((p) => (
           <PartnerCard onSchedule={setSchedulePartner} key={p.userName} {...p} />
         ))}
       </section>

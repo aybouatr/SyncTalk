@@ -40,18 +40,21 @@ export default function PartnerCard({
   const color = AVATAR_COLORS[userName.length % AVATAR_COLORS.length]
 
   return (
-    <article className="flex min-w-0 flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+    <article className="flex min-w-0 flex-col rounded-xl border 
+    border-slate-100 bg-white p-5 shadow-sm">
       {/* top row: avatar, name, status, rating, bookmark */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative shrink-0">
             <div
-              className={`grid size-11 place-items-center rounded-full bg-gradient-to-br text-sm font-bold text-white ${color}`}
+              className={`grid size-11 place-items-center 
+                rounded-full bg-gradient-to-br text-sm font-bold text-white ${color}`}
             >
               {initials(userName)}
             </div>
             <span
-              className={`absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-white ${
+              className={`absolute -bottom-0.5 -right-0.5 size-3 
+                rounded-full border-2 border-white ${
                 is_online ? 'bg-emerald-500' : 'bg-slate-300'
               }`}
             />
@@ -60,11 +63,13 @@ export default function PartnerCard({
           <div className="flex min-w-0 items-center gap-2">
             <h3 className="truncate text-base font-bold text-slate-900">{userName}</h3>
             {is_online ? (
-              <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+              <span className="shrink-0 rounded-full bg-emerald-50 
+              px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                 Online Now
               </span>
             ) : (
-              <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+              <span className="shrink-0 rounded-full bg-slate-100 px-2
+               py-0.5 text-[10px] font-bold text-slate-500">
                 Offline
               </span>
             )}
@@ -72,14 +77,16 @@ export default function PartnerCard({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-xs font-bold text-slate-800">
+          <span className="inline-flex items-center gap-1 rounded-md border 
+          border-slate-200 px-2 py-1 text-xs font-bold text-slate-800">
             <Star className="size-3.5 fill-amber-400 text-amber-400" />
             {mutualRating.toFixed(1)}
           </span>
           <button
             type="button"
             aria-label={`Bookmark ${userName}`}
-            className="grid size-7 cursor-pointer place-items-center rounded-md text-slate-400 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
+            className="grid size-7 cursor-pointer place-items-center rounded-md 
+            text-slate-400 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
           >
             <Bookmark className="size-4" />
           </button>
@@ -108,20 +115,23 @@ export default function PartnerCard({
       {/* interests + topics */}
       <div className="mt-4 rounded-lg border border-indigo-100 bg-indigo-50/50 px-3 py-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="inline-flex items-center gap-1.5 
+          text-[10px] font-bold uppercase tracking-wider text-slate-500">
             <MessageSquare className="size-3.5" />
             Interests
           </span>
           {interest.map((tag) => (
             <span
               key={tag}
-              className="rounded-md bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700"
+              className="rounded-md bg-indigo-100 px-2 py-0.5 
+              text-[10px] font-semibold text-indigo-700"
             >
               {tag}
             </span>
           ))}
         </div>
-        <p className="mt-2 text-xs italic leading-relaxed text-slate-600 first-letter:uppercase">
+        <p className="mt-2 text-xs italic leading-relaxed 
+        text-slate-600 first-letter:uppercase">
           {preferredTopicsToDiscuss}
         </p>
       </div>
@@ -131,7 +141,8 @@ export default function PartnerCard({
         {is_online ? (
           <button
             type="button"
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white shadow-md transition-colors hover:bg-indigo-800"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-700 
+            px-4 py-2 text-xs font-semibold text-white shadow-md transition-colors hover:bg-indigo-800"
           >
             <Video className="size-4" />
             Call Now
@@ -140,7 +151,9 @@ export default function PartnerCard({
           <button
             type="button"
             onClick={() => onSchedule(userName)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-indigo-100"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg 
+            border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-semibold 
+            text-slate-800 transition-colors hover:bg-indigo-100"
           >
             <CalendarClock className="size-4 text-indigo-700" />
             Schedule Call
