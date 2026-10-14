@@ -7,7 +7,11 @@ import "./index.css";
 async function enableMocking() {
   if (!import.meta.env.DEV) return;
   const { worker } = await import("./mocks/browser");
-  await worker.start({ onUnhandledFrame: "bypass" });
+  try {
+    await worker.start({ onUnhandledFrame: "bypass" });
+  } catch (error) {
+    console.error("Unable to start the development mock service worker.", error);
+  }
 }
 
 enableMocking().then(() => {

@@ -12,7 +12,6 @@ const inputClass =
   "w-full px-3.5 py-2.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100";
 
 function Register() {
-  const navigate = useNavigate();
 
   const {
     notice,
@@ -29,6 +28,13 @@ function Register() {
     handleSubmit,
     socialAuth,
   } = useRegisterActions();
+
+  const navigate = useNavigate();
+
+  function HnadleContinue()
+  {
+    navigate("/completeprofile");
+  }
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white font-sans text-slate-900 selection:bg-indigo-600 selection:text-white dark:bg-slate-950 dark:text-slate-100">
@@ -208,6 +214,7 @@ function Register() {
                 </div>
 
                 <button
+                  onClick={HnadleContinue}
                   type="submit"
                   className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/25 transition-all text-xs tracking-wide transform active:scale-95"
                 >

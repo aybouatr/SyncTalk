@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import type { AlertState, SocialProvider } from "../types/auth";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function useRegisterActions() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const [notice, setNotice] = useState<AlertState>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -53,10 +53,10 @@ export function useRegisterActions() {
     clearTimer();
 
     // Fake API call. Replace it with a real fetch() later.
-    timeoutRef.current = setTimeout(() => {
-      setNotice({ kind: "success", text: "Account created! Redirecting to sign in..." });
-      timeoutRef.current = setTimeout(() => navigate("/login"), 1000);
-    }, 800);
+    // timeoutRef.current = setTimeout(() => {
+    //   setNotice({ kind: "success", text: "Account created! Redirecting to sign in..." });
+    //   timeoutRef.current = setTimeout(() => navigate("/MoreInfo"), 1000);
+    // }, 800);
   };
 
   const socialAuth = useCallback((provider: SocialProvider) => {
