@@ -66,13 +66,13 @@ export default function CompleteProfile()
     return (
     <>
       <Navbar />
-      <main className="mx-auto w-full max-w-lg px-5 pt-28 pb-12">
+      <main className="mx-auto w-full max-w-lg px-5 pt-28 pb-12 mt-8">
         <header className="mb-8">
           <StepProgress current={1} total={3} />
-          <h1 className="mb-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+          <h1 className="mb-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             What's your name?
           </h1>
-          <div className="space-y-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
+          <div className="space-y-1 text-sm leading-6 text-slate-500">
             <p>SyncTalk is a community built on safety and trust.</p>
             <p>Please enter accurate information.</p>
           </div>
@@ -91,12 +91,12 @@ export default function CompleteProfile()
           }}
         >
           <fieldset className="space-y-3">
-            <legend className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <legend className="text-sm font-semibold text-slate-800">
               Legal name
             </legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="firstName" className="mb-2 block text-sm text-slate-600 dark:text-slate-400">
+                <label htmlFor="firstName" className="mb-2 block text-sm text-slate-600">
                   First name
                 </label>
                 <input
@@ -106,11 +106,11 @@ export default function CompleteProfile()
                   autoComplete="given-name"
                   placeholder="First name"
                   required
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                 />
               </div>
               <div>
-                <label htmlFor="lastName" className="mb-2 block text-sm text-slate-600 dark:text-slate-400">
+                <label htmlFor="lastName" className="mb-2 block text-sm text-slate-600">
                   Last name
                 </label>
                 <input
@@ -120,16 +120,16 @@ export default function CompleteProfile()
                   autoComplete="family-name"
                   placeholder="Last name"
                   required
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                 />
               </div>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500">
               Everyone uses their legal name on SyncTalk.
             </p>
           </fieldset>
           <div className="space-y-2">
-            <label htmlFor="nickname" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <label htmlFor="nickname" className="block text-sm font-semibold text-slate-800">
               Nickname <span className="font-normal text-slate-400">(optional)</span>
             </label>
             <input
@@ -138,9 +138,9 @@ export default function CompleteProfile()
               type="text"
               autoComplete="nickname"
               placeholder="Choose a nickname"
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
             />
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500">
               Choose how other people identify you.
             </p>
           </div>

@@ -9,13 +9,13 @@ export default function CallToAction()
   };
 
   return (
-    <section className="border-t border-slate-200 bg-gradient-to-b from-white to-indigo-50 px-4 py-20 dark:border-slate-700 dark:from-slate-950 dark:to-indigo-950">
+    <section className="border-t border-slate-200 bg-gradient-to-b from-white to-indigo-50 px-4 py-20">
       <div className="mx-auto max-w-5xl text-center">
-        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-5xl">
+        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
           Ready to meet someone new?
         </h2>
 
-        <p className="mx-auto mt-6 max-w-xl text-lg text-slate-600 dark:text-slate-300">
+        <p className="mx-auto mt-6 max-w-xl text-lg text-slate-600">
           Join thousands of curious minds having genuine 1-to-1 conversations
           right now.
         </p>

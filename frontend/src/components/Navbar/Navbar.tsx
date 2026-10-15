@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
-import ThemeToggle from "../ThemeToggle";
 
 function Navbar(){
 return (
-  <header className="w-full fixed top-0 left-0 z-50 bg-white shadow-md dark:bg-slate-900">
+  <header className="w-full fixed top-0 left-0 z-50 bg-white shadow-md">
         <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
           {/* logo */}
           <Link
@@ -14,7 +13,7 @@ return (
               ST
             </div>
             <div>
-              <span className="text-2xl font-bold tracking-tight text-slate-900 block leading-none dark:text-white">
+              <span className="text-2xl font-bold tracking-tight text-slate-900 block leading-none">
                 SyncTalk
               </span>
               <span className="text-[10px] font-extrabold text-indigo-600 tracking-wider uppercase mt-1 block">
@@ -23,16 +22,15 @@ return (
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center space-x-8 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <nav className="hidden md:flex items-center space-x-8 text-xs font-semibold text-slate-600">
             <a href="#explore" className="hover:text-indigo-600 transition">Explore</a>
             <a href="#audiocheck" className="hover:text-indigo-600 transition">Audio Check</a>
             <a href="#leaderboard" className="hover:text-indigo-600 transition">Leaderboard</a>
             <a href="#faq" className="hover:text-indigo-600 transition">FAQ</a>
            </nav>
 
-          <div className="flex items-center space-x-4">
-            <ThemeToggle />
-            <div className="hidden sm:flex items-center space-x-2 px-3.5 py-1.5 bg-slate-50 border border-slate-200/80 rounded-full text-xs font-semibold text-slate-700 shadow-inner dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+           <div className="flex items-center space-x-4">
+             <div className="hidden sm:flex items-center space-x-2 px-3.5 py-1.5 bg-slate-50 border border-slate-200/80 rounded-full text-xs font-semibold text-slate-700 shadow-inner">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />

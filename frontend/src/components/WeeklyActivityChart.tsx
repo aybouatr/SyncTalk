@@ -36,7 +36,7 @@ function ActivityChart() {
 
   return (
     <svg
-      className="h-full w-full overflow-visible [--chart-line:#4f46e5] [--chart-point:#ffffff] dark:[--chart-line:#818cf8] dark:[--chart-point:#1e293b]"
+      className="h-full w-full overflow-visible [--chart-line:#4f46e5] [--chart-point:#ffffff]"
       viewBox="0 0 300 80"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

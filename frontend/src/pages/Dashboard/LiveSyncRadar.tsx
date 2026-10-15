@@ -4,8 +4,8 @@ export default function LiveSyncRadar() {
   return (
     <div className="relative flex items-center justify-center h-[520px] w-full max-w-xl mx-auto">
       {/* Background Soft Glow & Orbit Ring */}
-      <div className="absolute w-[420px] h-[420px] rounded-full border border-dashed border-indigo-200/60 dark:border-indigo-500/40 animate-[spin_90s_linear_infinite]" />
-      <div className="absolute w-[320px] h-[320px] bg-indigo-50/50 rounded-full blur-3xl pointer-events-none dark:bg-indigo-950/50" />
+      <div className="absolute w-[420px] h-[420px] rounded-full border border-dashed border-indigo-200/60 animate-[spin_90s_linear_infinite]" />
+      <div className="absolute w-[320px] h-[320px] bg-indigo-50/50 rounded-full blur-3xl pointer-events-none" />
 
       {/* SVG Connection Lines */}
       <svg className="absolute inset-0 w-full h-full pointer-events-none z-10">
@@ -14,7 +14,7 @@ export default function LiveSyncRadar() {
       </svg>
 
       {/* CENTRAL HUB: Dynamic Voice Waveform */}
-      <div className="relative z-20 bg-white shadow-2xl shadow-indigo-500/15 rounded-3xl p-5 flex flex-col items-center justify-center w-32 h-32 border border-indigo-100 dark:border-indigo-900 dark:bg-slate-900">
+      <div className="relative z-20 bg-white shadow-2xl shadow-indigo-500/15 rounded-3xl p-5 flex flex-col items-center justify-center w-32 h-32 border border-indigo-100">
         {/* Animated Sound Wave Indicator */}
         <div className="relative bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-2xl p-3 mb-2 shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-1 w-14 h-12">
           <span className="w-1 bg-white rounded-full h-4 animate-[bounce_1s_infinite_100ms]"></span>
@@ -30,46 +30,46 @@ export default function LiveSyncRadar() {
           </span>
         </div>
 
-        <span className="text-[10px] font-black tracking-wider text-slate-800 dark:text-slate-100">AI VOICE</span>
+        <span className="text-[10px] font-black tracking-wider text-slate-800">AI VOICE</span>
         <span className="text-[9px] font-medium text-emerald-600">Analyzing Speech</span>
       </div>
 
       {/* TOP-LEFT CARD: Speaker 1 + Live AI Grammar Fix */}
-      <div className="absolute top-6 left-2 sm:left-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/20">
+      <div className="absolute top-6 left-2 sm:left-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100">
         <div className="flex items-center gap-3 mb-2.5">
           <div className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-indigo-500/30">
             A
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">Alex M.</h4>
-              <span className="bg-indigo-50 text-indigo-700 text-[9px] font-bold px-1.5 py-0.5 rounded border border-indigo-100 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-300">B2 Learner</span>
+              <h4 className="text-xs font-bold text-slate-900">Alex M.</h4>
+              <span className="bg-indigo-50 text-indigo-700 text-[9px] font-bold px-1.5 py-0.5 rounded border border-indigo-100">B2 Learner</span>
             </div>
             <p className="text-[10px] text-slate-400">Speaking now...</p>
           </div>
         </div>
 
         {/* Live Correction Bubble */}
-        <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100 dark:border-slate-700 dark:bg-slate-800">
+        <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
           <div className="flex items-center justify-between text-[10px] mb-1">
             <span className="font-bold text-indigo-600">Grammar Fix</span>
             <span className="text-emerald-600 font-semibold">Instantly</span>
           </div>
-          <p className="text-xs text-slate-700 font-medium dark:text-slate-200">
+          <p className="text-xs text-slate-700 font-medium">
             &quot;I <span className="text-rose-500 line-through">didn&apos;t saw</span> <span className="text-emerald-600 font-bold underline">didn&apos;t see</span> him.&quot;
           </p>
         </div>
       </div>
 
       {/* BOTTOM-RIGHT CARD: Speaker 2 + Real-Time Fluency & Pronunciation */}
-      <div className="absolute bottom-6 right-2 sm:right-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/20">
+      <div className="absolute bottom-6 right-2 sm:right-4 z-30 bg-white shadow-xl shadow-slate-200/80 rounded-2xl p-4 w-64 border border-slate-100">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-violet-500/30">
               S
             </div>
             <div>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">Sarah K.</h4>
+              <h4 className="text-xs font-bold text-slate-900">Sarah K.</h4>
               <p className="text-[10px] text-emerald-600 font-semibold">96% Pronunciation</p>
             </div>
           </div>
@@ -80,11 +80,11 @@ export default function LiveSyncRadar() {
 
         {/* Real-Time Metrics */}
         <div className="space-y-1.5">
-          <div className="flex justify-between text-[10px] text-slate-500 font-medium dark:text-slate-400">
+          <div className="flex justify-between text-[10px] text-slate-500 font-medium">
             <span>Fluency Score</span>
-            <span className="text-slate-900 font-bold dark:text-slate-100">96/100</span>
+            <span className="text-slate-900 font-bold">96/100</span>
           </div>
-          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden dark:bg-slate-700">
+          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
             <div className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full w-[96%] rounded-full" />
           </div>
         </div>

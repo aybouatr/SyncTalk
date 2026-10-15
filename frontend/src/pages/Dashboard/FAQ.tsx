@@ -18,13 +18,13 @@ const faqs = [
 
 export default function Faq() {
   return (
-    <section id="faq"  className="border-t border-slate-200 bg-white px-4 py-20 dark:border-slate-700 dark:bg-slate-950 scroll-mt-20">
+    <section id="faq"  className="border-t border-slate-200 bg-white px-4 py-20 scroll-mt-20">
       <div className="mx-auto max-w-4xl">
         <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600">
             Got Questions?
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Frequently Asked Questions
           </h2>
         </div>
@@ -33,10 +33,10 @@ export default function Faq() {
           {faqs.map((f) => (
             <div
               key={f.question}
-              className="rounded-2xl border border-slate-200 bg-slate-50 p-6 transition hover:bg-slate-800 hover:shadow-md dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-2xl border border-slate-200 bg-slate-50 p-6 transition hover:bg-slate-100 hover:shadow-md"
             >
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{f.question}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{f.answer}</p>
+              <h3 className="text-base font-bold text-slate-900">{f.question}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{f.answer}</p>
             </div>
           ))}
         </div>

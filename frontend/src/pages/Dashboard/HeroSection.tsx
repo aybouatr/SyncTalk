@@ -3,7 +3,7 @@ import { ArrowRight, Star } from "lucide-react";
 
 export default function HeroSection() {
     return (
-        <section className="border-b border-slate-200 bg-white px-6 py-20 dark:border-slate-700 dark:bg-slate-950 lg:px-16 ">
+        <section className="border-b border-slate-200 bg-white px-6 py-20 lg:px-16 ">
         {/* // <section className="min-h-screen bg-slate-50 px-6 lg:px-16 py-12"> */}
             <div className="max-w-7xl mx-auto pt-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 
@@ -13,12 +13,12 @@ export default function HeroSection() {
                         Discover. Match. Connect instantly.
                     </p>
                     
-                    <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight dark:text-slate-100">
+                    <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
                         Meet. Talk. 
                         <p className="text-indigo-600">Connect.</p>
                     </h1>
 
-                    <p className="mt-4 text-lg leading-relaxed text-slate-600 mb-6 dark:text-slate-300">
+                    <p className="mt-4 text-lg leading-relaxed text-slate-600 mb-6">
                         SyncTalk is a social communication platform designed to help you
                         discover remarkable people based on shared interests, jump into
                         meaningful 1-to-1 conversations, and build real bonds.
@@ -33,26 +33,26 @@ export default function HeroSection() {
                         </button>
                         <button
                             type="button"
-                            className="w-full sm:w-auto rounded-xl border border-slate-300 bg-white px-8 py-4 text-base font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 active:scale-95">
+                            className="w-full sm:w-auto rounded-xl border border-slate-300 bg-white px-8 py-4 text-base font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-95">
                             Learn More
                         </button>
                     </div>
 
                     {/* Trust Section */}
-                    <div className="mt-12 flex flex-wrap items-center gap-8 border-t border-slate-200 pt-8 text-sm text-slate-500 w-full dark:border-slate-700 dark:text-slate-400">
+                    <div className="mt-12 flex flex-wrap items-center gap-8 border-t border-slate-200 pt-8 text-sm text-slate-500 w-full">
                         <div className="flex items-center gap-2">
                             <div className="flex -space-x-2">
                                 {["U1", "U2", "U3"].map((u, i) => (
                                     <img
                                         key={u}
-                                        className="h-8 w-8 rounded-full border-2 border-white object-cover dark:border-slate-950"
+                                        className="h-8 w-8 rounded-full border-2 border-white object-cover"
                                         src={`https://placehold.co/100x100/${["6366f1", "06b6d4", "10b981"][i]}/ffffff?text=${u}`}
                                         alt={u}
                                     />
                                 ))}
                             </div>
                             <span>
-                                <b className="font-semibold text-slate-900 dark:text-slate-100">10k+</b> active talkers
+                                <b className="font-semibold text-slate-900">10k+</b> active talkers
                             </span>
                         </div>
 
@@ -60,7 +60,7 @@ export default function HeroSection() {
                             {[...Array(5)].map((_, i) => (
                                 <Star key={i} size={16} fill="currentColor"/>
                             ))}
-                            <span className="ml-1 font-semibold text-slate-700 dark:text-slate-200">4.9/5</span>
+                            <span className="ml-1 font-semibold text-slate-700">4.9/5</span>
                         </div>
                     </div>
                 </div>

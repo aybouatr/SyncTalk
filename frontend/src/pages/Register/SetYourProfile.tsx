@@ -19,11 +19,11 @@
 //         <main className="mx-auto w-full max-w-lg px-5 pt-28 pb-12">
 //             <header className="mb-8 space-y-4">
 //                 <StepProgress current={2} total={3} />
-//                 <h1 className=" mb-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+//                 <h1 className=" mb-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
 //                 set your profile
 //                 </h1>
 
-//                 <div className="space-y-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
+//                 <div className="space-y-1 text-sm leading-6 text-slate-500">
 //                     <p>SyncTalk is a community built on safety and trust.</p>
 //                     <p>Please enter accurate information.</p>
 //                 </div>
@@ -106,13 +106,12 @@ function validate(birth: BirthDate, country: Option | null): Errors {
 
 const fieldBase =
   "w-full rounded-lg border bg-white px-3 py-3 text-slate-900 transition-colors " +
-  "focus:outline-none focus:ring-2 focus:ring-blue-500 " +
-  "dark:bg-slate-800 dark:text-slate-100";
+  "focus:outline-none focus:ring-2 focus:ring-blue-500";
 
 const fieldBorder = (invalid: boolean) =>
   invalid
-    ? "border-red-500 dark:border-red-400"
-    : "border-slate-300 dark:border-slate-600";
+    ? "border-red-500"
+    : "border-slate-300";
 
 /* -------------------------------------------------------------------------- */
 /* Components                                                                 */
@@ -146,14 +145,14 @@ function DateSelect({
       value={value}
       onChange={(e) => onChange(name, e.target.value)}
       className={`${fieldBase} ${fieldBorder(invalid)} ${
-        value ? "" : "text-slate-500 dark:text-slate-400"
+        value ? "" : "text-slate-500"
       }`}
     >
       <option value="" disabled>
         {label}
       </option>
       {options.map(({ value: v, label: l }) => (
-        <option key={v} value={v} className="text-slate-900 dark:text-slate-100">
+        <option key={v} value={v} className="text-slate-900">
           {l}
         </option>
       ))}
@@ -192,17 +191,16 @@ function CountrySelect({
             isFocused ? "ring-2 ring-blue-500" : ""
           } flex cursor-pointer items-center`,
         valueContainer: () => "flex flex-1 items-center gap-1",
-        placeholder: () => "text-slate-500 dark:text-slate-400",
+        placeholder: () => "text-slate-500",
         dropdownIndicator: () => "pl-2 text-slate-500",
         menu: () =>
-          "mt-1 overflow-hidden rounded-lg border border-slate-300 bg-white shadow-lg " +
-          "dark:border-slate-600 dark:bg-slate-800",
+          "mt-1 overflow-hidden rounded-lg border border-slate-300 bg-white shadow-lg",
         option: ({ isFocused, isSelected }) =>
           `cursor-pointer px-4 py-2 ${
             isSelected
               ? "bg-blue-600 text-white"
               : isFocused
-              ? "bg-slate-100 dark:bg-slate-700"
+              ? "bg-slate-100"
               : ""
           }`,
         noOptionsMessage: () => "px-4 py-3 text-slate-500",
@@ -214,7 +212,7 @@ function CountrySelect({
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+    <p id={id} role="alert" className="mt-2 text-sm text-red-600">
       {message}
     </p>
   );
@@ -279,13 +277,13 @@ export default function SetYourProfile() {
   return (
     <>
       <Navbar />
-      <main className="mx-auto w-full max-w-lg px-5 pb-12 pt-28">
+      <main className="mx-auto w-full max-w-lg px-5 pb-12 pt-28 mt-8">
         <header className="mb-8 space-y-4">
           <StepProgress current={2} total={3} />
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Set your profile
           </h1>
-          <div className="space-y-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
+          <div className="space-y-1 text-sm leading-6 text-slate-500">
             <p>SyncTalk is a community built on safety and trust.</p>
             <p>Please enter accurate information.</p>
           </div>
@@ -293,7 +291,7 @@ export default function SetYourProfile() {
 
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
           <fieldset>
-            <legend className="mb-2 font-medium text-slate-900 dark:text-slate-100">
+            <legend className="mb-2 font-medium text-slate-900">
               Date of birth
             </legend>
 
@@ -330,7 +328,7 @@ export default function SetYourProfile() {
             {dobInvalid ? (
               <FieldError id="dob-error" message={errors.birthDate} />
             ) : (
-              <p id="dob-hint" className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              <p id="dob-hint" className="mt-2 text-sm text-slate-500">
                 You must be at least {MIN_AGE} years old to use SyncTalk.
               </p>
             )}
@@ -339,7 +337,7 @@ export default function SetYourProfile() {
           <div>
             <label
               htmlFor="country"
-              className="mb-2 block font-medium text-slate-900 dark:text-slate-100"
+              className="mb-2 block font-medium text-slate-900"
             >
               Born in
             </label>

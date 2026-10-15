@@ -40,25 +40,25 @@ const talkers: Talker[] = [
 
 export default function Leaderboard() {
   return (
-    <section id="leaderboard" className="bg-gray-50 px-4 py-20 dark:bg-slate-900 scroll-mt-20">
+    <section id="leaderboard" className="bg-gray-50 px-4 py-20 scroll-mt-20">
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-semibold uppercase tracking-wide text-amber-600">
           Top Talkers
         </p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+        <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Community Leaderboard
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-base text-slate-600 dark:text-slate-300">
+        <p className="mx-auto mt-4 max-w-xl text-base text-slate-600">
           Recognizing active contributors who spark the most meaningful
           conversations this week.
         </p>
       </div>
 
-      <ol className="mx-auto mt-12 max-w-2xl divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-950">
+      <ol className="mx-auto mt-12 max-w-2xl divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
         {talkers.map((t) => (
           <li
             key={t.rank}
-            className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900 sm:p-6"
+            className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-slate-50 sm:p-6"
           >
             <div className="flex min-w-0 items-center gap-4">
               <span
@@ -75,8 +75,8 @@ export default function Leaderboard() {
               </span>
 
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">{t.name}</p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">{t.title}</p>
+                <p className="truncate text-sm font-bold text-slate-900">{t.name}</p>
+                <p className="truncate text-xs text-slate-500">{t.title}</p>
               </div>
             </div>
 

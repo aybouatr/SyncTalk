@@ -7,7 +7,7 @@ const links = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white px-4 py-12 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
+    <footer className="border-t border-slate-200 bg-white px-4 py-12 text-sm text-slate-500">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 sm:flex-row">
         <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
            <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
@@ -16,12 +16,12 @@ export default function Footer() {
               ST
             </div>
             <div>
-              <span className="text-2xl font-bold tracking-tight text-slate-900 block leading-none dark:text-slate-100">
+              <span className="text-2xl font-bold tracking-tight text-slate-900 block leading-none">
                 SyncTalk
               </span>
             </div>
             </div>
-          <span className="font-bold text-slate-900 dark:text-slate-100">SyncTalk</span>
+          <span className="font-bold text-slate-900">SyncTalk</span>
           <span className="text-xs text-slate-400">
             © {new Date().getFullYear()} SyncTalk Inc. All rights reserved.
           </span>
@@ -32,7 +32,7 @@ export default function Footer() {
             <a
               key={l.href}
               href={l.href}
-              className="transition-colors hover:text-slate-900 dark:hover:text-slate-100"
+              className="transition-colors hover:text-slate-900"
 >
               {l.label}
             </a>

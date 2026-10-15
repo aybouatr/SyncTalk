@@ -14,7 +14,7 @@ export default function StepProgress({ current, total }: StepProgressProps) {
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={current}
-        className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+        className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200"
       >
         <div
           className="h-full rounded-full bg-indigo-600 transition-all duration-500 ease-out"
@@ -22,8 +22,8 @@ export default function StepProgress({ current, total }: StepProgressProps) {
         />
       </div>
 
-      <p className="text-sm tabular-nums text-slate-500 dark:text-slate-400">
-        <span className="font-semibold text-slate-900 dark:text-slate-100">{current}</span> / {total}
+      <p className="text-sm tabular-nums text-slate-500">
+        <span className="font-semibold text-slate-900">{current}</span> / {total}
       </p>
     </div>
   );
