@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 
-function Navbar(){
-return (
+const activePeers = 0;
+
+function Navbar() {
+  return (
   <header className="w-full fixed top-0 left-0 z-50 bg-white shadow-md">
         <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
           {/* logo */}
@@ -30,13 +32,18 @@ return (
            </nav>
 
            <div className="flex items-center space-x-4">
-             <div className="hidden sm:flex items-center space-x-2 px-3.5 py-1.5 bg-slate-50 border border-slate-200/80 rounded-full text-xs font-semibold text-slate-700 shadow-inner">
-              <span className="relative flex h-2 w-2">
+             {/* <div className="hidden sm:flex items-center space-x-2 px-3.5 py-1.5 bg-slate-50 border border-slate-200/80 rounded-full text-xs font-semibold text-slate-700 shadow-inner"> */}
+              {/* <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span className="tracking-tight">1,420 Active Peers</span>
-            </div>
+              </span> */}
+              {/* <span className="tracking-tight">0 Active Peers</span> */}
+              {/* <span className="tracking-tight">
+                {activePeers === 0
+                ? "Quiet right now. Be the first to start a conversation"
+                : `${activePeers} Active ${activePeers === 1 ? "Peer" : "Peers"}`}
+              </span> */}
+            {/* </div> */}
             <Link
               to="/login"
               className="bg-indigo-600 px-4 py-2.5 text-white text-xs font-bold rounded-xl shadow-lg shadow-indigo-600/25 transition-all transform active:scale-95 hover:bg-indigo-600"

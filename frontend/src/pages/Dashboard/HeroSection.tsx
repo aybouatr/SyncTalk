@@ -39,7 +39,31 @@ export default function HeroSection() {
                     </div>
 
                     {/* Trust Section */}
-                    <div className="mt-12 flex flex-wrap items-center gap-8 border-t border-slate-200 pt-8 text-sm text-slate-500 w-full">
+                    <div className="mt-12 flex w-full flex-wrap items-center gap-8 border-t border-slate-200 pt-8 text-sm text-slate-500">
+                    <div className="flex items-center gap-2">
+                        <div className="flex -space-x-2">
+                        {["U1", "U2", "U3"].map((u, i) => (
+                            <img
+                            key={u}
+                            className="h-8 w-8 rounded-full border-2 border-white object-cover"
+                            src={`https://placehold.co/100x100/${["6366f1", "06b6d4", "10b981"][i]}/ffffff?text=${u}`}
+                            alt={u}
+                            />
+                        ))}
+                        </div>
+                        <span>
+                        <b className="font-semibold text-slate-900">0</b> active talkers
+                        </span>
+                    </div>
+
+                    <div className="flex items-center gap-1 text-slate-300">
+                        {[...Array(5)].map((_, i) => (
+                        <Star key={i} size={16} />
+                        ))}
+                        <span className="ml-1 font-semibold text-slate-700">0/5</span>
+                    </div>
+                    </div>
+                    {/* <div className="mt-12 flex flex-wrap items-center gap-8 border-t border-slate-200 pt-8 text-sm text-slate-500 w-full">
                         <div className="flex items-center gap-2">
                             <div className="flex -space-x-2">
                                 {["U1", "U2", "U3"].map((u, i) => (
@@ -62,7 +86,7 @@ export default function HeroSection() {
                             ))}
                             <span className="ml-1 font-semibold text-slate-700">4.9/5</span>
                         </div>
-                    </div>
+                    </div> */}
                 </div>
 
                 {/* Right Column: The Radar Component */}
