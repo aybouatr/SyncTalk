@@ -6,6 +6,8 @@ import CompleteProfile from "./pages/Register/CompleteProfile";
 import SetYourProfile  from "./pages/Register/SetYourProfile";
 import SetPhoneNumber from "./pages/Register/SetPhoneNumber";
 import LanguageLevel  from "./pages/Register/LanguageLevel";
+import Interesting from "./pages/Register/Interesting"
+
 
 export default function App() {
   return (
@@ -17,6 +19,7 @@ export default function App() {
       <Route path="/setyourprofile" element={<SetYourProfile />} />
       <Route path="/setphonenumber" element={<SetPhoneNumber />} />
       <Route path="/languagelevel" element={<LanguageLevel />} />
+      <Route path="/interesting" element={<Interesting/>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

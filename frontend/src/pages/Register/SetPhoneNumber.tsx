@@ -175,7 +175,7 @@ export default function SetPhoneNumber() {
 
   function handleContinue()
   {
-    navigate("/languagelevel");
+    navigate("/interesting");
   }
   return (
     <>

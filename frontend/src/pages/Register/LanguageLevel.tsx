@@ -204,8 +204,7 @@ function CheckIcon({ className = "" }: { className?: string }) {
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
-    >
+      className={className}>
       <path d="M4 10.5l4 4 8-9" />
     </svg>
   );
@@ -231,7 +230,7 @@ export default function LanguageLevel() {
 
             return (
               <button
-                key={level.id}
+                key={level.id}  
                 type="button"
                 onClick={() => setSelected(level.id)}
                 className={`flex w-full items-center gap-4 rounded-2xl border bg-white px-5 py-5 text-left transition hover:shadow-md active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 ${
