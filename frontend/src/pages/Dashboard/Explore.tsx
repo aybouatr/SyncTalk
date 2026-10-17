@@ -9,7 +9,7 @@ const cards: BoxCardProps[] = [
         description: "Browse profiles filtered by your exact hobbies, professional passions, and conversational goals.",
         icon: <Compass />,
         iconStyle: "bg-indigo-100 text-indigo-600",
-        hoverStyle: "hover:border-indigo-300 hover:bg-indigo-50",
+        hoverStyle: "hover:border-indigo-300 hover:bg-indigo-50/20",
     },
     {
         num: "02",
@@ -33,7 +33,7 @@ const cards: BoxCardProps[] = [
         description: "Exchange permanent connections, build your network, and level up with AI communication feedback.",
         icon: <Handshake />,
         iconStyle: "bg-purple-100 text-purple-600",
-        hoverStyle: "hover:border-purple-300 hover:bg-purple-50",
+        hoverStyle: "hover:border-purple-300 hover:bg-purple-50/20",
     },
 ];
 

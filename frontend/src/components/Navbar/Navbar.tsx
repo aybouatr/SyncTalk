@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
 
-const activePeers = 0;
-
 function Navbar() {
   return (
   <header className="w-full fixed top-0 left-0 z-50 bg-white shadow-md">

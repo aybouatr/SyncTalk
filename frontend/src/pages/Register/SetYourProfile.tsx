@@ -41,7 +41,6 @@ import countryList from "react-select-country-list";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../Login/Navbar";
 import StepProgress from "../../components/Register/StepProgress";
-import { Navigate } from "react-router-dom";
 
 /* -------------------------------------------------------------------------- */
 /* Constants & types                                                          */
