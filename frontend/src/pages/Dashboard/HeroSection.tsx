@@ -1,4 +1,4 @@
-// import LiveSyncRadar from './LiveSyncRadar';
+import LiveSyncRadar from './LiveSyncRadar';
 import { ArrowRight, Star } from "lucide-react";
 
 export default function HeroSection() {
@@ -90,9 +90,9 @@ export default function HeroSection() {
                 </div>
 
                 {/* Right Column: The Radar Component */}
-                {/* <div className="lg:col-span-6 flex justify-center">
+                <div className="lg:col-span-6 flex justify-center lg:justify-end">
                     <LiveSyncRadar />
-                </div> */}
+                </div>
             </div>
 
         </section>
