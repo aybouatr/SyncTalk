@@ -82,7 +82,7 @@ export default function AiFeedback({ onClose }: AiFeedbackProps) {
                                         {feedback.grammar.score}%
                                     </span>
                                 </div>
-                                <div className="mt-2 max-h-56 overflow-y-auto overscroll-contain pr-2">
+                                <div className="mt-2 max-h-56 overflow-y-auto overflow-x-hidden overscroll-contain pr-2">
                                     <p className="text-sm leading-relaxed text-slate-600">
                                         Corrected: {feedback.grammar.corrected_text}
                                     </p>
@@ -103,9 +103,13 @@ export default function AiFeedback({ onClose }: AiFeedbackProps) {
                         </div>
 
                         <section className="rounded-xl bg-amber-50 p-4">
-                            <h3 className="font-semibold capitalize text-slate-900">Speaking tone: {feedback.emotion.primary}</h3>
-                            <div className="mt-1 max-h-32 overflow-y-auto overscroll-contain pr-2">
-                                <p className="text-sm text-slate-600">{feedback.emotion.explanation}</p>
+                            <h3 className="font-semibold capitalize text-slate-900">
+                                Speaking tone: {feedback.emotion.primary}
+                            </h3>
+                            <div className="mt-1 max-h-16 overflow-y-auto overflow-x-hidden overscroll-contain pr-2">
+                                <p className="text-sm text-slate-600 wrap-anywhere">
+                                    {feedback.emotion.explanation}
+                                </p>
                             </div>
                         </section>
                     </div>

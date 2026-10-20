@@ -133,7 +133,7 @@ function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO |
 
     return (
         <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:bg-slate-100">
                 <div className="flex items-start gap-3">
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
                         <MessageSquareText size={20} aria-hidden="true" />
@@ -146,13 +146,13 @@ function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO |
                 <button
                     onClick={() => setIsAiFeedbackOpen(true)}
                     type="button"
-                    className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:text-indigo-800"
+                    className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:text-indigo-800 cursor-pointer"
                 >
                     Review feedback
                     <ArrowRight size={16} />
                 </button>
             </div>
-            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:bg-slate-100">
                 <div className="flex items-start gap-3">
                     <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-indigo-50 text-indigo-700">
                         {partner?.pathToProfileImage ? (
@@ -178,7 +178,7 @@ function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO |
                     <ArrowRight size={16} />
                 </NavLink>
             </div>
-            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:bg-slate-100">
                 <div className="flex items-start gap-3">
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
                         <TrendingUp size={20} aria-hidden="true" />
