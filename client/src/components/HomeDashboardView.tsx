@@ -1,11 +1,14 @@
 import type { userDTO } from '../types/userDTO'
 import type {partnerDTO} from '../types/partnerDTO'
-import { ArrowLeftRight, ArrowRight, Video } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, MessageSquareText, TrendingUp, UserRound, Video } from 'lucide-react'
 import HeroImage from '../../public/hero-image.png'
+import { NavLink } from 'react-router-dom'
+import AiFeedback from './ai-feedback'
+import { useState } from 'react'
 
 interface HomeDashboardViewProps {
     user: userDTO,
-    partner: partnerDTO
+    partner?: partnerDTO | null
 }
 
 interface LanguageCardProps {
@@ -119,127 +122,136 @@ function PracticeHero({ user }: { user: userDTO }) {
     )
 }
 
-// const data {
-//     title:"last feedback"
-//     description:"Grammer Ve"
-// }
+function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO | null; numberofhours: number }) {
 
-import { Link } from 'react-router-dom'
-import { MessageSquare, TrendingUp, Users, type LucideIcon } from 'lucide-react'
+    const [isAiFeedbackOpen, setIsAiFeedbackOpen] = useState(false);
 
-type Lead =
-    | { type: 'avatar'; text: string }
-    | { type: 'stat'; text: string }
+    const partnerName = partner?.userName || 'No partner yet'
+    const partnerDescription = partner
+        ? `${partner.nativeLanguage || 'Language'} native · Practicing ${partner.targetLanguage || 'a language'}`
+        : 'Find a language partner to start practicing.'
 
-interface QuickLinkItem {
-    to: string
-    label: string
-    icon: LucideIcon
-    iconClass: string // background + text color of the icon circle
-    lead?: Lead
-    title?: string
-    description: string
+    return (
+        <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                        <MessageSquareText size={20} aria-hidden="true" />
+                    </span>
+                    <div>
+                        <h3 className="text-sm font-semibold text-slate-900">Your last AI feedback</h3>
+                        <p className="mt-1 text-sm text-slate-500">Review the feedback you received from the AI.</p>
+                    </div>
+                </div>
+                <button
+                    onClick={() => setIsAiFeedbackOpen(true)}
+                    type="button"
+                    className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:text-indigo-800"
+                >
+                    Review feedback
+                    <ArrowRight size={16} />
+                </button>
+            </div>
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-indigo-50 text-indigo-700">
+                        {partner?.pathToProfileImage ? (
+                            <img
+                                src={partner.pathToProfileImage}
+                                alt={`${partnerName}'s profile`}
+                                className="size-full object-cover"
+                            />
+                        ) : (
+                            <UserRound size={20} aria-hidden="true" />
+                        )}
+                    </span>
+                    <div>
+                        <h3 className="text-sm font-semibold text-slate-900">{partnerName}</h3>
+                        <p className="mt-1 text-sm text-slate-500">{partnerDescription}</p>
+                    </div>
+                </div>
+                <NavLink
+                    to="/partners"
+                    className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:text-indigo-800"
+                >
+                    Go to partner
+                    <ArrowRight size={16} />
+                </NavLink>
+            </div>
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                        <TrendingUp size={20} aria-hidden="true" />
+                    </span>
+                    <div>
+                        <h3 className="text-sm font-semibold text-slate-900">Your practice progress</h3>
+                        {numberofhours > 0 ? (
+                            <>
+                                <p className="mt-1 text-2xl font-semibold text-indigo-700">
+                                    {numberofhours} <span className="text-sm font-medium text-slate-500">hours practiced</span>
+                                </p>
+                                <p className="text-sm text-slate-500">Keep up the great work!</p>
+                            </>
+                        ) : (
+                            <p className="mt-1 text-sm text-slate-500">Start practicing to track your progress.</p>
+                        )}
+                    </div>
+                </div>
+                <NavLink
+                    to="/progress"
+                    className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:text-indigo-800"
+                >
+                    Go to progress
+                    <ArrowRight size={16} />
+                </NavLink>
+            </div>
+            {isAiFeedbackOpen && <AiFeedback onClose={() => setIsAiFeedbackOpen(false)} />}
+        </section>
+    );
 }
 
-function QuickLinkCard({ to, label, icon: Icon, iconClass, lead, title, description }: QuickLinkItem) {
+
+function QuickLinks({ partner, numberofhours }: { partner: partnerDTO | null; numberofhours: number }) {
+
     return (
-        <Link
-            to={to}
-            className="group relative flex min-h-28 cursor-pointer gap-4 rounded-xl border border-slate-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
-        >
-            <div className="flex shrink-0 flex-col items-start gap-2">
-                <span className={`grid size-9 place-items-center rounded-full ${iconClass}`}>
-                    <Icon size={16} />
-                </span>
+        <section>
+            <h2 className="mt-6 text-2xl font-semibold text-slate-900">Pick up where you left off</h2>
+            <QuickLinksContainer partner={partner} numberofhours={numberofhours} />
+        </section>
+    );
+}
 
-                {lead?.type === 'avatar' && (
-                    <span className="grid size-11 place-items-center rounded-full bg-red-50 text-sm font-semibold text-red-500">
-                        {lead.text}
-                    </span>
-                )}
-                {lead?.type === 'stat' && (
-                    <span className="font-display text-4xl font-bold leading-none tracking-tight text-[#141c3a]">
-                        {lead.text}
-                    </span>
-                )}
-            </div>
-
-            <div className="min-w-0 self-center">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">{label}</p>
-                {title && <p className="mt-1.5 text-base font-semibold text-slate-900">{title}</p>}
-                <p className={`text-sm leading-snug ${title ? 'mt-0.5 text-xs text-slate-500' : 'mt-1.5 text-slate-700'}`}>
-                    {description}
+function Benefits() {
+    return (
+        <section className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3 mb-12">
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h3 className="text-sm font-semibold text-slate-900">Practice with a partner</h3>
+                <p className="mt-1 text-sm text-slate-500">
+                    Connect with someone who is also learning your target language.
                 </p>
             </div>
-
-            <ArrowRight
-                size={14}
-                className="absolute right-4 top-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-indigo-700"
-            />
-        </Link>
-    )
-}
-
-function QuickLinks({ partner }: { partner: partnerDTO }) {
-    const sessionsThisWeek = 4 // replace with real data
-
-    const items: QuickLinkItem[] = [
-        {
-            to: '/user-progress',
-            label: 'Last feedback',
-            icon: MessageSquare,
-            iconClass: 'bg-indigo-50 text-indigo-700',
-            description: 'Grammar, vocabulary and fluency notes from your latest session.',
-        },
-        {
-            to: '/recent-partners',
-            label: 'Recent partner',
-            icon: Users,
-            iconClass: 'bg-emerald-50 text-emerald-600',
-            lead: { type: 'avatar', text: `${partner.firstName[0]}${partner.lastName?.[0] ?? ''}` },
-            title: partner.firstName,
-            description: `Native ${partner.nativeLanguage} · yesterday`,
-        },
-        {
-            to: '/user-progress',
-            label: 'This week',
-            icon: TrendingUp,
-            iconClass: 'bg-indigo-50 text-indigo-700',
-            lead: { type: 'stat', text: `+${sessionsThisWeek}` },
-            description: 'sessions completed',
-        },
-    ]
-
-    return (
-        <section className="py-10">
-            <div className="mb-5 flex items-center justify-between">
-                <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#141c3a]">
-                    Pick up where you left off
-                </h2>
-                <Link
-                    to="/scheduled-sessions"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:underline"
-                >
-                    View all
-                    <ArrowRight size={12} />
-                </Link>
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h3 className="text-sm font-semibold text-slate-900">Get instant AI feedback</h3>
+                <p className="mt-1 text-sm text-slate-500">
+                    After each session, receive instant feedback on your pronunciation, grammar, and overall fluency to help you improve faster.
+                </p>
             </div>
-
-            <div className="grid gap-4 md:grid-cols-3">
-                {items.map((item) => (
-                    <QuickLinkCard key={item.label} {...item} />
-                ))}
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h3 className="text-sm font-semibold text-slate-900">Track your progress</h3>
+                <p className="mt-1 text-sm text-slate-500">
+                    Monitor your learning journey with detailed statistics and insights on your practice sessions and improvements over time.
+                </p>
             </div>
         </section>
-    )
+    );
 }
 
 export default function HomeDashboardView({ user, partner }: HomeDashboardViewProps) {
     return (
         <main className="mx-auto max-w-7xl px-5 sm:px-8">
             <PracticeHero user={user} />
-            <QuickLinks user={user} partner={partner} />
-            {/* <Benefits /> */}
+            <QuickLinks partner={partner} numberofhours={user.numberofhours} />
+            <Benefits />
         </main>
     );
 }

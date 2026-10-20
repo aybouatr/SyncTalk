@@ -4,9 +4,9 @@ import { Bell, ChevronDown } from 'lucide-react'
 
 const links = [
   { to: '/', label: 'Home', end: true },
-  { to: '/scheduled-sessions', label: 'Sessions' },
-  { to: '/user-progress', label: 'Progress' },
-  { to: '/recent-partners', label: 'Partners' },
+  { to: '/sessions', label: 'Sessions' },
+  { to: '/progress', label: 'Progress' },
+  { to: '/partners', label: 'Partners' },
 ]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>

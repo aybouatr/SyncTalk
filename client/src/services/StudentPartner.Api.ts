@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import type { StudentPartnerDTO } from "../types/partnerDTO";
+import type { partnerDTO } from "../types/partnerDTO";
 
-const fetchRecentPartner = async (count: number = 1): Promise<StudentPartnerDTO[]> => {
+const fetchRecentPartner = async (count: number = 1): Promise<partnerDTO[]> => {
   const res = await fetch(`/api/recent-partners/partners?count=${count}`);
   if (!res.ok) throw new Error('Failed to fetch recent partner');
   return res.json();
@@ -16,7 +16,7 @@ export function getRecentPartner(count: number = 1) {
   });
 }
 
-const fetchPartnerPage = async ({ pageParam = 1 }): Promise<StudentPartnerDTO[]> => {
+const fetchPartnerPage = async ({ pageParam = 1 }): Promise<partnerDTO[]> => {
     const res = await fetch(`/api/recent-partners/partners?page=${pageParam}&limit=5`);
     if (!res.ok) throw new Error('Failed to fetch partners');
     return res.json();

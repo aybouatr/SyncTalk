@@ -140,7 +140,7 @@ http.get('/api/recent-partners/partners', ({ request }) => {
 
   http.get('/api/last-ai-feedback', () => {
     return HttpResponse.json({
-      transcript: 'Yesterday I goed to the market and buyed some vegetables.',
+      transcript: 'Yesterday I goed to the market and buyed some vegetables.hkdjhjhdkjhkjdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
       pronunciation: {
         score: 78,
         summary: 'Mostly clear and easy to follow. A few words have stress or vowel issues that could slow down a listener.',

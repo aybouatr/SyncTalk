@@ -8,7 +8,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path='/recent-partners' element={<RecentPartners />} />
+        <Route path='/partners' element={<RecentPartners />} />
         {/* <Route path='/scheduled-sessions' element={<Sessions/>}/> */}
       </Routes>
     </Router>
