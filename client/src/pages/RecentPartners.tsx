@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import NavBar from '../components/navBar'
+import NavBar from '../components/Navbar'
 import AppBackground from '../components/app-background'
-import PartnerCard, {type Partner} from '../components/PartnersCard'
+import PartnerCard, { type Partner } from '../components/PartnersCard'
 import Footer from '../components/Footer'
 import ScheduleModal from '../components/ScheduleModal'
 import Loading from '../components/LoadingData'
 import { Users, UserPlus } from 'lucide-react';
-import { StatCard, formatStatsForUI, type StatCardProps} from '../components/StateCard'
+import { StatCard, formatStatsForUI, type StatCardProps } from '../components/StateCard'
 
 export interface ApiStatsResponse {
   totalPartners: number;
@@ -30,39 +30,39 @@ export default function RecentPartners() {
       try {
         const response = await fetch('/api/recent-partners/stat');
         const json = await response.json();
-		const formattedStats = formatStatsForUI(json);
-		setStats(formattedStats);
+        const formattedStats = formatStatsForUI(json);
+        setStats(formattedStats);
       }
-      catch(error) {
-		console.log("Failed to get the recent page stat:", error);
+      catch (error) {
+        console.log("Failed to get the recent page stat:", error);
       }
     }
     getRecentPageStat()
   }, []);
 
   useEffect(() => {
-	async function loadPartners() {
-		try {
-			const response = await fetch('/api/recent-partners/partners');
-			const json = await response.json();
-			setPartners(json);
-		}
-		catch(error) {
-			console.log('failed to load partners data:', error);
-		}
-		finally {
-			setLoading(false);
-		}
-	}
+    async function loadPartners() {
+      try {
+        const response = await fetch('/api/recent-partners/partners');
+        const json = await response.json();
+        setPartners(json);
+      }
+      catch (error) {
+        console.log('failed to load partners data:', error);
+      }
+      finally {
+        setLoading(false);
+      }
+    }
 
-	loadPartners();
+    loadPartners();
   }, []);
 
-	if (is_loading) {
-		return (
-			<Loading/>
-		);
-	};
+  if (is_loading) {
+    return (
+      <Loading />
+    );
+  };
 
   return (
     <div>
@@ -118,7 +118,7 @@ export default function RecentPartners() {
           }}
         />
       )}
-      <Footer/>
+      <Footer />
     </div>
   )
 }

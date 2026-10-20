@@ -136,4 +136,57 @@ http.get('/api/recent-partners/partners', ({ request }) => {
 
     return HttpResponse.json(slicedPartners);
   }),
+
+
+  http.get('/api/last-ai-feedback', () => {
+    return HttpResponse.json({
+      transcript: 'Yesterday I goed to the market and buyed some vegetables.',
+      pronunciation: {
+        score: 78,
+        summary: 'Mostly clear and easy to follow. A few words have stress or vowel issues that could slow down a listener.',
+        issues: [
+          {
+            word: 'vegetables',
+            issue: 'Pronounced with four syllables instead of the usual three.',
+            feedback: "Try saying it as 'VEJ-tuh-bulz'. Listening to a native speaker and repeating slowly can help.",
+            confidence: 0.72,
+          },
+          {
+            word: 'market',
+            issue: 'Stress seemed to fall on the second syllable.',
+            feedback: "Stress the first syllable: 'MAR-ket'.",
+            confidence: 0.6,
+          },
+        ],
+      },
+      grammar: {
+        score: 55,
+        corrected_text: 'Yesterday I went to the market and bought some vegetables.',
+        issues: [
+          {
+            original: 'goed',
+            corrected: 'went',
+            explanation: "'Go' is irregular. Its past tense is 'went', not 'goed'.",
+          },
+          {
+            original: 'buyed',
+            corrected: 'bought',
+            explanation: "'Buy' is irregular. Its past tense is 'bought'.",
+          },
+        ],
+      },
+      emotion: {
+        primary: 'calm',
+        confidence: 0.8,
+        explanation: 'Steady pace and even tone, with no signs of hesitation or stress.',
+      },
+      request_id: 'req_8f3a21c7',
+      processing: {
+        duration_ms: 1840,
+        model: 'gemini-2.5-flash',
+      },
+    });
+  }),
+
+
 ];

@@ -1,4 +1,4 @@
-export interface StudentResponseDTO {
+export interface userDTO {
   id: number;
   joinDate: string; // ISO date string from JSON
   interest: number;

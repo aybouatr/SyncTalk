@@ -1,4 +1,4 @@
-export interface StudentPartnerDTO {
+export interface partnerDTO {
   id: number;
   userName?: string;
   nativeLanguage?: string;

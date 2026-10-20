@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { StudentResponseDTO } from '../types/StudentResponseDTO'
+import type { StudentResponseDTO } from '../types/userDTO'
 
 const fetchUser = async (): Promise<StudentResponseDTO> => {
   const res = await fetch('/api/user/profile');

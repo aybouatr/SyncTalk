@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import type { StudentPartnerDTO } from "../types/StudentPartnerDTO";
+import type { StudentPartnerDTO } from "../types/partnerDTO";
 
 const fetchRecentPartner = async (count: number = 1): Promise<StudentPartnerDTO[]> => {
   const res = await fetch(`/api/recent-partners/partners?count=${count}`);
