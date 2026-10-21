@@ -10,7 +10,7 @@
 //   );
 // }
 
-import Here_image from "../../hero.png";
+import Here_image from "../../../public/HeroSection.png";
 
 export default function LiveSyncRadar() {
   return (
