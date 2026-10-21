@@ -188,5 +188,16 @@ http.get('/api/recent-partners/partners', ({ request }) => {
     });
   }),
 
+    http.get('/api/languages', async () => {
+      const languages = [
+        {id: 0, language: 'French'},
+        {id: 1, language: 'Spanish'}, 
+        {id: 2, language: 'English'},
+        {id: 3, language: 'German'}, 
+        {id: 4, language: 'Mandarin'}, 
+        {id: 5, language: 'Arabic'},
+      ];
+      return HttpResponse.json(languages); // Wrapped in an object
+    }),
 
 ];

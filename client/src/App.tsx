@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home'
-import RecentPartners from './pages/RecentPartners'
+import RecentPartners from './pages/recent-partners'
 // import Sessions from './pages/scheduled-sessions';
 
 function App() {
