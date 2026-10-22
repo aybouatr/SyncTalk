@@ -1,5 +1,121 @@
 import { http, HttpResponse } from 'msw';
 
+
+const PARTNERS = [
+      {
+        id: 1,
+        userName: 'Sofia Larsson',
+        is_online : true,
+        nationality: 'France',
+        pathToProfileImage: '',
+        nativeLanguage: 'French',
+        targetLanguage: 'German',
+        languageLevel: 'B2',
+        mutualRating: 4.5,
+        preferredTopicsToDiscuss:
+          'philosophical ideas, traveling, the future of AI, and so on...',
+        interest: 42,
+      },
+      {
+        id: 2,
+        userName: 'Hiroshi Tanaka',
+        is_online : false,
+        nationality: 'Japan',
+        pathToProfileImage: '',
+        nativeLanguage: 'Japanese',
+        targetLanguage: 'English',
+        languageLevel: 'C1',
+        mutualRating: 4.9,
+        preferredTopicsToDiscuss:
+          'culinary traditions, anime history, photography techniques, and gaming.',
+        interest: ['cooking', 'photography', 'anime', 'video games'],
+      },
+      {
+        id: 3,
+        userName: 'Elena Rostova',
+        nationality: 'Russia',
+        pathToProfileImage: '',
+        is_online: true,
+        nativeLanguage: 'Russian',
+        targetLanguage: 'Spanish',
+        languageLevel: 'A2',
+        mutualRating: 4.2,
+        preferredTopicsToDiscuss:
+          'classical literature, local folklore, architecture, and art history.',
+        interest: 32,
+      },
+      {
+        id: 4,
+        userName: 'Mateo Silva',
+        nationality: 'Brazil',
+        pathToProfileImage: '',
+        is_online : true,
+        nativeLanguage: 'Portuguese',
+        targetLanguage: 'English',
+        languageLevel: 'B1',
+        mutualRating: 4.7,
+        preferredTopicsToDiscuss:
+          'climate change solutions, indie music scenes, surfing spots, and psychology.',
+        interest: 16,
+      },
+      {
+        id: 5,
+        userName: 'Oualid Khiar',
+        nationality: 'Morocco',
+        pathToProfileImage: '',
+        is_online: true,
+        nativeLanguage: 'Arabic',
+        targetLanguage: 'French',
+        languageLevel: 'C2',
+        mutualRating: 5.0,
+        preferredTopicsToDiscuss:
+          'global economics, cryptocurrency trends, startup culture, and mentoring.',
+        interest: 16,
+      },
+      {
+        id: 6,
+        userName: 'Lukas Weber',
+        nationality: 'Germany',
+        pathToProfileImage: '',
+        nativeLanguage: 'German',
+        is_online : true,
+        targetLanguage: 'Italian',
+        languageLevel: 'B2',
+        mutualRating: 4.6,
+        preferredTopicsToDiscuss:
+          'Mediterranean cooking, espresso history, cycling routes, and European politics.',
+        interest: 42,
+      },
+      {
+        id: 7,
+        userName: 'Chloe Dubois',
+        nationality: 'France',
+        pathToProfileImage: '',
+        is_online: true,
+        nativeLanguage: 'French',
+        targetLanguage: 'Japanese',
+        languageLevel: 'A1',
+        mutualRating: 4.4,
+        preferredTopicsToDiscuss:
+          'fashion trends, cinema history, graphic novel design, and cafe culture.',
+        interest: 8,
+      },
+      {
+        id: 8,
+        userName: 'Ji-Woo Kim',
+        nationality: 'South Korea',
+        pathToProfileImage: '',
+        is_online : true,
+        nativeLanguage: 'Korean',
+        targetLanguage: 'English',
+        languageLevel: 'B2',
+        mutualRating: 4.8,
+        preferredTopicsToDiscuss:
+          'K-pop industry evolution, skin care routines, artificial intelligence ethics, and urban planning.',
+        interest: 32,
+      },
+    ];
+
 export const handlers = [
 
   http.get('/api/user/profile', () => {
@@ -29,113 +145,54 @@ export const handlers = [
     });
   }),
 
-  http.get('/api/recent-partners/stat', () => {
+  http.get('/api/partners/count', () => {
+    return HttpResponse.json({
+      count : 8
+    });
+  }),
+
+    http.get('/api/recent-partners/partners', ({ request }) => {
+      const url = new URL(request.url);
+      const countParam = url.searchParams.get('count');
+      const pageParam = url.searchParams.get('page');
+      const limitParam = url.searchParams.get('limit');
+    
+      // Preview mode: return a limited number of partners
+      if (countParam !== null) {
+        const count = Number(countParam);
+      
+        if (!Number.isInteger(count) || count < 1) {
+          return HttpResponse.json(
+            { message: 'count must be a positive integer' },
+            { status: 400 }
+          );
+        }
+      
+        return HttpResponse.json(PARTNERS.slice(0, count));
+      }
+    
+      // Pagination mode: return a specific page
+      const page = Number(pageParam ?? 1);
+      const limit = Number(limitParam ?? 4);
+    
+      if (
+        !Number.isInteger(page) ||
+        page < 1 ||
+        !Number.isInteger(limit) ||
+        limit < 1
+      ) {
+        return HttpResponse.json(
+          { message: 'page and limit must be positive integers' },
+          { status: 400 }
+        );
+      }
+
+      const start = (page - 1) * limit;
+    
       return HttpResponse.json({
-        totalPartners: 28,
-        monthlyPartnersGained: 4,
-        onlineNowCount: 6,
-        favoritePartnersCount: 8,
-        mutualRating: 4.9,
-        totalCompletedCalls: 48,
+        partners: PARTNERS.slice(start, start + limit)
       });
     }),
-
-http.get('/api/recent-partners/partners', ({ request }) => {
-    // 1. Parse the request URL to get query parameters
-    const url = new URL(request.url);
-    const countParam = url.searchParams.get('count');
-
-    const PARTNERS = [
-      {
-        userName: 'Sofia Larsson',
-        is_online: false,
-        nativeLanguage: 'French',
-        targetLanguage: 'German',
-        languageLevel: 'B2',
-        mutualRating: 4.5,
-        preferredTopicsToDiscuss: 'philosophical ideas, traveling, the future of AI, and so on...',
-        interest: ['football', 'AI', 'languages learning', 'hiking'],
-      },
-      {
-        userName: 'Hiroshi Tanaka',
-        is_online: true,
-        nativeLanguage: 'Japanese',
-        targetLanguage: 'English',
-        languageLevel: 'C1',
-        mutualRating: 4.9,
-        preferredTopicsToDiscuss: 'culinary traditions, anime history, photography techniques, and gaming.',
-        interest: ['cooking', 'photography', 'anime', 'video games'],
-      },
-      {
-        userName: 'Elena Rostova',
-        is_online: true,
-        nativeLanguage: 'Russian',
-        targetLanguage: 'Spanish',
-        languageLevel: 'A2',
-        mutualRating: 4.2,
-        preferredTopicsToDiscuss: 'classical literature, local folklore, architecture, and art history.',
-        interest: ['reading', 'museums', 'painting', 'traveling'],
-      },
-      {
-        userName: 'Mateo Silva',
-        is_online: false,
-        nativeLanguage: 'Portuguese',
-        targetLanguage: 'English',
-        languageLevel: 'B1',
-        mutualRating: 4.7,
-        preferredTopicsToDiscuss: 'climate change solutions, indie music scenes, surfing spots, and psychology.',
-        interest: ['surfing', 'guitar', 'environment', 'podcasts'],
-      },
-      {
-        userName: 'Oualid Khiar',
-        is_online: true,
-        nativeLanguage: 'Arabic',
-        targetLanguage: 'French',
-        languageLevel: 'C2',
-        mutualRating: 5.0,
-        preferredTopicsToDiscuss: 'global economics, cryptocurrency trends, startup culture, and mentoring.',
-        interest: ['business', 'investing', 'networking', 'chess'],
-      },
-      {
-        userName: 'Lukas Weber',
-        is_online: false,
-        nativeLanguage: 'German',
-        targetLanguage: 'Italian',
-        languageLevel: 'B2',
-        mutualRating: 4.6,
-        preferredTopicsToDiscuss: 'Mediterranean cooking, espresso history, cycling routes, and European politics.',
-        interest: ['cycling', 'coffee', 'politics', 'baking'],
-      },
-      {
-        userName: 'Chloe Dubois',
-        is_online: true,
-        nativeLanguage: 'French',
-        targetLanguage: 'Japanese',
-        languageLevel: 'A1',
-        mutualRating: 4.4,
-        preferredTopicsToDiscuss: 'fashion trends, cinema history, graphic novel design, and cafe culture.',
-        interest: ['fashion', 'movies', 'drawing', 'cafes'],
-      },
-      {
-        userName: 'Ji-Woo Kim',
-        is_online: false,
-        nativeLanguage: 'Korean',
-        targetLanguage: 'English',
-        languageLevel: 'B2',
-        mutualRating: 4.8,
-        preferredTopicsToDiscuss: 'K-pop industry evolution, skin care routines, artificial intelligence ethics, and urban planning.',
-        interest: ['skincare', 'music production', 'tech', 'dancing'],
-      }
-    ];
-
-    // 2. Determine how many items to return (fallback to all if count is missing)
-    const count = countParam ? parseInt(countParam, 10) : PARTNERS.length;
-    
-    // 3. Slice the array based on the requested count
-    const slicedPartners = PARTNERS.slice(0, count);
-
-    return HttpResponse.json(slicedPartners);
-  }),
 
 
   http.get('/api/last-ai-feedback', () => {

@@ -5,6 +5,7 @@ import HeroImage from '../../public/hero-image.png'
 import { NavLink } from 'react-router-dom'
 import AiFeedback from './ai-feedback'
 import { useState } from 'react'
+import { getLanguageFlags } from './language-flages'
 
 interface HomeDashboardViewProps {
     user: userDTO,
@@ -16,25 +17,6 @@ interface LanguageCardProps {
     TargetLanguage : string | null,
     TargetLanguageLevel: string | null
 }
-
-const LanguageFlags =  {
-    English: '🇬🇧',
-    French: '🇫🇷',
-    Spanish: '🇪🇸',
-    German: '🇩🇪',
-    Italian: '🇮🇹',
-    Japanese: '🇯🇵',
-    Arabic: '🇸🇦',
-    Russian: '🇷🇺',
-    Korean: '🇰🇷',
-    Portuguese: '🇵🇹',
-    Latin: '🇻🇦',
-    Chinese: '🇨🇳',
-}
-
-type Language = keyof typeof LanguageFlags
-
-const getLanguageFlags = (language : string | null) => LanguageFlags[language as Language] ?? '🌐';
 
 function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: LanguageCardProps) {
     const nativeLanguageFlag = getLanguageFlags(nativeLanguage)

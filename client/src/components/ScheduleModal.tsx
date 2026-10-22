@@ -68,7 +68,7 @@ export default function ScheduleModal({ partner, onClose, onSubmit }: ScheduleMo
             </div>
           </div>
 
-          <p className="text-xs text-slate-500">15-minute session • your time zone: {timeZone}</p>
+          <p className="text-xs text-slate-500">7-minute session • your time zone: {timeZone}</p>
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
         </div>
 

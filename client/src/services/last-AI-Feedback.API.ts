@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { STALE_TIME } from './Stale-Time'
 
 export interface LastAiFeedback {
     transcript: string;
@@ -39,6 +40,6 @@ export function useLastAiFeedback() {
     return useQuery({
         queryKey: ['lastAiFeedback'],
         queryFn: () => fetchLastAiFeedback(),
-        staleTime: 1000 * 60 * 5,
+        staleTime: STALE_TIME,
     });
 }

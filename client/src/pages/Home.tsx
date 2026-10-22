@@ -1,12 +1,12 @@
 import HomeDashboardView from '../components/HomeDashboardView'
 import Loading from '../components/LoadingData'
-import { getRecentPartner } from '../services/StudentPartner.Api'
-import { getUserData } from '../services/student.Api'
+import { useRecentPartner } from '../services/user-partners.API'
+import { useUserData } from '../services/student.Api'
 import Navbar from '../components/Navbar'
 
 export default function Home() {
-    const { data: user, isLoading, error } = getUserData()
-    const { data: partners } = getRecentPartner(1)
+    const { data: user, isLoading, error } = useUserData()
+    const { data: partners } = useRecentPartner(1)
 
     if (isLoading) return <Loading />
     if (error || !user) {

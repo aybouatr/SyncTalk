@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Languages } from "../types/languagesDTO";
+import { STALE_TIME } from './Stale-Time'
 
 const fetchLanguages = async (): Promise<string[]> => {
     const response = await fetch('/api/languages');
@@ -17,6 +18,6 @@ export default function useLanguages() {
     return useQuery<string[]>({
         queryKey: ['Languages'],
         queryFn: fetchLanguages,
-        staleTime: 1000 * 60 * 5,
+        staleTime: STALE_TIME,
     });
 }
