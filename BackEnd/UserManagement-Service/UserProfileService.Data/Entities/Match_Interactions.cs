@@ -1,0 +1,302 @@
+using System;
+using Npgsql;
+using DataAccessLayerSetting;
+
+namespace DataAccesLayer
+{
+    public class MatchInteractions
+    {
+
+
+
+        public static bool GetMatchInteractionsById(long id, out MatchInteractionsDTO? matchInteraction)
+        {
+            matchInteraction = null;
+
+            try
+            {
+                using var connection =
+                    new NpgsqlConnection(
+                        SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                    SELECT id, fr_pair1, fr_pair2, date_matched
+                    FROM public.match_interactions
+                    WHERE id = @id;
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@id", id);
+
+                using var reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    long matchId = reader.GetInt64(0);
+                    long studentId = reader.GetInt64(1);
+                    long matchedStudentId = reader.GetInt64(2);
+
+                    matchInteraction =
+                        new MatchInteractionsDTO(
+                            matchId,
+                            studentId,
+                            matchedStudentId,
+                            reader.GetDateTime(3));
+
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error retrieving MatchInteractions by ID: {ex.Message}");
+            }
+
+            return false;
+        }
+
+        public static bool GetIDByStudentIds(long studentId, long matchedStudentId, out long matchInteractionId)
+        {
+            matchInteractionId = -1;
+
+            try
+            {
+                using var connection =
+                    new NpgsqlConnection(
+                        SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                    SELECT id
+                    FROM public.match_interactions
+                    WHERE
+                        (fr_pair1 = @studentId
+                         AND fr_pair2 = @matchedStudentId)
+                        OR
+                        (fr_pair1 = @matchedStudentId
+                         AND fr_pair2 = @studentId);
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue(
+                    "@studentId",
+                    studentId);
+
+                command.Parameters.AddWithValue(
+                    "@matchedStudentId",
+                    matchedStudentId);
+
+                using var reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    matchInteractionId = reader.GetInt64(0);
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error retrieving MatchInteractions ID by Student IDs: {ex.Message}");
+            }
+
+            return false;
+        }
+
+        public static bool Delete_MatchInteractionsDTO(long id)
+        {
+            try
+            {
+                using var connection =
+                    new NpgsqlConnection(
+                        SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                    DELETE FROM public.match_interactions
+                    WHERE id = @id;
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@id", id);
+
+                int rowsAffected = command.ExecuteNonQuery();
+
+                return rowsAffected > 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error deleting MatchInteractionsDTO: {ex.Message}");
+
+                return false;
+            }
+        }
+
+        public static bool AddMatchInteractions(MatchInteractionsDTO matchInteraction)
+        {
+            try
+            {
+                using var connection =
+                    new NpgsqlConnection(
+                        SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                    INSERT INTO public.match_interactions
+                        (fr_pair1, fr_pair2, date_matched)
+                    VALUES
+                        (@studentId, @matchedStudentId, @dateMatched)
+                    RETURNING id;
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue(
+                    "@studentId",
+                    matchInteraction.StudentId);
+
+                command.Parameters.AddWithValue(
+                    "@matchedStudentId",
+                    matchInteraction.HostStudentId);
+                command.Parameters.AddWithValue(
+                    "@dateMatched",
+                    matchInteraction.DateMatched);
+
+                object? result = command.ExecuteScalar();
+
+                if (result != null &&
+                    long.TryParse(
+                        result.ToString(),
+                        out long newId))
+                {
+                    matchInteraction.Id = newId;
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error adding MatchInteractionsDTO: {ex.Message}");
+            }
+
+            return false;
+        }
+
+        public static bool GetRecentMatchInteractionsByStudentId(long studentId, int NumberOfMatched, out List<MatchInteractionsDTO>? matchInteractions)
+        {
+            matchInteractions = new List<MatchInteractionsDTO>();
+
+            try
+            {
+                using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                    SELECT id, fr_pair1, fr_pair2, date_matched
+                    FROM public.match_interactions
+                    WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId
+                    ORDER BY date_matched DESC;
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@studentId", studentId);
+
+                using var reader = command.ExecuteReader();
+                int count = 0;
+                while (reader.Read())
+                {
+                    long matchId = reader.GetInt64(0);
+                    long student1Id = reader.GetInt64(1);
+                    long HostStudentId = reader.GetInt64(2);
+                    DateTime dateMatched = reader.GetDateTime(3);
+                    if (HostStudentId != studentId)
+                    {
+                        long temp = student1Id;
+                        student1Id = HostStudentId;
+                        HostStudentId = temp;
+                    }
+                    else
+                    {
+                        long temp = HostStudentId;
+                        HostStudentId = student1Id;
+                        student1Id = temp;
+                    }
+
+                    MatchInteractionsDTO matchInteraction = new MatchInteractionsDTO(
+                        matchId,
+                        student1Id,
+                        HostStudentId,
+                        dateMatched);
+                    matchInteractions.Add(matchInteraction);
+                    count++;
+                    if (count >= NumberOfMatched)
+                        break;
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error retrieving recent MatchInteractions by Student ID: {ex.Message}");
+            }
+
+            return false;
+        }
+
+        public static bool IsExistingMatchInteractions(long studentId, long matchedStudentId)
+        {
+            return GetIDByStudentIds(studentId, matchedStudentId, out long matchInteractionId);
+        }
+
+        public static bool CountAllMatchInteractionsByStudentId(long studentId, out long count)
+        {
+            count = 0;
+
+            try
+            {
+                using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                    SELECT COUNT(*)
+                    FROM public.match_interactions
+                    WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId;
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@studentId", studentId);
+
+                object? result = command.ExecuteScalar();
+
+                if (result != null && long.TryParse(result.ToString(), out long totalCount))
+                {
+                    count = totalCount;
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error counting MatchInteractions by Student ID: {ex.Message}");
+            }
+
+            return false;
+        }
+
+
+    
+    }
+}
