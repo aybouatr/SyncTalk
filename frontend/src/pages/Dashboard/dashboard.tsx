@@ -18,7 +18,7 @@ function Dashboard() {
             <Leaderboard />
             <Faq />
             <ClallToAction />
-            <Developer />
+            {/* <Developer /> */}
             <Footer /> 
         </>
     );
