@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { STALE_TIME } from './Stale-Time'
+import { STALE_TIME } from '../utils/Stale-Time'
 
 export interface LastAiFeedback {
     transcript: string;

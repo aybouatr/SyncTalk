@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { STALE_TIME } from './Stale-Time'
+import { STALE_TIME } from '../utils/Stale-Time'
 import type { partnerDTO } from "../types/partnerDTO";
 
 const fetchRecentPartner = async (count: number = 1): Promise<partnerDTO[]> => {

@@ -5,7 +5,7 @@ import HeroImage from '../../public/hero-image.png'
 import { NavLink } from 'react-router-dom'
 import AiFeedback from './ai-feedback'
 import { useState } from 'react'
-import { getLanguageFlags } from './language-flages'
+import { getLanguageFlags } from '../utils/language-flages'
 
 interface HomeDashboardViewProps {
     user: userDTO,

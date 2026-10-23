@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import type { onlineUsersApi } from '../types/onlineUsers'
-import { STALE_TIME } from './Stale-Time'
+import { STALE_TIME } from '../utils/Stale-Time'
 
 const fetchOnlineUsersCount = async (): Promise<onlineUsersApi> => {
     const res = await fetch('/api/notification/online-users');

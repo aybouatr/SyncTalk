@@ -1,5 +1,4 @@
 import HeroImage from '../../public/synctalk_partners_hero_crop.png'
-import { Search, Globe, ChartNoAxesColumn, Video,ChevronDown, ArrowLeftRight, Flag, UserSearch, CalendarClock, UserRound } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import useLanguages from '../services/languages.API'
 import { usePartnersCount } from '../services/user-partners.API'
@@ -8,8 +7,29 @@ import { NavLink } from 'react-router-dom'
 import { useState } from 'react'
 import Loading from './LoadingData'
 import type { partnerDTO } from '../types/partnerDTO'
-import { getLanguageFlags } from './language-flages'
+import { getLanguageFlags } from '../utils/language-flages'
 import  ScheduleModal from './ScheduleModal'
+import { Search, 
+    ChevronLeft, 
+    ChevronRight, 
+    Globe, 
+    ChartNoAxesColumn, 
+    Video, 
+    ChevronDown, 
+    ArrowLeftRight, 
+    Flag, 
+    UserSearch, 
+    CalendarClock, 
+    UserRound 
+} from 'lucide-react'
+
+
+type PaginationProps = {
+    page: number
+    totalPages: number
+    onChange: (page: number) => void
+}
+
 
 type FilterSelectProps = {
     icon: LucideIcon
@@ -24,6 +44,8 @@ interface PartnerCardProps {
 interface PartnerCallButtonProps {
     is_online: boolean,
 }
+
+const PAGE_SIZE = 4;
 
 function HeroSection() {
     return (
@@ -112,7 +134,7 @@ function SearchBar() {
                 options={['Any level', 'Beginner', 'Intermediate', 'Advanced', 'Native']}
             />
         </div>
-    )
+    );
 }
 
 function NoPartnersYet() {
@@ -138,7 +160,7 @@ function NoPartnersYet() {
                 Find a partner
             </NavLink>
         </div>
-    )
+    );
 }
 
 function PartnerCallButton({ is_online }: PartnerCallButtonProps) {
@@ -151,7 +173,7 @@ function PartnerCallButton({ is_online }: PartnerCallButtonProps) {
             <Video className="size-4" aria-hidden="true" />
             Call now
         </button>
-    )
+    );
 }
 
 function ScheduleSessionButton({ partner }: PartnerCardProps) {
@@ -179,7 +201,7 @@ function ScheduleSessionButton({ partner }: PartnerCardProps) {
                 />
             )}
         </>
-    )
+    );
 }
 
 function LanguagePill({ flag, label }: { flag: string; label: string }) {
@@ -188,13 +210,12 @@ function LanguagePill({ flag, label }: { flag: string; label: string }) {
             <span className="text-sm leading-none">{flag}</span>
             {label}
         </span>
-    )
+    );
 }
 
 function PartnerCard({ partner }: PartnerCardProps) {
     return (
         <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-            {/* Header: avatar + name + status */}
             <div className="flex items-start gap-3">
                 <div className="relative shrink-0">
                     <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-indigo-50 text-indigo-700">
@@ -240,7 +261,6 @@ function PartnerCard({ partner }: PartnerCardProps) {
                 </div>
             </div>
 
-            {/* Languages */}
             <div className="mt-4 flex flex-wrap items-center gap-2">
                 <LanguagePill
                     flag={getLanguageFlags(partner.nativeLanguage)}
@@ -253,23 +273,66 @@ function PartnerCard({ partner }: PartnerCardProps) {
                 />
             </div>
 
-            {/* Bio */}
             <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-[#5576b5]">
                 {partner.preferredTopicsToDiscuss}
             </p>
 
-            {/* Actions, pinned to the bottom so all cards line up */}
             <div className="mt-auto flex gap-3 pt-5">
                 <PartnerCallButton is_online={partner.is_online} />
                 <ScheduleSessionButton partner={partner} />
             </div>
         </article>
-    )
+    );
+}
+
+function Pagination({ page, totalPages, onChange }: PaginationProps) {
+    if (totalPages <= 1) 
+        return null
+
+    const base = 'grid h-8 w-8 place-items-center rounded-md border text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500'
+    const idle = 'border-[#dde3f4] text-[#2a3470] hover:bg-slate-50'
+
+    return (
+        <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-2">
+            <button
+                type="button"
+                aria-label="Previous page"
+                disabled={page === 1}
+                onClick={() => onChange(page - 1)}
+                className={`${base} ${idle} disabled:opacity-40 disabled:hover:bg-transparent`}
+            >
+                <ChevronLeft className="h-4 w-4" aria-hidden />
+            </button>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                <button
+                    key={n}
+                    type="button"
+                    aria-current={n === page ? 'page' : undefined}
+                    onClick={() => onChange(n)}
+                    className={`${base} ${n === page ? 'border-indigo-600 bg-indigo-600 text-white' : idle}`}
+                >
+                    {n}
+                </button>
+            ))}
+
+            <button
+                type="button"
+                aria-label="Next page"
+                disabled={page === totalPages}
+                onClick={() => onChange(page + 1)}
+                className={`${base} ${idle} disabled:opacity-40 disabled:hover:bg-transparent`}
+            >
+                <ChevronRight className="h-4 w-4" aria-hidden />
+            </button>
+        </nav>
+    );
 }
 
 function PartnersSectionView() {
+    const [page, setPage] = useState(1);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
-    const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(1)
+    const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(page)
 
     if (isLoadingPartnersCount || isLoadingPartnersProfile) {
         return <Loading />
@@ -278,6 +341,9 @@ function PartnersSectionView() {
     if (partnersCount === 0 || !partners?.length) {
         return <NoPartnersYet />
     }
+
+    const totalPages = Math.ceil(partnersCount / PAGE_SIZE);
+    console.log('total pages is ', totalPages);
 
     return (
         <section className="py-8">
@@ -295,8 +361,10 @@ function PartnersSectionView() {
                     <PartnerCard key={partner.id} partner={partner} />
                 ))}
             </div>
+            
+            <Pagination page={page} totalPages={totalPages} onChange={setPage} />
         </section>
-    )
+    );
 }
 
 export default function RecentPartnersView() {

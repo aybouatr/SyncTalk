@@ -20,16 +20,22 @@ export default function Navbar() {
   return (
     <header className="bg-white">
       <nav className="mx-auto flex h-20 max-w-7xl items-center px-5 sm:px-8">
-        <Link to="/" className="group flex shrink-0 items-center gap-3">
-          <img
-            src={logo}
-            alt="SyncTalk logo"
-            className="size-10 transition-transform duration-200 group-hover:scale-105"
-          />
-          <span className="text-lg font-semibold text-slate-900 transition-colors group-hover:text-indigo-700">
-            SyncTalk
-          </span>
-        </Link>
+          <Link
+            to="/"
+            className="flex items-center space-x-3 cursor-pointer group"
+          >
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-700 flex items-center justify-center text-white font-extrabold text-sm shadow-md shadow-indigo-600/25 group-hover:scale-105 transition-transform">
+              ST
+            </div>
+            <div>
+              <span className="text-2xl font-bold tracking-tight text-slate-900 block leading-none">
+                SyncTalk
+              </span>
+              <span className="text-[10px] font-extrabold text-indigo-600 tracking-wider uppercase mt-1 block">
+                PEER EXCHANGE
+              </span>
+            </div>
+          </Link>
 
         <ul className="ml-auto flex items-center gap-8">
           {links.map(({ to, label, end }) => (

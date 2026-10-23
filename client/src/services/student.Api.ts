@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { userDTO } from '../types/userDTO'
-import { STALE_TIME } from './Stale-Time'
+import { STALE_TIME } from '../utils/Stale-Time'
 
 const fetchUser = async (): Promise<userDTO> => {
   const res = await fetch('/api/user/profile');
