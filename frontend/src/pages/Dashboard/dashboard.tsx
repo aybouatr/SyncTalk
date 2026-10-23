@@ -6,7 +6,7 @@ import Leaderboard from "./Leaderboard";
 import Faq from "./FAQ";
 import ClallToAction from "./CallToAction";
 import Footer from "./Footer";
-
+import Developer from "./developrs";
 
 function Dashboard() {
     return (
@@ -18,6 +18,7 @@ function Dashboard() {
             <Leaderboard />
             <Faq />
             <ClallToAction />
+            <Developer />
             <Footer /> 
         </>
     );
