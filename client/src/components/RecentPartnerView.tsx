@@ -9,7 +9,10 @@ import Loading from './LoadingData'
 import type { partnerDTO } from '../types/partnerDTO'
 import { getLanguageFlags } from '../utils/language-flages'
 import  ScheduleModal from './ScheduleModal'
-import { Search, 
+import { Search,
+    TargetIcon,
+    Edit,
+    Clock,
     ChevronLeft, 
     ChevronRight, 
     Globe, 
@@ -22,6 +25,7 @@ import { Search,
     CalendarClock, 
     UserRound 
 } from 'lucide-react'
+import { useUserData } from '../services/student.Api'
 
 
 type PaginationProps = {
@@ -367,12 +371,67 @@ function PartnersSectionView() {
     );
 }
 
+function MoreInfo() {
+
+    const {data: userData, isLoading: isLoadingUserData} = useUserData();
+
+    if (isLoadingUserData) {
+        return (<Loading/>);
+    }
+
+    return (
+        <article className=' w-full border border-slate-300 bg-gray-100 p-6 rounded-xl mb-10'>
+            <TargetIcon />
+            <div>
+                <h1>
+                    Your matching preferences
+                </h1>
+                <p>
+                    these preferences help us find the best partner for you. You can update them
+                    anytime in your profile. 
+                </p>
+            </div>
+            <div>
+                {getLanguageFlags(userData.nativeLanguage)}
+                <span>
+                    I speak
+                </span>
+                <span>
+                    {`${userData.nativeLanguage} · Native`}
+                </span>
+            </div>
+            <div>
+                {getLanguageFlags(userData.targetLanguage)}
+                <span>
+                    I'm practicing
+                    {`${userData.targetLanguage} · ${userData.levelTargetLanguage}`}
+                </span>
+            </div>
+            <div>
+                <Clock/>
+                <h1>Availablity</h1>
+                <span>
+                    Flexible
+                </span>
+            </div>
+            <NavLink
+                to={'/profile'}
+                className={'border border-indigo-600 text-indigo-600 p-3 m-2'}
+            >
+                <Edit/>
+                Edit preferences
+            </NavLink>
+        </article>
+    );
+}
+
 export default function RecentPartnersView() {
     return (
         <main className="mx-auto max-w-7xl px-5 sm:px-8">
             <HeroSection />
             <SearchBar />
             <PartnersSectionView />
+            <MoreInfo/>
         </main>
     );
 }
