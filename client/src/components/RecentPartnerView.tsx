@@ -11,7 +11,7 @@ import { getLanguageFlags } from '../utils/language-flages'
 import  ScheduleModal from './ScheduleModal'
 import { Search,
     TargetIcon,
-    Edit,
+    Pencil,
     Clock,
     ChevronLeft, 
     ChevronRight, 
@@ -23,7 +23,8 @@ import { Search,
     Flag, 
     UserSearch, 
     CalendarClock, 
-    UserRound 
+    UserRound, 
+    Star
 } from 'lucide-react'
 import { useUserData } from '../services/student.Api'
 
@@ -258,10 +259,21 @@ function PartnerCard({ partner }: PartnerCardProps) {
                             {partner.is_online ? 'Online' : 'Offline'}
                         </span>
                     </div>
-                    <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
+                    <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
+                        <span className="flex items-center gap-1.5">
                         <Flag size={13} aria-hidden="true" />
                         {partner.nationality}
-                    </p>
+                        </span>
+                        {partner.mutualRating != null && (
+                            <span
+                                className="inline-flex items-center gap-1 font-medium text-amber-600"
+                                title="Mutual rating"
+                            >
+                                <Star size={13} className="fill-amber-400 text-amber-400" aria-hidden="true" />
+                                {partner.mutualRating.toFixed(1)}
+                            </span>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -371,56 +383,73 @@ function PartnersSectionView() {
     );
 }
 
-function MoreInfo() {
+function PrefItem({ icon, label, value }) {
+    return (
+        <div className="flex items-center gap-3 px-6 py-2">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-100">
+                {icon}
+            </div>
+            <div className="flex flex-col">
+                <span className="text-sm font-medium text-slate-800">{label}</span>
+                <span className="text-sm text-slate-500">{value}</span>
+            </div>
+        </div>
+    );
+}
 
-    const {data: userData, isLoading: isLoadingUserData} = useUserData();
+function MatchingPreferences() {
+    const { data: userData, isLoading: isLoadingUserData } = useUserData();
 
-    if (isLoadingUserData) {
-        return (<Loading/>);
-    }
+    if (isLoadingUserData) return <Loading />;
 
     return (
-        <article className=' w-full border border-slate-300 bg-gray-100 p-6 rounded-xl mb-10'>
-            <TargetIcon />
-            <div>
-                <h1>
-                    Your matching preferences
-                </h1>
-                <p>
-                    these preferences help us find the best partner for you. You can update them
-                    anytime in your profile. 
-                </p>
+        <article className="mb-10 flex w-full flex-col gap-6 rounded-2xl border border-indigo-100 bg-indigo-50/40 p-6 lg:flex-row lg:items-center lg:gap-0">
+            {/* Intro */}
+            <div className="flex items-center gap-5 lg:flex-1 lg:pr-6">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-100/70 text-indigo-600">
+                    <TargetIcon />
+                </div>
+                <div>
+                    <h2 className="font-serif text-xl font-bold text-indigo-950">
+                        Your matching preferences
+                    </h2>
+                    <p className="mt-1 max-w-sm text-sm text-slate-500">
+                        These preferences help us find the best partner for you. You can
+                        update them anytime in your profile.
+                    </p>
+                </div>
             </div>
-            <div>
-                {getLanguageFlags(userData.nativeLanguage)}
-                <span>
-                    I speak
-                </span>
-                <span>
-                    {`${userData.nativeLanguage} · Native`}
-                </span>
+
+            {/* Stats */}
+            <div className="flex flex-col divide-y divide-slate-200 lg:flex-row lg:divide-x lg:divide-y-0 lg:border-l lg:border-r lg:border-slate-200">
+                <PrefItem
+                    icon={getLanguageFlags(userData.nativeLanguage)}
+                    label="I speak"
+                    value={`${userData.nativeLanguage} · Native`}
+                />
+                <PrefItem
+                    icon={getLanguageFlags(userData.targetLanguage)}
+                    label="I'm practicing"
+                    value={`${userData.targetLanguage} · ${userData.levelTargetLanguage}`}
+                />
+                <PrefItem
+                    icon={<Clock className="h-5 w-5 text-indigo-600" />}
+                    label="Availability"
+                    value="Flexible"
+                />
             </div>
-            <div>
-                {getLanguageFlags(userData.targetLanguage)}
-                <span>
-                    I'm practicing
-                    {`${userData.targetLanguage} · ${userData.levelTargetLanguage}`}
-                </span>
+
+            {/* CTA */}
+            <div className="lg:pl-6">
+                <NavLink
+                    to="/profile"
+                    className="inline-flex items-center gap-2 rounded-lg border border-indigo-500 bg-white px-4 py-2.5 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50"
+                >
+                    <Pencil className="h-4 w-4" />
+                    Edit preferences
+                    <ChevronRight className="h-4 w-4" />
+                </NavLink>
             </div>
-            <div>
-                <Clock/>
-                <h1>Availablity</h1>
-                <span>
-                    Flexible
-                </span>
-            </div>
-            <NavLink
-                to={'/profile'}
-                className={'border border-indigo-600 text-indigo-600 p-3 m-2'}
-            >
-                <Edit/>
-                Edit preferences
-            </NavLink>
         </article>
     );
 }
@@ -431,7 +460,7 @@ export default function RecentPartnersView() {
             <HeroSection />
             <SearchBar />
             <PartnersSectionView />
-            <MoreInfo/>
+            <MatchingPreferences/>
         </main>
     );
 }
