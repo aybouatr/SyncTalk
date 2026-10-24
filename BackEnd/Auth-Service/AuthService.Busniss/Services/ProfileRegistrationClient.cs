@@ -84,7 +84,7 @@ namespace AuthService.Busniss.Services
         private static RegistrationException Unavailable()
         {
             return new RegistrationException(503,
-                "Profile creation could not be confirmed. Retry registration with the same email and password.");
+                "Profile creation could not be confirmed. Retry registration with the same account.");
         }
 
         private class ProfileResponse

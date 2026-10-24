@@ -9,6 +9,7 @@ using AuthService.Busniss.Settings;
 using AuthService.Data.DTOs;
 using AuthService.Data.Entities;
 using Microsoft.IdentityModel.Tokens;
+using Google.Apis.Auth;
 
 namespace AuthService.Busniss.Services
 {
@@ -25,27 +26,26 @@ namespace AuthService.Busniss.Services
                     throw new RegistrationException(409, "An account with this email already exists.");
                 }
 
-                
-                string serviceToken = GenerateJwtToken(pending.Student, "UserProfileProvisioning", "profile:create");
 
-                long profileId = await ProfileRegistrationClient.CreateAsync(request, serviceToken);
-
-                try
-                {
-                    await pending.CompleteAsync();
-                }
-                catch (Exception error) when (error is DbException || error is TimeoutException || error is OperationCanceledException)
-                {
-                    throw new RegistrationException(503, "Registration could not be confirmed. Retry with the same email and password.");
-                }
-
-                return new RegistrationResponse(pending.Student.Id, profileId);
+                return await CompleteRegistrationAsync(pending, request);
             }
         }
 
-        public static async Task<AuthStudentDTO?> GetUserByEmailAsync(string email, CancellationToken cancellationToken = default)
+        private static async Task<RegistrationResponse> CompleteRegistrationAsync(PendingRegistration pending, RegisterRequest request)
         {
-            return await AuthStudent.FindByEmailAsync(NormalizeEmail(email), cancellationToken);
+            string serviceToken = GenerateJwtToken(pending.Student, "UserProfileProvisioning", "profile:create");
+            long profileId = await ProfileRegistrationClient.CreateAsync(request, serviceToken);
+
+            try
+            {
+                await pending.CompleteAsync();
+            }
+            catch (Exception error) when (error is DbException || error is TimeoutException || error is OperationCanceledException)
+            {
+                throw new RegistrationException(503, "Registration could not be confirmed. Retry with the same account.");
+            }
+
+            return new RegistrationResponse(pending.Student.Id, profileId);
         }
 
         public static async Task<TokenResponse?> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
@@ -132,7 +132,7 @@ namespace AuthService.Busniss.Services
                 key.KeyId = AuthSettings.KeyId;
 
                 SigningCredentials credentials = new SigningCredentials(key, SecurityAlgorithms.RsaSha256);
-                
+
                 credentials.CryptoProviderFactory = new CryptoProviderFactory
                 {
                     CacheSignatureProviders = false
@@ -181,7 +181,146 @@ namespace AuthService.Busniss.Services
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
         }
 
-        // public static async 
+        public static async Task<GoogleLoginResponse> LoginByGoogleAsync(GoogleLoginRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            GoogleJsonWebSignature.Payload payload = await ValidateGoogleTokenAsync(request.Token, cancellationToken);
+            AuthStudentDTO? student = await AuthStudent.FindByGoogleSubjectAsync(payload.Subject, cancellationToken);
+
+            if (student == null)
+            {
+                AuthStudentDTO? emailAccount = await AuthStudent.FindByEmailAsync(NormalizeEmail(payload.Email), cancellationToken);
+                // A matching email is a hint to link accounts, never proof to sign in.
+                return new GoogleLoginResponse(emailAccount == null, emailAccount != null,
+                    NormalizeEmail(payload.Email), payload.Name);
+            }
+
+            if (!student.RegistrationCompleted)
+            {
+                return new GoogleLoginResponse(true, false, student.Gmail, payload.Name);
+            }
+
+            TokenResponse? tokens = await IssueTokensAsync(student, null, cancellationToken);
+            if (tokens == null)
+            {
+                throw new GoogleAuthenticationException(401, "Sign-in could not be completed. Try again.");
+            }
+
+            return new GoogleLoginResponse(false, false, student.Gmail, payload.Name,
+                tokens.AccessToken, tokens.RefreshToken);
+        }
+
+        public static async Task<RegistrationResponse> RegisterByGoogleAsync(GoogleRegisterRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            GoogleJsonWebSignature.Payload payload = await ValidateGoogleTokenAsync(request.Token, cancellationToken);
+            // No Google password is requested or stored. This random password is never disclosed.
+            string unusablePassword = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+            string passwordHash = BCrypt.Net.BCrypt.HashPassword(unusablePassword);
+
+            await using (PendingRegistration pending = await AuthStudent.BeginRegistrationAsync(
+                NormalizeEmail(payload.Email), passwordHash, cancellationToken, payload.Subject))
+            {
+                if (pending.Student.RegistrationCompleted || pending.Student.GoogleSubject != payload.Subject)
+                {
+                    throw new GoogleAuthenticationException(409,
+                        "An account already exists. Sign in normally and link Google to it.");
+                }
+
+                RegisterRequest profile = new RegisterRequest
+                {
+                    Email = pending.Student.Gmail,
+                    FirstName = request.FirstName,
+                    LastName = request.LastName,
+                    DateOfBirth = request.DateOfBirth,
+                    NativeLanguage = request.NativeLanguage,
+                    TargetLanguage = request.TargetLanguage,
+                    LevelTargetLanguage = request.LevelTargetLanguage,
+                    Nationality = request.Nationality,
+                    PhoneNumber = request.PhoneNumber,
+                    Interest = request.Interest,
+                    PathToProfileImage = request.PathToProfileImage,
+                    PreferredTopicsToDiscuss = request.PreferredTopicsToDiscuss
+                };
+
+                return await CompleteRegistrationAsync(pending, profile);
+            }
+        }
+
+        public static async Task LinkGoogleAsync(long accountId, GoogleLoginRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            GoogleJsonWebSignature.Payload payload = await ValidateGoogleTokenAsync(request.Token, cancellationToken);
+            AuthStudentDTO? linked = await AuthStudent.FindByGoogleSubjectAsync(payload.Subject, cancellationToken);
+
+            if (linked != null)
+            {
+                if (linked.Id == accountId && linked.RegistrationCompleted)
+                {
+                    return;
+                }
+
+                throw new GoogleAuthenticationException(409, "This Google account is already linked to another account.");
+            }
+
+            bool saved = await AuthStudent.LinkGoogleAsync(accountId, NormalizeEmail(payload.Email),
+                payload.Subject, cancellationToken);
+            if (!saved)
+            {
+                throw new GoogleAuthenticationException(409,
+                    "Google could not be linked. Use the Google account with the same email as your completed account.");
+            }
+        }
+
+        private static async Task<GoogleJsonWebSignature.Payload> ValidateGoogleTokenAsync(string token,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (string.IsNullOrWhiteSpace(token) || token.Length > 10000)
+            {
+                throw new GoogleAuthenticationException(400, "A Google ID token is required and must be at most 10000 characters.");
+            }
+
+            if (string.IsNullOrWhiteSpace(AuthSettings.GoogleClientId))
+            {
+                throw new GoogleAuthenticationException(503, "Google sign-in is not configured.");
+            }
+
+            GoogleJsonWebSignature.ValidationSettings settings = new GoogleJsonWebSignature.ValidationSettings
+            {
+                Audience = new[] { AuthSettings.GoogleClientId }
+            };
+
+            GoogleJsonWebSignature.Payload payload;
+            try
+            {
+                payload = await GoogleJsonWebSignature.ValidateAsync(token, settings);
+            }
+            catch (InvalidJwtException)
+            {
+                throw new GoogleAuthenticationException(401, "Invalid or expired Google ID token.");
+            }
+            catch (ArgumentException)
+            {
+                throw new GoogleAuthenticationException(401, "Invalid Google ID token.");
+            }
+            catch (Exception error) when (error is HttpRequestException ||
+                error is TimeoutException || (error is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+            {
+                throw new GoogleAuthenticationException(503, "Google verification is unavailable. Try again later.");
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!payload.AudienceAsList.Contains(AuthSettings.GoogleClientId) ||
+                !payload.EmailVerified || string.IsNullOrWhiteSpace(payload.Email) || payload.Email.Length > 255 ||
+                string.IsNullOrWhiteSpace(payload.Subject) || payload.Subject.Length > 255)
+            {
+                throw new GoogleAuthenticationException(401, "A verified Google email and account ID are required.");
+            }
+
+            return payload;
+        }
 
         private static bool VerifyPassword(string password, string hash)
         {

@@ -16,3 +16,4 @@ CREATE TABLE IF NOT EXISTS auth_student (
 );
 
 \ir auth-registration-state.sql
+\ir auth-google.sql

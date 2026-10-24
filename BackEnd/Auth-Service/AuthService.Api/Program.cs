@@ -31,6 +31,8 @@ namespace AuthService.Api
             AuthSettings.RefreshTokenDays = builder.Configuration.GetValue<int>("Jwt:RefreshTokenDays");
             AuthSettings.ProfileServiceBaseUrl = builder.Configuration["UserProfileService:BaseUrl"]
                 ?? throw new InvalidOperationException("UserProfileService:BaseUrl is not configured.");
+            // Empty configuration disables Google endpoints; password login stays available.
+            AuthSettings.GoogleClientId = builder.Configuration["Google:ClientId"] ?? string.Empty;
 
            
             builder.Services.AddControllers();

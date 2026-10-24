@@ -8,6 +8,7 @@ namespace AuthService.Busniss.Settings
         public static string PrivateKeyPath = string.Empty;
         public static string KeyId = string.Empty;
         public static string ProfileServiceBaseUrl = string.Empty;
+        public static string GoogleClientId = string.Empty;
         public static int AccessTokenMinutes;
         public static int RefreshTokenDays;
     }

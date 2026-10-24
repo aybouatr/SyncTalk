@@ -17,6 +17,7 @@ services:
       Jwt__PublicKeyPath: /run/secrets/jwt_public_key
       ConnectionStrings__AuthConnection: "Host=postgres;Port=5432;Database=auth_db;Username=postgres;Password=REDACTED_DB_PASSWORD"
       UserProfileService__BaseUrl: "http://user-profile-service:8080"
+      Google__ClientId: "${GOOGLE_CLIENT_ID:-37833377307-h0qctrib9g9v4n8gave7u1dlpokukait.apps.googleusercontent.com}"
 
     secrets:
       - jwt_private_key
@@ -109,6 +110,7 @@ services:
       - ./Auth-Service/database/init-auth.sql:/docker-entrypoint-initdb.d/00-init-auth.sql:ro
       - ./Auth-Service/database/auth.sql:/docker-entrypoint-initdb.d/auth/auth.sql:ro
       - ./Auth-Service/database/auth-registration-state.sql:/docker-entrypoint-initdb.d/auth/auth-registration-state.sql:ro
+      - ./Auth-Service/database/auth-google.sql:/docker-entrypoint-initdb.d/auth/auth-google.sql:ro
 
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d userprofiledb"]

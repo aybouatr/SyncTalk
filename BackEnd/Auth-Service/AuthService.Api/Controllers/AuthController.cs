@@ -4,8 +4,6 @@ using AuthService.Busniss.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Google.Apis.Auth;
-// using YourProjectName.Models; // Replace with the actual namespace where GoogleLoginRequest lives
 
 namespace AuthService.Api.Controllers
 {
@@ -101,32 +99,73 @@ namespace AuthService.Api.Controllers
         }
 
 
-        // [HttpPost("LoginWithGoogle")]
-        // [AllowAnonymous]
-        // [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
-        // [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        // public async Task<IActionResult> LoginWithGoogle([FromBody] GoogleLoginRequest request, CancellationToken cancellationToken)
-        // {
+        [HttpPost("LoginWithGoogle")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(GoogleLoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<IActionResult> LoginWithGoogle([FromBody] GoogleLoginRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                GoogleLoginResponse response = await AuthenticationService.LoginByGoogleAsync(request, cancellationToken);
+                return Ok(response);
+            }
+            catch (GoogleAuthenticationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+        }
 
-        //     var payload = await GoogleJsonWebSignature.ValidateAsync(request.Token);
+        [AllowAnonymous]
+        [HttpPost("RegisterWithGoogle")]
+        [ProducesResponseType(typeof(RegistrationResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<IActionResult> RegisterWithGoogle([FromBody] GoogleRegisterRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                RegistrationResponse response = await AuthenticationService.RegisterByGoogleAsync(request, cancellationToken);
+                return Created("/api/auth/LoginWithGoogle", response);
+            }
+            catch (GoogleAuthenticationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+            catch (RegistrationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+        }
 
-        //     // Check if user exists in your database
-        //     var user = await AuthenticationService.GetUserByEmailAsync(payload.Email);
+        [Authorize]
+        [HttpPost("LinkGoogle")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<IActionResult> LinkGoogle([FromBody] GoogleLoginRequest request, CancellationToken cancellationToken)
+        {
+            if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub"), out long id) || id <= 0)
+            {
+                return Unauthorized();
+            }
 
-        //     if (user == null)
-        //     {
-        //         // User doesn't exist yet. Send a response telling the frontend to show the extra info form.
-        //         return Ok(new
-        //         {
-        //             IsNewUser = true,
-        //             Email = payload.Email,
-        //             Name = payload.Name
-        //         });
-        //     }
-
-        //     // User already exists, log them in normally
-            
-        // }
+            try
+            {
+                await AuthenticationService.LinkGoogleAsync(id, request, cancellationToken);
+                return NoContent();
+            }
+            catch (GoogleAuthenticationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+        }
 
         [Authorize]
         [DisableRateLimiting]
