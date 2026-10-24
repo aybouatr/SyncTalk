@@ -37,9 +37,10 @@ type PaginationProps = {
 
 
 type FilterSelectProps = {
-    icon: LucideIcon
+    icon: LucideIcon | string
     label: string
     options: string[]
+    setSelectedLanguage?: (language: string | null) => void
 }
 
 interface PartnerCardProps {
@@ -81,18 +82,28 @@ function HeroSection() {
     )
 }
 
-function FilterSelect({ icon: Icon, label, options = [] }: FilterSelectProps) {
+function FilterSelect({ icon: Icon, label, options = [], setSelectedLanguage }: FilterSelectProps) {
 
     return (
         <div className="relative sm:w-60">
-            <Icon
-                className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-indigo-700"
-                aria-hidden
-            />
+            {typeof Icon === 'string' ? (
+                <span
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg leading-none"
+                    aria-hidden
+                >
+                    {Icon}
+                </span>
+            ) : (
+                <Icon
+                    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-indigo-700"
+                    aria-hidden
+                />
+            )}
             <select
                 aria-label={label}
                 className="h-11 w-full appearance-none rounded-lg border border-blue-200 bg-white pl-12 pr-10 text-[15px] text-[#2a3470] outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            >
+                onChange={(e) => setSelectedLanguage?.(e.target.value || null)}
+                >
                 <option value="">All {label.toLowerCase()}</option>
                 {options.map((option) => (
                     <option key={option}>{option}</option>
@@ -109,10 +120,13 @@ function FilterSelect({ icon: Icon, label, options = [] }: FilterSelectProps) {
 function SearchBar() {
 
     const {data : languages = [], isLoading : languagesLoading} = useLanguages();
+    const [selectedLanguage, setSelectedLanguage] = useState<string | null>(null);
 
     if (languagesLoading) {
         return (<Loading />);
     }
+
+    const selectedFlag = languages.find((item) => item.language === selectedLanguage)?.flag || null;
 
     return (
         <div
@@ -129,9 +143,10 @@ function SearchBar() {
             </label>
 
             <FilterSelect
-                icon={Globe}
+                icon={ selectedFlag ?? Globe }
                 label="Languages"
-                options={languages}
+                options={languages.map((item) => item.language)}
+                setSelectedLanguage={setSelectedLanguage}
             />
             <FilterSelect
                 icon={ChartNoAxesColumn}
@@ -263,15 +278,15 @@ function PartnerCard({ partner }: PartnerCardProps) {
                         <span className="flex items-center gap-1.5">
                         <Flag size={13} aria-hidden="true" />
                         {partner.nationality}
+                    </span>
+                    {partner.mutualRating != null && (
+                        <span
+                            className="inline-flex items-center gap-1 font-medium text-amber-600"
+                            title="Mutual rating"
+                        >
+                            <Star size={13} className="fill-amber-400 text-amber-400" aria-hidden="true" />
+                            {partner.mutualRating.toFixed(1)}
                         </span>
-                        {partner.mutualRating != null && (
-                            <span
-                                className="inline-flex items-center gap-1 font-medium text-amber-600"
-                                title="Mutual rating"
-                            >
-                                <Star size={13} className="fill-amber-400 text-amber-400" aria-hidden="true" />
-                                {partner.mutualRating.toFixed(1)}
-                            </span>
                         )}
                     </div>
                 </div>

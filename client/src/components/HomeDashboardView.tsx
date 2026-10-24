@@ -19,8 +19,8 @@ interface LanguageCardProps {
 }
 
 function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: LanguageCardProps) {
-    const nativeLanguageFlag = getLanguageFlags(nativeLanguage)
-    const targetLanguageFlag = getLanguageFlags(TargetLanguage)
+    const nativeLanguageFlag = getLanguageFlags(nativeLanguage);
+    const targetLanguageFlag = getLanguageFlags(TargetLanguage);
 
     return (
         <div className="mt-8 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">

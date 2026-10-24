@@ -1,26 +1,14 @@
-const LanguageFlags = {
-    English: '🇬🇧',
-    Spanish: '🇪🇸',
-    French: '🇫🇷',
-    German: '🇩🇪',
-    Arabic: '🇸🇦',
-    Chinese: '🇨🇳',
-    Japanese: '🇯🇵',
-    Korean: '🇰🇷',
-    Portuguese: '🇵🇹',
-    Italian: '🇮🇹',
-    Russian: '🇷🇺',
-    Dutch: '🇳🇱',
-    Turkish: '🇹🇷',
-    Hindi: '🇮🇳',
-    Bengali: '🇧🇩',
-    Urdu: '🇵🇰',
-    Indonesian: '🇮🇩',
-    Vietnamese: '🇻🇳',
-    Polish: '🇵🇱',
-    Greek: '🇬🇷',
+import useLanguages from "../services/languages.API";
+
+export const getLanguageFlags = (language : string | null) => {
+    const {data : languages, isLoading : isLoadingLanguages} = useLanguages();
+
+    if (isLoadingLanguages) {
+        return null;
+    }
+    const languageData = languages?.find((item) => item.language === language);
+    if (!languageData) {
+        return null;
+    }
+    return languageData?.flag || null;
 };
-
-type Language = keyof typeof LanguageFlags
-
-export const getLanguageFlags = (language : string | null) => LanguageFlags[language as Language] ?? '🌐';
