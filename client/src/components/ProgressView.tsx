@@ -58,6 +58,13 @@ interface EmotionCardProps {
     };
 }
 
+const nextActions = [
+    { to: "/", icon: MessageSquareText, title: "Find a partner", description: "Have a new conversation" },
+    { to: "/sessions", icon: CalendarDays, title: "Schedule a session", description: "Plan your next practice" },
+    { to: "/", icon: BookOpen, title: "Explore topics", description: "Practice with new themes" },
+];
+
+
 function HeroSectionCards({user} : HeroSectionCardsProps) {
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -420,12 +427,6 @@ function NextFocusCard({lastAiFeedback, user} : NextFocusCardProps) {
     );
 }
 
-const nextActions = [
-    { to: "/", icon: MessageSquareText, title: "Find a partner", description: "Have a new conversation" },
-    { to: "/sessions", icon: CalendarDays, title: "Schedule a session", description: "Plan your next practice" },
-    { to: "/", icon: BookOpen, title: "Explore topics", description: "Practice with new themes" },
-];
-
 function NextActionsCard() {
     return (
         <section className="mt-6 mb-12 flex flex-col gap-5 rounded-3xl border border-slate-200/80 bg-indigo-50/30 p-5 shadow-sm lg:flex-row lg:items-center lg:gap-6 sm:p-6">
@@ -474,7 +475,7 @@ export function ProgressView() {
     return (
         <main className="mx-auto max-w-7xl px-5 sm:px-8">
             {userData && <HeroSection user={userData}/>}
-            {!lastAiFeedback ? (
+            {lastAiFeedback ? (
                 <div className="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
                     <LastAiFeedbackView lastAiFeedback={lastAiFeedback}/>
                     <NextFocusCard lastAiFeedback={lastAiFeedback} user={userData}/>

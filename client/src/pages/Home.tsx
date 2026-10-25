@@ -3,14 +3,18 @@ import Loading from '../components/LoadingData'
 import { useRecentPartner } from '../services/user-partners.API'
 import { useUserData } from '../services/student.Api'
 import Navbar from '../components/Navbar'
+import { LoadingError } from '../components/LoadingError'
 
 export default function Home() {
-    const { data: user, isLoading, error } = useUserData()
-    const { data: partners } = useRecentPartner(1)
+    const { data: user, isLoading: isUserLoading, error : userError } = useUserData()
+    const { data: partners, isLoading: isPartnersLoading, error : partnersError } = useRecentPartner(1)
 
-    if (isLoading) return <Loading />
-    if (error || !user) {
-        return <div className="p-6 text-center text-red-600">Failed to load user profile.</div>
+    if (isUserLoading || isPartnersLoading) return <Loading />
+    if (userError || !user) {
+        return <LoadingError message="Failed to load user data. Please try again later." />
+    }
+    if (partnersError) {
+        return <LoadingError message="Failed to load partner data. Please try again later." />
     }
 
     return (

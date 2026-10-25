@@ -6,10 +6,13 @@ import { NavLink } from 'react-router-dom'
 import AiFeedback from './ai-feedback'
 import { useState } from 'react'
 import { getLanguageFlags } from '../utils/language-flages'
+import Loading from './LoadingData'
+import useLanguages from '../services/languages.API'
+import { LoadingError } from './LoadingError'
 
 interface HomeDashboardViewProps {
     user: userDTO,
-    partner?: partnerDTO | null
+    partner?: partnerDTO | null | undefined
 }
 
 interface LanguageCardProps {
@@ -19,8 +22,20 @@ interface LanguageCardProps {
 }
 
 function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: LanguageCardProps) {
-    const nativeLanguageFlag = getLanguageFlags(nativeLanguage);
-    const targetLanguageFlag = getLanguageFlags(TargetLanguage);
+
+    const {data: languages, isLoading, isError} = useLanguages();
+
+    if (isLoading)
+        return (
+            <Loading />
+        )   
+        
+    if (isError) {
+        return <LoadingError message="Error loading languages" />;
+    }
+
+    const nativeLanguageFlag = getLanguageFlags(nativeLanguage, languages);
+    const targetLanguageFlag = getLanguageFlags(TargetLanguage, languages);
 
     return (
         <div className="mt-8 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
@@ -68,7 +83,7 @@ function FindPartnerButton() {
     )
 }
 
-function PracticeHero({ user }: { user: userDTO }) {
+function PracticeHero({ user }: { user: userDTO}) {
     return (
         <section className="grid items-center gap-8 border-b border-slate-200 pb-14 pt-8 lg:grid-cols-2 lg:gap-10">
             <div className="min-w-0">
@@ -104,7 +119,7 @@ function PracticeHero({ user }: { user: userDTO }) {
     )
 }
 
-function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO | null; numberofhours: number }) {
+function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO | null | undefined; numberofhours: number }) {
 
     const [isAiFeedbackOpen, setIsAiFeedbackOpen] = useState(false);
 
@@ -193,7 +208,8 @@ function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO |
 }
 
 
-function QuickLinks({ partner, numberofhours }: { partner: partnerDTO | null; numberofhours: number }) {
+
+function QuickLinks({ partner, numberofhours }: { partner: partnerDTO | null | undefined; numberofhours: number }) {
 
     return (
         <section>

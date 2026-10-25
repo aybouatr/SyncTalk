@@ -27,6 +27,9 @@ import { Search,
     Star
 } from 'lucide-react'
 import { useUserData } from '../services/student.Api'
+import { LoadingError } from './LoadingError'
+import type { userDTO } from '../types/userDTO'
+import type { LanguagesDTO } from '../types/languagesDTO'
 
 
 type PaginationProps = {
@@ -35,20 +38,27 @@ type PaginationProps = {
     onChange: (page: number) => void
 }
 
+type FilterOption = string | { value: string; label: string; flag?: string }
 
 type FilterSelectProps = {
     icon: LucideIcon | string
     label: string
-    options: string[]
-    setSelectedLanguage?: (language: string | null) => void
+    options: FilterOption[]
+    onChange?: (value: string) => void
 }
 
 interface PartnerCardProps {
     partner : partnerDTO
+    languages: LanguagesDTO[] | null | undefined
 }
 
 interface PartnerCallButtonProps {
     is_online: boolean,
+}
+
+interface MatchingPreferencesProps {
+    userData: userDTO;
+    languages: LanguagesDTO[] | null | undefined;
 }
 
 const PAGE_SIZE = 4;
@@ -82,7 +92,8 @@ function HeroSection() {
     )
 }
 
-function FilterSelect({ icon: Icon, label, options = [], setSelectedLanguage }: FilterSelectProps) {
+function FilterSelect({ icon: Icon, label, options = [], onChange }: FilterSelectProps) {
+    const [selected, setSelected] = useState('');
 
     return (
         <div className="relative sm:w-60">
@@ -102,12 +113,22 @@ function FilterSelect({ icon: Icon, label, options = [], setSelectedLanguage }: 
             <select
                 aria-label={label}
                 className="h-11 w-full appearance-none rounded-lg border border-blue-200 bg-white pl-12 pr-10 text-[15px] text-[#2a3470] outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                onChange={(e) => setSelectedLanguage?.(e.target.value || null)}
+                value={selected}
+                onChange={(e) => {
+                    setSelected(e.target.value);
+                    onChange?.(e.target.value);
+                }}
                 >
                 <option value="">All {label.toLowerCase()}</option>
-                {options.map((option) => (
-                    <option key={option}>{option}</option>
-                ))}
+                {options.map((option) => {
+                    const { value, label: text, flag } =
+                        typeof option === 'string' ? { value: option, label: option, flag: undefined } : option;
+                    return (
+                        <option key={value} value={value}>
+                            {flag && value !== selected ? `${flag}  ${text}` : text}
+                        </option>
+                    );
+                })}
             </select>
             <ChevronDown
                 className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#2a3470]"
@@ -117,16 +138,14 @@ function FilterSelect({ icon: Icon, label, options = [], setSelectedLanguage }: 
     );
 }
 
-function SearchBar() {
+function SearchBar({ languages }: { languages: LanguagesDTO[] | null | undefined }) {
+    const [selectedLanguage, setSelectedLanguage] = useState<string>('');
 
-    const {data : languages = [], isLoading : languagesLoading} = useLanguages();
-    const [selectedLanguage, setSelectedLanguage] = useState<string | null>(null);
-
-    if (languagesLoading) {
-        return (<Loading />);
-    }
-
-    const selectedFlag = languages.find((item) => item.language === selectedLanguage)?.flag || null;
+    const languageOptions = (languages ?? []).map((lang) => ({
+        value: lang.language,
+        label: lang.language,
+        flag: lang.flag,
+    }));
 
     return (
         <div
@@ -143,10 +162,10 @@ function SearchBar() {
             </label>
 
             <FilterSelect
-                icon={ selectedFlag ?? Globe }
+                icon={selectedLanguage ? getLanguageFlags(selectedLanguage, languages) : Globe}
                 label="Languages"
-                options={languages.map((item) => item.language)}
-                setSelectedLanguage={setSelectedLanguage}
+                options={languageOptions}
+                onChange={setSelectedLanguage}
             />
             <FilterSelect
                 icon={ChartNoAxesColumn}
@@ -196,7 +215,7 @@ function PartnerCallButton({ is_online }: PartnerCallButtonProps) {
     );
 }
 
-function ScheduleSessionButton({ partner }: PartnerCardProps) {
+function ScheduleSessionButton({ partner }: { partner: partnerDTO }) {
     const [schedulePartner, setSchedulePartner] = useState<string | null>(null)
 
     return (
@@ -233,7 +252,12 @@ function LanguagePill({ flag, label }: { flag: string; label: string }) {
     );
 }
 
-function PartnerCard({ partner }: PartnerCardProps) {
+
+function PartnerCard({ partner, languages }: PartnerCardProps) {
+    if (!partner) {
+        return null;
+    }
+
     return (
         <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
             <div className="flex items-start gap-3">
@@ -294,12 +318,12 @@ function PartnerCard({ partner }: PartnerCardProps) {
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
                 <LanguagePill
-                    flag={getLanguageFlags(partner.nativeLanguage)}
+                    flag={getLanguageFlags(partner.nativeLanguage, languages)}
                     label={`${partner.nativeLanguage} · Native`}
                 />
                 <ArrowLeftRight size={12} className="shrink-0 text-slate-400" aria-hidden="true" />
                 <LanguagePill
-                    flag={getLanguageFlags(partner.targetLanguage)}
+                    flag={getLanguageFlags(partner.targetLanguage, languages)}
                     label={`${partner.targetLanguage} · ${partner.languageLevel}`}
                 />
             </div>
@@ -360,7 +384,8 @@ function Pagination({ page, totalPages, onChange }: PaginationProps) {
     );
 }
 
-function PartnersSectionView() {
+function PartnersSectionView({ languages }: { languages: LanguagesDTO[] | null | undefined }) {
+
     const [page, setPage] = useState(1);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
     const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(page)
@@ -369,7 +394,7 @@ function PartnersSectionView() {
         return <Loading />
     }
 
-    if (partnersCount === 0 || !partners?.length) {
+    if (!partnersCount || partnersCount === 0 || !partners?.length ) {
         return <NoPartnersYet />
     }
 
@@ -389,7 +414,7 @@ function PartnersSectionView() {
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {partners.map((partner: partnerDTO) => (
-                    <PartnerCard key={partner.id} partner={partner} />
+                    <PartnerCard key={partner.id} partner={partner} languages={languages} />
                 ))}
             </div>
             
@@ -398,7 +423,7 @@ function PartnersSectionView() {
     );
 }
 
-function PrefItem({ icon, label, value }) {
+function PrefItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
     return (
         <div className="flex items-center gap-3 px-6 py-2">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-100">
@@ -412,14 +437,10 @@ function PrefItem({ icon, label, value }) {
     );
 }
 
-function MatchingPreferences() {
-    const { data: userData, isLoading: isLoadingUserData } = useUserData();
-
-    if (isLoadingUserData) return <Loading />;
-
+function MatchingPreferences({ userData, languages }: MatchingPreferencesProps) {
     return (
         <article className="mb-10 flex w-full flex-col gap-6 rounded-2xl border border-indigo-100 bg-indigo-50/40 p-6 lg:flex-row lg:items-center lg:gap-0">
-            {/* Intro */}
+
             <div className="flex items-center gap-5 lg:flex-1 lg:pr-6">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-100/70 text-indigo-600">
                     <TargetIcon />
@@ -435,15 +456,14 @@ function MatchingPreferences() {
                 </div>
             </div>
 
-            {/* Stats */}
             <div className="flex flex-col divide-y divide-slate-200 lg:flex-row lg:divide-x lg:divide-y-0 lg:border-l lg:border-r lg:border-slate-200">
                 <PrefItem
-                    icon={getLanguageFlags(userData.nativeLanguage)}
+                    icon={getLanguageFlags(userData.nativeLanguage, languages)}
                     label="I speak"
                     value={`${userData.nativeLanguage} · Native`}
                 />
                 <PrefItem
-                    icon={getLanguageFlags(userData.targetLanguage)}
+                    icon={getLanguageFlags(userData.targetLanguage, languages)}
                     label="I'm practicing"
                     value={`${userData.targetLanguage} · ${userData.levelTargetLanguage}`}
                 />
@@ -454,7 +474,6 @@ function MatchingPreferences() {
                 />
             </div>
 
-            {/* CTA */}
             <div className="lg:pl-6">
                 <NavLink
                     to="/profile"
@@ -470,12 +489,31 @@ function MatchingPreferences() {
 }
 
 export default function RecentPartnersView() {
+    const {data : languages = [], isLoading : languagesLoading, error: languagesError} = useLanguages();
+    const { data: userData, isLoading: isLoadingUserData, error: userError } = useUserData();
+
+    if (languagesLoading || isLoadingUserData) {
+        return (<Loading />);
+    }
+    
+    if (languagesError) {
+        return (<LoadingError message="Failed to load languages" />);
+    }
+
+    if (userError) {
+        return (<LoadingError message="Failed to load user data" />);
+    }
+
+    if (!userData) {
+        return (<LoadingError message="User data not found" />);
+    }
+
     return (
         <main className="mx-auto max-w-7xl px-5 sm:px-8">
             <HeroSection />
-            <SearchBar />
-            <PartnersSectionView />
-            <MatchingPreferences/>
+            <SearchBar languages={languages} />
+            <PartnersSectionView languages={languages} />
+            <MatchingPreferences userData={userData} languages={languages} />
         </main>
     );
 }
