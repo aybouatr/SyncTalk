@@ -27,7 +27,7 @@ function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: L
 
     if (isLoading)
         return (
-            <Loading />
+            <Loading message="Loading languages..." />
         )   
         
     if (isError) {

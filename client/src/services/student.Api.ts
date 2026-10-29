@@ -4,7 +4,11 @@ import { STALE_TIME } from '../utils/Stale-Time'
 
 const fetchUser = async (): Promise<userDTO> => {
   const res = await fetch('/api/user/profile');
-  if (!res.ok) throw new Error('Network response was not ok');
+
+  if (!res.ok) {
+    throw new Error('Network response was not ok');
+  }
+
   return res.json();
 };
 

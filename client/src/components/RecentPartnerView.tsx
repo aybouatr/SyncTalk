@@ -8,7 +8,7 @@ import { useState } from 'react'
 import Loading from './LoadingData'
 import type { partnerDTO } from '../types/partnerDTO'
 import { getLanguageFlags } from '../utils/language-flages'
-import  ScheduleModal from './ScheduleModal'
+import { ScheduleSessionButton } from './scheduleSessionButton'
 import { Search,
     TargetIcon,
     Pencil,
@@ -22,9 +22,9 @@ import { Search,
     ArrowLeftRight, 
     Flag, 
     UserSearch, 
-    CalendarClock, 
     UserRound, 
-    Star
+    Star,
+    CalendarClock
 } from 'lucide-react'
 import { useUserData } from '../services/student.Api'
 import { LoadingError } from './LoadingError'
@@ -119,7 +119,7 @@ function FilterSelect({ icon: Icon, label, options = [], onChange }: FilterSelec
                     onChange?.(e.target.value);
                 }}
                 >
-                <option value="">All {label.toLowerCase()}</option>
+                <option value=""> {label.toLowerCase() === 'level' ? 'Any' : 'All' } {label.toLowerCase()}</option>
                 {options.map((option) => {
                     const { value, label: text, flag } =
                         typeof option === 'string' ? { value: option, label: option, flag: undefined } : option;
@@ -138,7 +138,7 @@ function FilterSelect({ icon: Icon, label, options = [], onChange }: FilterSelec
     );
 }
 
-function SearchBar({ languages }: { languages: LanguagesDTO[] | null | undefined }) {
+function SearchBar({ languages, searchQuery, setSearchQuery }: { languages: LanguagesDTO[] | null | undefined; searchQuery: string; setSearchQuery: (query: string) => void }) {
     const [selectedLanguage, setSelectedLanguage] = useState<string>('');
 
     const languageOptions = (languages ?? []).map((lang) => ({
@@ -158,6 +158,8 @@ function SearchBar({ languages }: { languages: LanguagesDTO[] | null | undefined
                     type="search"
                     placeholder="Search by name, language or level..."
                     className="h-11 w-full bg-transparent text-[15px] text-[#141c3a] outline-none placeholder:text-[#5576b5]"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
                 />
             </label>
 
@@ -165,12 +167,15 @@ function SearchBar({ languages }: { languages: LanguagesDTO[] | null | undefined
                 icon={selectedLanguage ? getLanguageFlags(selectedLanguage, languages) : Globe}
                 label="Languages"
                 options={languageOptions}
-                onChange={setSelectedLanguage}
+                onChange={(value) => {
+                    setSelectedLanguage(value)
+                    setSearchQuery(value)
+                }}
             />
             <FilterSelect
                 icon={ChartNoAxesColumn}
                 label="Level"
-                options={['Any level', 'Beginner', 'Intermediate', 'Advanced', 'Native']}
+                options={['Beginner', 'Intermediate', 'Advanced', 'Native']}
             />
         </div>
     );
@@ -212,34 +217,6 @@ function PartnerCallButton({ is_online }: PartnerCallButtonProps) {
             <Video className="size-4" aria-hidden="true" />
             Call now
         </button>
-    );
-}
-
-function ScheduleSessionButton({ partner }: { partner: partnerDTO }) {
-    const [schedulePartner, setSchedulePartner] = useState<string | null>(null)
-
-    return (
-        <>
-            <button
-                type="button"
-                onClick={() => setSchedulePartner(partner.userName)}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-white px-4 py-2.5 text-xs font-semibold text-indigo-700 transition-colors duration-200 hover:bg-indigo-50"
-            >
-                <CalendarClock className="size-4" aria-hidden="true" />
-                Schedule
-            </button>
-
-            {schedulePartner && (
-                <ScheduleModal
-                    partner={schedulePartner}
-                    onClose={() => setSchedulePartner(null)}
-                    onSubmit={({ startAtISO }) => {
-                        console.log('schedule request', schedulePartner, startAtISO)
-                        setSchedulePartner(null)
-                    }}
-                />
-            )}
-        </>
     );
 }
 
@@ -334,7 +311,7 @@ function PartnerCard({ partner, languages }: PartnerCardProps) {
 
             <div className="mt-auto flex gap-3 pt-5">
                 <PartnerCallButton is_online={partner.is_online} />
-                <ScheduleSessionButton partner={partner} />
+                <ScheduleSessionButton partner={partner} Icon={CalendarClock} children='Schedule' />
             </div>
         </article>
     );
@@ -384,14 +361,23 @@ function Pagination({ page, totalPages, onChange }: PaginationProps) {
     );
 }
 
-function PartnersSectionView({ languages }: { languages: LanguagesDTO[] | null | undefined }) {
+function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesDTO[] | null | undefined; searchQuery: string }) {
 
     const [page, setPage] = useState(1);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
     const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(page)
+    const filteredPartners = partners?.filter((partner) => {
+    const query = searchQuery.toLowerCase();
+        return (
+            partner.userName.toLowerCase().includes(query) ||
+            partner.nativeLanguage.toLowerCase().includes(query) ||
+            partner.targetLanguage.toLowerCase().includes(query) ||
+            partner.languageLevel.toLowerCase().includes(query)
+        );
+    });
 
     if (isLoadingPartnersCount || isLoadingPartnersProfile) {
-        return <Loading />
+        return <Loading message="Loading partners..." />
     }
 
     if (!partnersCount || partnersCount === 0 || !partners?.length ) {
@@ -399,7 +385,6 @@ function PartnersSectionView({ languages }: { languages: LanguagesDTO[] | null |
     }
 
     const totalPages = Math.ceil(partnersCount / PAGE_SIZE);
-    console.log('total pages is ', totalPages);
 
     return (
         <section className="py-8">
@@ -413,7 +398,7 @@ function PartnersSectionView({ languages }: { languages: LanguagesDTO[] | null |
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {partners.map((partner: partnerDTO) => (
+                {filteredPartners?.map((partner: partnerDTO) => (
                     <PartnerCard key={partner.id} partner={partner} languages={languages} />
                 ))}
             </div>
@@ -493,7 +478,7 @@ export default function RecentPartnersView() {
     const { data: userData, isLoading: isLoadingUserData, error: userError } = useUserData();
 
     if (languagesLoading || isLoadingUserData) {
-        return (<Loading />);
+        return (<Loading message="Loading user data..." />);
     }
     
     if (languagesError) {
@@ -508,11 +493,13 @@ export default function RecentPartnersView() {
         return (<LoadingError message="User data not found" />);
     }
 
+    const [searchQuery, setSearchQuery] = useState('');
+
     return (
         <main className="mx-auto max-w-7xl px-5 sm:px-8">
             <HeroSection />
-            <SearchBar languages={languages} />
-            <PartnersSectionView languages={languages} />
+            <SearchBar languages={languages} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+            <PartnersSectionView languages={languages} searchQuery={searchQuery} />
             <MatchingPreferences userData={userData} languages={languages} />
         </main>
     );

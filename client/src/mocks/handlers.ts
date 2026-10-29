@@ -115,6 +115,141 @@ const PARTNERS = [
         interest: 32,
       },
     ];
+  
+const sessions = [
+        {
+            id: '550e8400-e29b-41d4-a716-446655440001',
+            user_a: '550e8400-e29b-41d4-a716-446655440010',
+            user_b: '550e8400-e29b-41d4-a716-446655440020',
+            start_at: '2026-10-26T18:00:00Z',
+            status: 'confirmed',
+            created_at: '2026-10-20T10:30:00Z',
+            partner: {
+                id: 8,
+                userName: 'Ji-Woo Kim',
+                nationality: 'South Korea',
+                pathToProfileImage: '',
+                is_online: true,
+                nativeLanguage: 'Korean',
+                targetLanguage: 'English',
+                languageLevel: 'B2',
+                mutualRating: 4.8,
+                preferredTopicsToDiscuss:
+                    'K-pop industry evolution, skin care routines, artificial intelligence ethics, and urban planning.',
+                interest: 32,
+            },
+        },
+        {
+            id: '550e8400-e29b-41d4-a716-446655440002',
+            user_a: '550e8400-e29b-41d4-a716-446655440010',
+            user_b: '550e8400-e29b-41d4-a716-446655440021',
+            start_at: '2026-10-27T10:30:00Z',
+            status: 'confirmed',
+            created_at: '2026-10-21T14:00:00Z',
+            partner: {
+                id: 9,
+                userName: 'Adam Chen',
+                nationality: 'France',
+                pathToProfileImage: '',
+                is_online: true,
+                nativeLanguage: 'French',
+                targetLanguage: 'Mandarin',
+                languageLevel: 'B1',
+                mutualRating: 4.6,
+                preferredTopicsToDiscuss:
+                    'Travel experiences, French cuisine, technology, and cultural differences.',
+                interest: 28,
+            },
+        },
+        {
+            id: '550e8400-e29b-41d4-a716-446655440003',
+            user_a: '550e8400-e29b-41d4-a716-446655440022',
+            user_b: '550e8400-e29b-41d4-a716-446655440010',
+            start_at: '2026-10-28T17:00:00Z',
+            status: 'pending',
+            created_at: '2026-10-22T09:15:00Z',
+            partner: {
+                id: 10,
+                userName: 'Lucas Moreau',
+                nationality: 'Belgium',
+                pathToProfileImage: '',
+                is_online: false,
+                nativeLanguage: 'French',
+                targetLanguage: 'English',
+                languageLevel: 'B2',
+                mutualRating: 4.7,
+                preferredTopicsToDiscuss:
+                    'Software development, artificial intelligence, languages, and meeting new people.',
+                interest: 35,
+            },
+        },
+        {
+            id: '550e8400-e29b-41d4-a716-446655440004',
+            user_a: '550e8400-e29b-41d4-a716-446655440010',
+            user_b: '550e8400-e29b-41d4-a716-446655440023',
+            start_at: '2026-10-29T15:00:00Z',
+            status: 'completed',
+            created_at: '2026-10-23T11:45:00Z',
+            partner: {
+                id: 11,
+                userName: 'Sofia Larsson',
+                nationality: 'Sweden',
+                pathToProfileImage: '',
+                is_online: true,
+                nativeLanguage: 'English',
+                targetLanguage: 'German',
+                languageLevel: 'C1',
+                mutualRating: 4.9,
+                preferredTopicsToDiscuss:
+                    'Learning new cultures, traveling, photography, and personal development.',
+                interest: 42,
+            },
+        },
+        {
+            id: '550e8400-e29b-41d4-a716-446655440005',
+            user_a: '550e8400-e29b-41d4-a716-446655440010',
+            user_b: '550e8400-e29b-41d4-a716-446655440024',
+            start_at: '2026-10-18T17:00:00Z',
+            status: 'missed',
+            created_at: '2026-10-15T12:00:00Z',
+            partner: {
+                id: 12,
+                userName: 'Camila',
+                nationality: 'Spain',
+                pathToProfileImage: '',
+                is_online: false,
+                nativeLanguage: 'Spanish',
+                targetLanguage: 'English',
+                languageLevel: 'B2',
+                mutualRating: 4.8,
+                preferredTopicsToDiscuss:
+                    'Spanish culture, music, food, traveling, and everyday conversations.',
+                interest: 30,
+            },
+        },
+        {
+            id: '550e8400-e29b-41d4-a716-446655440006',
+            user_a: '550e8400-e29b-41d4-a716-446655440010',
+            user_b: '550e8400-e29b-41d4-a716-446655440025',
+            start_at: '2026-10-16T19:00:00Z',
+            status: 'cancelled',
+            created_at: '2026-10-12T08:30:00Z',
+            partner: {
+                id: 13,
+                userName: 'Sophie Martin',
+                nationality: 'France',
+                pathToProfileImage: '',
+                is_online: false,
+                nativeLanguage: 'French',
+                targetLanguage: 'Spanish',
+                languageLevel: 'B1',
+                mutualRating: 4.5,
+                preferredTopicsToDiscuss:
+                    'French literature, cinema, cooking, language learning, and cultural exchange.',
+                interest: 25,
+            },
+        },
+    ];
 
 export const handlers = [
 
@@ -280,4 +415,28 @@ export const handlers = [
       ];
       return HttpResponse.json(languages); // Wrapped in an object
     }),
+
+    http.get('/api/appointments', async () => {
+    return HttpResponse.json({
+        success: true,
+        message: 'Appointments retrieved successfully.',
+        data: sessions,
+    });
+    }),
+
+    http.get('/api/appointments/stats', async () => {
+    return HttpResponse.json({
+        success: true,
+        message: 'Session statistics retrieved successfully.',
+        data: {
+            totalSessions: 19,
+            upcoming: 4,
+            pending: 2,
+            completed: 12,
+            cancelled: 1,
+            missed: 1,
+            totalSpeakingMinutes: 405
+        }
+    });
+  }),
 ];

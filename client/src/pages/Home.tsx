@@ -9,7 +9,7 @@ export default function Home() {
     const { data: user, isLoading: isUserLoading, error : userError } = useUserData()
     const { data: partners, isLoading: isPartnersLoading, error : partnersError } = useRecentPartner(1)
 
-    if (isUserLoading || isPartnersLoading) return <Loading />
+    if (isUserLoading || isPartnersLoading) return <Loading message="Loading user data..." />
     if (userError || !user) {
         return <LoadingError message="Failed to load user data. Please try again later." />
     }
