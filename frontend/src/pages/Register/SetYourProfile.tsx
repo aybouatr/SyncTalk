@@ -39,7 +39,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import Select from "react-select";
 import countryList from "react-select-country-list";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../Login/Navbar";
+import Navbar from "../../components/Navbar/LandingPageNavbar";
 import StepProgress from "../../components/Register/StepProgress";
 import { useRegisterData } from "../../hooks/useRegisterData";
 

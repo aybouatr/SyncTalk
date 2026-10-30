@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Navbar from "../Login/Navbar";
+import Navbar from "../../components/Navbar/LandingPageNavbar";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";
 

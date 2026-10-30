@@ -166,7 +166,7 @@
 
 import { useState } from "react";
 import Select from "react-select";
-import Navbar from "../Login/Navbar";
+import Navbar from "../../components/Navbar/LandingPageNavbar";
 import { useNavigate } from "react-router-dom";
 import AlertMessage from "../../components/Register/AlertMessage";
 import { useRegisterData } from "../../hooks/useRegisterData";

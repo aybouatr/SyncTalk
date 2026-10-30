@@ -2,8 +2,8 @@ import { Eye, EyeOff, Zap } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { FaFacebook } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../Login/Navbar";
-import WeeklyActivityChart from "../../components/WeeklyActivityChart";
+import Navbar from "../../components/Navbar/LandingPageNavbar";
+import WeeklyActivityChart from "../../components/Register/WeeklyActivityChart";
 import AlertMessage from "../../components/Register/AlertMessage";
 import { useRegisterActions } from "../../hooks/useRegisterAction";
 

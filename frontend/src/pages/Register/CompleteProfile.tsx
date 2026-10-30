@@ -52,7 +52,7 @@
 //         </>
 //     );
 // }
-import Navbar from "../Login/Navbar";
+import Navbar from "../../components/Navbar/LandingPageNavbar";
 import StepProgress from "../../components/Register/StepProgress";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";

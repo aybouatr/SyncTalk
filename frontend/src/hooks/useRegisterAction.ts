@@ -11,13 +11,11 @@ export function useRegisterActions() {
 
   const [notice, setNotice] = useState<AlertState>(null);
   const [showPassword, setShowPassword] = useState(false);
-  // Start from saved values, so going back to this step keeps what was typed
   const [username, setUsername] = useState(data.username);
   const [email, setEmail] = useState(data.email);
   const [password, setPassword] = useState(data.password);
   const [confirmPassword, setConfirmPassword] = useState(data.password);
 
-  // One ref for every timer, so cleanup can cancel all of them
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = () => {
@@ -27,7 +25,6 @@ export function useRegisterActions() {
     }
   };
 
-  // Cancel the running timer when the component disappears
   useEffect(() => clearTimer, []);
 
   const togglePassword = useCallback(() => {
@@ -52,7 +49,6 @@ export function useRegisterActions() {
       return;
     }
 
-    // Only save locally; the account is created on the last step
     updateData({ username: username.trim(), email, password });
     navigate("/completeprofile");
   };

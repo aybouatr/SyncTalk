@@ -1,4 +1,4 @@
-import LiveSyncRadar from './LiveSyncRadar';
+import LiveSyncRadar from './HerSectionimage';
 import { ArrowRight, Star } from "lucide-react";
 
 export default function HeroSection() {

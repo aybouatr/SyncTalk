@@ -1,4 +1,4 @@
-import BoxCard, { type BoxCardProps } from "../../components/dashboard/Card";
+import BoxCard, { type BoxCardProps } from "../../components/LandingPage/Card";
 import AiFeedback from "./AiFeedbackLog";
 import { Compass, WandSparkles, MessagesSquare, Handshake } from "lucide-react";
 
