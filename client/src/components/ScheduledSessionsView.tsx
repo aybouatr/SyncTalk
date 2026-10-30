@@ -10,8 +10,6 @@ import HeroImage from '../../public/synctalk_sessions_hero_extracted.png'
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
 import { ScheduleSessionButton } from "./scheduleSessionButton";
-import Sessions from "../pages/scheduled-sessions";
-import type { partnerDTO } from "../types/partnerDTO";
 
 interface sessionStatsProps {
     sessionStats : sessionsStatsDTO | undefined;
