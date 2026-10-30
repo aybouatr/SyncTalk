@@ -7,6 +7,8 @@ import SetYourProfile  from "./pages/Register/SetYourProfile";
 import SetPhoneNumber from "./pages/Register/SetPhoneNumber";
 import LanguageLevel  from "./pages/Register/LanguageLevel";
 import Interesting from "./pages/Register/Interesting"
+import Topics from "./pages/Register/Topics";
+import RegisterProvider from "./context/RegisterProvider";
 
 
 export default function App() {
@@ -14,12 +16,16 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Dashboard />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/completeprofile" element={<CompleteProfile />} />
-      <Route path="/setyourprofile" element={<SetYourProfile />} />
-      <Route path="/setphonenumber" element={<SetPhoneNumber />} />
-      <Route path="/languagelevel" element={<LanguageLevel />} />
-      <Route path="/interesting" element={<Interesting/>} />
+      {/* All register steps share one RegisterContext */}
+      <Route element={<RegisterProvider />}>
+        <Route path="/register" element={<Register />} />
+        <Route path="/completeprofile" element={<CompleteProfile />} />
+        <Route path="/setyourprofile" element={<SetYourProfile />} />
+        <Route path="/setphonenumber" element={<SetPhoneNumber />} />
+        <Route path="/interesting" element={<Interesting/>} />
+        <Route path="/topics" element={<Topics />} />
+        <Route path="/languagelevel" element={<LanguageLevel />} />
+      </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

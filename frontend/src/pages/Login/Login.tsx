@@ -3,7 +3,7 @@ import { FcGoogle } from "react-icons/fc";
 import { FaFacebook } from "react-icons/fa";
 import Navbar from "./Navbar";
 import WeeklyActivityChart from "../../components/WeeklyActivityChart";
-import AlertMessage from "../../components/AlertMessage";
+import AlertMessage from "../../components/Register/AlertMessage";
 import { useLoginActions } from "../../hooks/useLoginActions";
 import { useNavigate } from "react-router-dom";
 const labelClass = "block text-xs font-semibold text-slate-700 mb-1.5";

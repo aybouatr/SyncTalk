@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Navbar from "../Login/Navbar";
 import { useNavigate } from "react-router-dom";
+import { useRegisterData } from "../../hooks/useRegisterData";
 
 
 const MIN_SELECTED = 1;
@@ -139,7 +140,9 @@ function CheckIcon({ className = "" }: { className?: string }) {
 }
 
 export default function Interests() {
-  const [selected, setSelected] = useState<string[]>([]);
+  const navigate = useNavigate();
+  const { data, updateData } = useRegisterData();
+  const [selected, setSelected] = useState<string[]>(data.interests);
 
   const count = selected.length;
   const isMax = count >= MAX_SELECTED;
@@ -153,15 +156,11 @@ export default function Interests() {
     });
   };
 
-//   const handleContinue = () => {
-//     if (!canContinue) return;
-//     // TODO: save `selected` to your backend, then navigate to the next page.
-//     console.log("Selected interests:", selected);
-//   };
-  const navigate = useNavigate();
   function handleContinue()
   {
-    navigate("/languagelevel");
+    if (!canContinue) return;
+    updateData({ interests: selected });
+    navigate("/topics");
   }
   return (
     <>
@@ -236,6 +235,18 @@ export default function Interests() {
       {/* Sticky bottom bar: always visible, so users never have to scroll to continue */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-2xl items-center gap-4 px-5 py-4">
+          <button
+            type="button"
+            onClick={() => {
+              // Keep the picks so they are still selected when coming back
+              updateData({ interests: selected });
+              navigate("/setphonenumber");
+            }}
+            className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
+          >
+            Back
+          </button>
+
           <p
             className="text-sm text-slate-600"
             role="status"

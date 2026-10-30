@@ -55,20 +55,24 @@
 import Navbar from "../Login/Navbar";
 import StepProgress from "../../components/Register/StepProgress";
 import { useNavigate } from "react-router-dom";
+import { useRegisterData } from "../../hooks/useRegisterData";
+import type { Sex } from "../../types/register";
+
+const SEX_OPTIONS: { value: Sex; label: string }[] = [
+  { value: "female", label: "Female" },
+  { value: "male", label: "Male" },
+];
 
 export default function CompleteProfile()
 {
     const navigate = useNavigate();
-    function handleSetProfile()
-    {
-        navigate("/setyourprofile");
-    }
+    const { data, updateData } = useRegisterData();
     return (
     <>
       <Navbar />
       <main className="mx-auto w-full max-w-lg px-5 pt-28 pb-12 mt-8">
         <header className="mb-8">
-          <StepProgress current={1} total={3} />
+          <StepProgress current={1} total={3} onBack={() => navigate("/register")} />
           <h1 className="mb-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             What's your name?
           </h1>
@@ -83,11 +87,13 @@ export default function CompleteProfile()
           onSubmit={(event) => {
             event.preventDefault();
             const formData = new FormData(event.currentTarget);
-            console.log({
-              firstName: formData.get("firstName"),
-              lastName: formData.get("lastName"),
-              nickname: formData.get("nickname"),
+            updateData({
+              firstName: String(formData.get("firstName")).trim(),
+              lastName: String(formData.get("lastName")).trim(),
+              nickname: String(formData.get("nickname")).trim(),
+              sex: formData.get("sex") as Sex,
             });
+            navigate("/setyourprofile");
           }}
         >
           <fieldset className="space-y-3">
@@ -105,6 +111,7 @@ export default function CompleteProfile()
                   type="text"
                   autoComplete="given-name"
                   placeholder="First name"
+                  defaultValue={data.firstName}
                   required
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                 />
@@ -119,6 +126,7 @@ export default function CompleteProfile()
                   type="text"
                   autoComplete="family-name"
                   placeholder="Last name"
+                  defaultValue={data.lastName}
                   required
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                 />
@@ -138,14 +146,35 @@ export default function CompleteProfile()
               type="text"
               autoComplete="nickname"
               placeholder="Choose a nickname"
+              defaultValue={data.nickname}
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
             />
             <p className="text-xs text-slate-500">
               Choose how other people identify you.
             </p>
           </div>
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-semibold text-slate-800">Sex</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {SEX_OPTIONS.map((option) => (
+                <label
+                  key={option.value}
+                  className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-medium text-slate-500 transition hover:border-slate-400 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500/20"
+                >
+                  <input
+                    type="radio"
+                    name="sex"
+                    value={option.value}
+                    defaultChecked={data.sex === option.value}
+                    required
+                    className="sr-only"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <button
-            onClick={handleSetProfile}
             type="submit"
             className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700"
           >

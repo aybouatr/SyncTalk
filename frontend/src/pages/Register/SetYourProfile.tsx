@@ -41,6 +41,7 @@ import countryList from "react-select-country-list";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../Login/Navbar";
 import StepProgress from "../../components/Register/StepProgress";
+import { useRegisterData } from "../../hooks/useRegisterData";
 
 /* -------------------------------------------------------------------------- */
 /* Constants & types                                                          */
@@ -53,7 +54,7 @@ const LEAP_YEAR = 2000; // used when no year is chosen yet, so Feb 29 stays sele
 
 type Option = { value: string; label: string };
 type BirthDate = { month: string; day: string; year: string };
-type Errors = { birthDate?: string; country?: string };
+type Errors = { birthDate?: string; nationality?: string };
 
 const MONTHS: Option[] = Array.from({ length: 12 }, (_, i) => ({
   value: String(i + 1),
@@ -73,6 +74,19 @@ const EMPTY_BIRTH: BirthDate = { month: "", day: "", year: "" };
 
 const daysInMonth = (month: number, year: number) =>
   new Date(year, month, 0).getDate();
+
+// "2000-02-09T00:00:00.000Z" <-> { month: "2", day: "9", year: "2000" }
+function parseBirthDate(value: string): BirthDate {
+  if (!value) return EMPTY_BIRTH;
+  const [year, month, day] = value.slice(0, 10).split("-");
+  return { year, month: String(Number(month)), day: String(Number(day)) };
+}
+
+const formatBirthDate = ({ month, day, year }: BirthDate) =>
+  `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}T00:00:00.000Z`;
+
+const findCountry = (code: string) =>
+  countryList().getData().find((option) => option.value === code) ?? null;
 
 function validate(birth: BirthDate, country: Option | null): Errors {
   const errors: Errors = {};
@@ -94,7 +108,7 @@ function validate(birth: BirthDate, country: Option | null): Errors {
     }
   }
 
-  if (!country) errors.country = "Choose your country.";
+  if (!country) errors.nationality = "Choose your nationality.";
 
   return errors;
 }
@@ -176,11 +190,11 @@ function CountrySelect({
 
   return (
     <Select<Option>
-      inputId="country"
+      inputId="nationality"
       options={options}
       value={value}
       onChange={onChange}
-      placeholder="Choose your country"
+      placeholder="Choose your nationality"
       aria-invalid={invalid}
       aria-describedby={describedBy}
       unstyled
@@ -222,8 +236,11 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 /* -------------------------------------------------------------------------- */
 
 export default function SetYourProfile() {
-  const [birth, setBirth] = useState<BirthDate>(EMPTY_BIRTH);
-  const [country, setCountry] = useState<Option | null>(null);
+  const navigate = useNavigate();
+  const { data, updateData } = useRegisterData();
+
+  const [birth, setBirth] = useState<BirthDate>(() => parseBirthDate(data.dateOfBirth));
+  const [country, setCountry] = useState<Option | null>(() => findCountry(data.nationality));
   const [submitted, setSubmitted] = useState(false);
 
   // Only show errors after the first submit, then keep them live.
@@ -261,24 +278,19 @@ export default function SetYourProfile() {
 
     if (Object.keys(validate(birth, country)).length > 0) return;
 
-    // TODO: save { birth, country } and go to step 3.
+    updateData({ dateOfBirth: formatBirthDate(birth), nationality: country!.value });
+    navigate("/setphonenumber");
   };
 
   const dobInvalid = Boolean(errors.birthDate);
   const dobDescribedBy = dobInvalid ? "dob-error" : "dob-hint";
 
-  const navigate = useNavigate();
-  
-  function Continue()
-  {
-    navigate('/setphonenumber');
-  }
   return (
     <>
       <Navbar />
       <main className="mx-auto w-full max-w-lg px-5 pb-12 pt-28 mt-8">
         <header className="mb-8 space-y-4">
-          <StepProgress current={2} total={3} />
+          <StepProgress current={2} total={3} onBack={() => navigate("/completeprofile")} />
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Set your profile
           </h1>
@@ -335,22 +347,21 @@ export default function SetYourProfile() {
 
           <div>
             <label
-              htmlFor="country"
+              htmlFor="nationality"
               className="mb-2 block font-medium text-slate-900"
             >
-              Born in
+              Nationality
             </label>
             <CountrySelect
               value={country}
               onChange={setCountry}
-              invalid={Boolean(errors.country)}
-              describedBy={errors.country ? "country-error" : undefined}
+              invalid={Boolean(errors.nationality)}
+              describedBy={errors.nationality ? "nationality-error" : undefined}
             />
-            <FieldError id="country-error" message={errors.country} />
+            <FieldError id="nationality-error" message={errors.nationality} />
           </div>
 
           <button
-            onClick={Continue}
             type="submit"
             className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700">
             Continue

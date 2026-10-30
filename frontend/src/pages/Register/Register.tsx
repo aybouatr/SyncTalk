@@ -4,7 +4,7 @@ import { FaFacebook } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../Login/Navbar";
 import WeeklyActivityChart from "../../components/WeeklyActivityChart";
-import AlertMessage from "../../components/AlertMessage";
+import AlertMessage from "../../components/Register/AlertMessage";
 import { useRegisterActions } from "../../hooks/useRegisterAction";
 
 const labelClass = "block text-xs font-semibold text-slate-700 mb-1.5";
@@ -30,11 +30,6 @@ function Register() {
   } = useRegisterActions();
 
   const navigate = useNavigate();
-
-  function HnadleContinue()
-  {
-    navigate("/completeprofile");
-  }
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white font-sans text-slate-900 selection:bg-indigo-600 selection:text-white">
@@ -214,7 +209,6 @@ function Register() {
                 </div>
 
                 <button
-                  onClick={HnadleContinue}
                   type="submit"
                   className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/25 transition-all text-xs tracking-wide transform active:scale-95"
                 >

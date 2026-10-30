@@ -85,8 +85,8 @@ export default function StepProgress({
         />
       </div>
 
-      <p className="text-sm tabular-nums text-slate-500">
-        <span className="font-semibold text-slate-900">{current}</span> / {total}
+      <p className="shrink-0 text-sm tabular-nums text-slate-400">
+        <span className="font-bold text-indigo-600">{current}</span> / {total}
       </p>
     </div>
   );

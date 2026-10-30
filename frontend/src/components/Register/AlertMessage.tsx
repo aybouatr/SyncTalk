@@ -1,5 +1,5 @@
 import { Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
-import type { AlertState } from "../types/auth";
+import type { AlertState } from "../../types/auth";
 
 const alertStyles = {
   loading: "bg-indigo-50 border-indigo-100 text-indigo-700",

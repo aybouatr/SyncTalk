@@ -1,0 +1,15 @@
+import type { AuthUser, LoginCredentials } from "../types/auth";
+
+export async function loginUser(credentials: LoginCredentials): Promise<AuthUser> {
+  const response = await fetch("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(credentials),
+  });
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(body?.message ?? "Could not sign you in.");
+  }
+  return body as AuthUser;
+}

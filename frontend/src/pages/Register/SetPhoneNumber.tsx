@@ -126,9 +126,14 @@ import "react-phone-number-input/style.css";
 import Navbar from "../Login/Navbar";
 import StepProgress from "../../components/Register/StepProgress";
 import { useNavigate } from "react-router-dom";
+import { useRegisterData } from "../../hooks/useRegisterData";
 
-function PhoneNumberInput() {
-  const [value, setValue] = useState<string | undefined>();
+type PhoneNumberInputProps = {
+  value: string | undefined;
+  onChange: (value: string | undefined) => void;
+};
+
+function PhoneNumberInput({ value, onChange }: PhoneNumberInputProps) {
 
   return (
     <PhoneInput
@@ -136,7 +141,7 @@ function PhoneNumberInput() {
       defaultCountry="MA"
       placeholder="Enter phone number"
       value={value}
-      onChange={setValue}
+      onChange={onChange}
       className="
         flex w-full gap-3
         [&_.PhoneInputCountry]:m-0
@@ -172,9 +177,12 @@ function PhoneNumberInput() {
 export default function SetPhoneNumber() {
   
   const navigate = useNavigate();
+  const { data, updateData } = useRegisterData();
+  const [phone, setPhone] = useState<string | undefined>(data.phoneNumber || undefined);
 
-  function handleContinue()
+  function goNext(value: string)
   {
+    updateData({ phoneNumber: value });
     navigate("/interesting");
   }
   return (
@@ -182,7 +190,7 @@ export default function SetPhoneNumber() {
       <Navbar />
       <main className="mx-auto w-full max-w-lg px-5 pb-12 pt-28 mt-8">
         <header className="mb-8 space-y-4">
-          <StepProgress current={3} total={3} />
+          <StepProgress current={3} total={3} onBack={() => navigate("/setyourprofile")} />
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Almost done!
           </h1>
@@ -199,19 +207,20 @@ export default function SetPhoneNumber() {
             <p className="text-sm font-bold text-slate-900">Mobile number</p>
             <span className="text-sm text-slate-400">(optional)</span>
           </div>
-          <PhoneNumberInput />
+          <PhoneNumberInput value={phone} onChange={setPhone} />
         </div>
 
         <div className="flex w-full items-center gap-3">
           <button
             type="button"
+            onClick={() => goNext("")}
             className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/40"
           >
             Skip
           </button>
           <button
-            onClick={handleContinue}
-            type="submit"
+            onClick={() => goNext(phone ?? "")}
+            type="button"
             className="flex-1 rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700 hover:shadow-indigo-700/30 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 focus-visible:ring-offset-2"
           >
             Continue

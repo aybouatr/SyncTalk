@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-// import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useRegisterData } from "./useRegisterData";
 import type { AlertState, SocialProvider } from "../types/auth";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function useRegisterActions() {
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
+  const { data, updateData } = useRegisterData();
 
   const [notice, setNotice] = useState<AlertState>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  // Start from saved values, so going back to this step keeps what was typed
+  const [username, setUsername] = useState(data.username);
+  const [email, setEmail] = useState(data.email);
+  const [password, setPassword] = useState(data.password);
+  const [confirmPassword, setConfirmPassword] = useState(data.password);
 
   // One ref for every timer, so cleanup can cancel all of them
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -49,14 +52,9 @@ export function useRegisterActions() {
       return;
     }
 
-    setNotice({ kind: "loading", text: "Creating your account..." });
-    clearTimer();
-
-    // Fake API call. Replace it with a real fetch() later.
-    // timeoutRef.current = setTimeout(() => {
-    //   setNotice({ kind: "success", text: "Account created! Redirecting to sign in..." });
-    //   timeoutRef.current = setTimeout(() => navigate("/MoreInfo"), 1000);
-    // }, 800);
+    // Only save locally; the account is created on the last step
+    updateData({ username: username.trim(), email, password });
+    navigate("/completeprofile");
   };
 
   const socialAuth = useCallback((provider: SocialProvider) => {
