@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import type { AlertState, SocialProvider } from "../types/auth";
+import { loginUser } from "../services/loginService";
 
 export function useLoginActions() {
+  const navigate = useNavigate();
   const [notice, setNotice] = useState<AlertState>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -20,13 +23,22 @@ export function useLoginActions() {
     setShowPassword((visible) => !visible);
   }, []);
 
-  const handleSubmit = useCallback((event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = useCallback(async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setNotice({ kind: "loading", text: "Signing you in..." });
-    setTimeout(() => {
-      setNotice({ kind: "success", text: "Signed in successfully." });
-    }, 800);
-  }, []);
+
+    try {
+      const user = await loginUser({ email: email.trim(), password });
+      setNotice({ kind: "success", text: `Welcome back, ${user.firstName}!` });
+
+      if (authTimeoutRef.current) {
+        clearTimeout(authTimeoutRef.current);
+      }
+      authTimeoutRef.current = setTimeout(() => navigate("/"), 800);
+    } catch (error) {
+      setNotice({ kind: "warning", text: (error as Error).message });
+    }
+  }, [email, password, navigate]);
 
   const socialAuth = useCallback((provider: SocialProvider) => {
     setNotice({ kind: "loading", text: `Connecting to ${provider}...` });
