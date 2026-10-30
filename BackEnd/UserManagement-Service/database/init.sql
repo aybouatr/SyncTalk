@@ -10,7 +10,8 @@ ALTER TABLE "nationality"
 
 CREATE TABLE "languages"(
     "id" BIGINT GENERATED ALWAYS AS IDENTITY,
-    "language" VARCHAR(255) NOT NULL
+    "language" VARCHAR(255) NOT NULL,
+    "flag" VARCHAR(16) NOT NULL DEFAULT '🌐'
 );
 
 ALTER TABLE "languages"

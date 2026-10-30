@@ -10,12 +10,13 @@ namespace BusinessLogicLayer
 
 
         private static StudentPartnerDTO SerializeToStudentPartner(StudentResponseDTO studentResponse)
-        {
+        { 
             return new StudentPartnerDTO(
                 studentResponse.FirstName + " " + studentResponse.LastName,
                 studentResponse.NativeLanguage,
                 studentResponse.TargetLanguage,
                 studentResponse.LevelTargetLanguage,
+                studentResponse.Nationality,
                 5, // Placeholder for mutualRating
                 studentResponse.PreferredTopicsToDiscuss,
                 studentResponse.Interest

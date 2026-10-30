@@ -79,6 +79,7 @@ namespace DataAccesLayer
 
                     l.id AS language_id,
                     l.language,
+                    l.flag,
 
                     lv.id AS level_id,
                     lv.""lavel_Name""
@@ -185,7 +186,8 @@ namespace DataAccesLayer
                             // Build DTOs
                             LanguageDTO language = new LanguageDTO(
                                 languageId,
-                                languageName);
+                                languageName,
+                                reader.GetString(reader.GetOrdinal("flag")));
 
                             LevelLanguageDTO level = new LevelLanguageDTO(
                                 levelId,
@@ -638,6 +640,7 @@ namespace DataAccesLayer
 
                     l.id AS language_id,
                     l.language,
+                    l.flag,
 
                     lv.id AS level_id,
                     lv.""lavel_Name""
@@ -743,7 +746,8 @@ namespace DataAccesLayer
                             // Build DTOs
                             LanguageDTO language = new LanguageDTO(
                                 languageId,
-                                languageName);
+                                languageName,
+                                reader.GetString(reader.GetOrdinal("flag")));
 
                             LevelLanguageDTO level = new LevelLanguageDTO(
                                 levelId,

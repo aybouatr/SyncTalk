@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AuthService.Data")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bd9781eb80e1302aff16c7ceadb60745922bbcc3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5a6d589ca90a4089055d0f3db1d0106620759006")]
 [assembly: System.Reflection.AssemblyProductAttribute("AuthService.Data")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AuthService.Data")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

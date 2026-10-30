@@ -107,6 +107,7 @@ services:
       - ./UserManagement-Service/database/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
       - ./UserManagement-Service/database/profile-auth-link.sql:/docker-entrypoint-initdb.d/profile-auth-link.sql:ro
       - ./UserManagement-Service/database/feedback-latest.sql:/docker-entrypoint-initdb.d/zz-feedback-latest.sql:ro
+      - ./UserManagement-Service/database/language-flags.sql:/docker-entrypoint-initdb.d/zz-language-flags.sql:ro
       - ./Auth-Service/database/init-auth.sql:/docker-entrypoint-initdb.d/00-init-auth.sql:ro
       - ./Auth-Service/database/auth.sql:/docker-entrypoint-initdb.d/auth/auth.sql:ro
       - ./Auth-Service/database/auth-registration-state.sql:/docker-entrypoint-initdb.d/auth/auth-registration-state.sql:ro

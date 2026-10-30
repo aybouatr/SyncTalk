@@ -312,6 +312,7 @@ namespace AuthService.Busniss.Services
             }
 
             cancellationToken.ThrowIfCancellationRequested();
+            
             if (!payload.AudienceAsList.Contains(AuthSettings.GoogleClientId) ||
                 !payload.EmailVerified || string.IsNullOrWhiteSpace(payload.Email) || payload.Email.Length > 255 ||
                 string.IsNullOrWhiteSpace(payload.Subject) || payload.Subject.Length > 255)

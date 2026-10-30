@@ -35,9 +35,12 @@ namespace DataAccesLayer
                             string languageName = reader.GetString(
                                 reader.GetOrdinal("language"));
 
+                            string flag = reader.GetString(reader.GetOrdinal("flag"));
+
                             language = new LanguageDTO(
                                 languageId,
-                                languageName);
+                                languageName,
+                                flag);
 
                             return true;
                         }
@@ -76,9 +79,12 @@ namespace DataAccesLayer
                             string languageName = reader.GetString(
                                 reader.GetOrdinal("language"));
 
+                            string flag = reader.GetString(reader.GetOrdinal("flag"));
+
                             language = new LanguageDTO(
                                 languageId,
-                                languageName);
+                                languageName,
+                                flag);
 
                             return true;
                         }
@@ -115,9 +121,12 @@ namespace DataAccesLayer
                             string languageName = reader.GetString(
                                 reader.GetOrdinal("language"));
 
+                            string flag = reader.GetString(reader.GetOrdinal("flag"));
+
                             LanguageDTO language = new LanguageDTO(
                                 languageId,
-                                languageName);
+                                languageName,
+                                flag);
 
                             languages.Add(language);
                         }
@@ -128,15 +137,15 @@ namespace DataAccesLayer
             return languages.Count > 0;
         }
 
-        public static long AddNewLanguage(string name)
+        public static long AddNewLanguage(string name, string flag)
         {
             using (var connection = new Npgsql.NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
             {
                 connection.Open();
 
                 string query = @"
-                            INSERT INTO ""languages"" (""language"")
-                            VALUES (@name)
+                            INSERT INTO ""languages"" (""language"", ""flag"")
+                            VALUES (@name, @flag)
                             RETURNING id;
                         ";
 
@@ -145,6 +154,7 @@ namespace DataAccesLayer
                     try
                     {
                         command.Parameters.AddWithValue("@name", name);
+                        command.Parameters.AddWithValue("@flag", flag);
                         long newId = Convert.ToInt64(command.ExecuteScalar());
 
                         return newId;

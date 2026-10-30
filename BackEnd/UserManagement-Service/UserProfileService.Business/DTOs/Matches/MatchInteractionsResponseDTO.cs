@@ -12,7 +12,7 @@ namespace BusinessLogicLayer
     public class MatchInteractionsResponseDTO
     {
         public long Id { get; set; }
-        public long HostStudentId { get; set; }
+        public long HostStudentId { get; set; } 
         public List<StudentPartnerDTO> AllStudentMatched { get; set; } = new List<StudentPartnerDTO>();
     }
 }

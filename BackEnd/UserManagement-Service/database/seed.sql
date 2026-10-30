@@ -34,10 +34,13 @@ BEGIN
     LIMIT 1;
 
     IF english_id IS NULL THEN
-        INSERT INTO languages (language)
-        VALUES ('English')
+        INSERT INTO languages (language, flag)
+        VALUES ('English', '🇬🇧')
         RETURNING id INTO english_id;
     END IF;
+
+    UPDATE languages SET flag = '🇬🇧'
+    WHERE id = english_id AND flag = '🌐';
 
     SELECT id INTO french_id
     FROM languages
@@ -45,10 +48,13 @@ BEGIN
     LIMIT 1;
 
     IF french_id IS NULL THEN
-        INSERT INTO languages (language)
-        VALUES ('French')
+        INSERT INTO languages (language, flag)
+        VALUES ('French', '🇫🇷')
         RETURNING id INTO french_id;
     END IF;
+
+    UPDATE languages SET flag = '🇫🇷'
+    WHERE id = french_id AND flag = '🌐';
 
     SELECT id INTO level_id
     FROM lavel_languge

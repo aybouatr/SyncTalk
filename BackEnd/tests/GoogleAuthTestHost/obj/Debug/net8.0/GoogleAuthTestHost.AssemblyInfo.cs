@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GoogleAuthTestHost")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+285ac5b7d2cb6a3cae3743f03ed66e3bddfd1f2a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5a6d589ca90a4089055d0f3db1d0106620759006")]
 [assembly: System.Reflection.AssemblyProductAttribute("GoogleAuthTestHost")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GoogleAuthTestHost")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
