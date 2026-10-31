@@ -1,4 +1,4 @@
-import { useTypewriter } from "../../types/useTypewriter";
+import { useTypewriter } from "../../types/useTypeWriter";
 import type { Feedback } from "../../types/feedback";
 
 export default function SyncTalkFeedback({ data }: { data: Feedback }) {

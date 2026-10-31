@@ -1,25 +1,10 @@
 import { http, HttpResponse, delay } from "msw";
 import type { RegisterData } from "../types/register";
 import type { LoginCredentials } from "../types/auth";
-import type { Language } from "../types/language";
+import { languages } from "./dashboardHandlers";
 
 
 
-// Fake "languages" table
-const languages: Language[] = [
-  { code: "en", name: "English", flag: "🇬🇧" },
-  { code: "fr", name: "French", flag: "🇫🇷" },
-  { code: "es", name: "Spanish", flag: "🇪🇸" },
-  { code: "de", name: "German", flag: "🇩🇪" },
-  { code: "it", name: "Italian", flag: "🇮🇹" },
-  { code: "pt", name: "Portuguese", flag: "🇵🇹" },
-  { code: "ar", name: "Arabic", flag: "🇸🇦" },
-  { code: "tr", name: "Turkish", flag: "🇹🇷" },
-  { code: "ru", name: "Russian", flag: "🇷🇺" },
-  { code: "zh", name: "Chinese", flag: "🇨🇳" },
-  { code: "ja", name: "Japanese", flag: "🇯🇵" },
-  { code: "ko", name: "Korean", flag: "🇰🇷" },
-];
 
 // joinDate is set by the server, never sent by the frontend
 type StoredUser = RegisterData & { joinDate: string };
@@ -32,7 +17,7 @@ const users: StoredUser[] = [
     firstName: "Demo", lastName: "User", nickname: "", sex: "male",
     dateOfBirth: "2000-01-01T00:00:00.000Z", nationality: "MA", phoneNumber: "",
     pathToProfileImage: "", interests: ["gym"], preferredTopicsToDiscuss: "Travel, Technology",
-    nativeLanguage: "ar", targetLanguage: "en", levelTargetLanguage: "intermediate",
+    nativeLanguage: "Arabic", targetLanguage: "English", levelTargetLanguage: "intermediate",
     joinDate: "2026-10-15T17:26:27.715Z",
   },
 ];
@@ -58,11 +43,6 @@ const REQUIRED_FIELDS: (keyof RegisterData)[] = [
 ];
 
 export const handlers = [
-  http.get("/api/languages", async () => {
-    await delay(400);
-    return HttpResponse.json(languages);
-  }),
-
   http.post("/api/register", async ({ request }) => {
     const body = (await request.json()) as RegisterData;
     await delay(500);
@@ -95,7 +75,7 @@ export const handlers = [
       return HttpResponse.json({ message: "levelTargetLanguage must be beginner, intermediate or advanced." }, { status: 400 });
     }
 
-    const isKnownLanguage = (code: string) => languages.some((language) => language.code === code);
+    const isKnownLanguage = (name: string) => languages.some((option) => option.language === name);
     if (!isKnownLanguage(body.nativeLanguage) || !isKnownLanguage(body.targetLanguage)) {
       return HttpResponse.json({ message: "Unknown language." }, { status: 400 });
     }

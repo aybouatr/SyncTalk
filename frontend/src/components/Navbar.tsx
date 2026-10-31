@@ -1,4 +1,3 @@
-import logo from '../assets/logo.svg'
 import { Link, NavLink } from 'react-router-dom'
 import { Bell, ChevronDown } from 'lucide-react'
 

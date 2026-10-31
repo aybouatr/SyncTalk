@@ -1,4 +1,38 @@
 import { http, HttpResponse } from 'msw';
+import type { LanguagesDTO } from '../types/languagesDTO';
+
+export const languages: LanguagesDTO[] = [
+  {id: 0, language: 'French', flag: '🇫🇷'},
+  {id: 1, language: 'Spanish', flag: '🇪🇸'},
+  {id: 2, language: 'English', flag: '🇬🇧'},
+  {id: 3, language: 'German', flag: '🇩🇪'},
+  {id: 4, language: 'Mandarin', flag: '🇨🇳'},
+  {id: 5, language: 'Arabic', flag: '🇸🇦'},
+  {id: 6, language: 'Japanese', flag: '🇯🇵'},
+  {id: 7, language: 'Russian', flag: '🇷🇺'},
+  {id: 8, language: 'Portuguese', flag: '🇵🇹'},
+  {id: 9, language: 'Italian', flag: '🇮🇹'},
+  {id: 10, language: 'Korean', flag: '🇰🇷'},
+  {id: 11, language: 'Hindi', flag: '🇮🇳'},
+  {id: 12, language: 'Turkish', flag: '🇹🇷'},
+  {id: 13, language: 'Thai', flag: '🇹🇭'},
+  {id: 14, language: 'Dutch', flag: '🇳🇱'},
+  {id: 15, language: 'Swedish', flag: '🇸🇪'},
+  {id: 16, language: 'Finnish', flag: '🇫🇮'},
+  {id: 17, language: 'Norwegian', flag: '🇳🇴'},
+  {id: 18, language: 'Danish', flag: '🇩🇰'},
+  {id: 19, language: 'Polish', flag: '🇵🇱'},
+  {id: 20, language: 'Greek', flag: '🇬🇷'},
+  {id: 21, language: 'Czech', flag: '🇨🇿'},
+  {id: 22, language: 'Hungarian', flag: '🇭🇺'},
+  {id: 23, language: 'Romanian', flag: '🇷🇴'},
+  {id: 24, language: 'Bulgarian', flag: '🇧🇬'},
+  {id: 25, language: 'Ukrainian', flag: '🇺🇦'},
+  {id: 26, language: 'Hebrew', flag: '🇮🇱'},
+  {id: 27, language: 'Vietnamese', flag: '🇻🇳'},
+  {id: 28, language: 'Indonesian', flag: '🇮🇩'},
+  {id: 29, language: 'Malay', flag: '🇲🇾'},
+];
 
 
 const PARTNERS = [
@@ -381,38 +415,6 @@ export const handlers = [
   }),
 
     http.get('/api/languages', async () => {
-      const languages = [
-        {id: 0, language: 'French', flag: '🇫🇷'},
-        {id: 1, language: 'Spanish', flag: '🇪🇸'},
-        {id: 2, language: 'English', flag: '🇬🇧'},
-        {id: 3, language: 'German', flag: '🇩🇪'},
-        {id: 4, language: 'Mandarin', flag: '🇨🇳'},
-        {id: 5, language: 'Arabic', flag: '🇸🇦'},
-        {id: 6, language: 'Japanese', flag: '🇯🇵'},
-        {id: 7, language: 'Russian', flag: '🇷🇺'},
-        {id: 8, language: 'Portuguese', flag: '🇵🇹'},
-        {id: 9, language: 'Italian', flag: '🇮🇹'},
-        {id: 10, language: 'Korean', flag: '🇰🇷'},
-        {id: 11, language: 'Hindi', flag: '🇮🇳'},
-        {id: 12, language: 'Turkish', flag: '🇹🇷'},
-        {id: 13, language: 'Thai', flag: '🇹🇭'},
-        {id: 14, language: 'Dutch', flag: '🇳🇱'},
-        {id: 15, language: 'Swedish', flag: '🇸🇪'},
-        {id: 16, language: 'Finnish', flag: '🇫🇮'},
-        {id: 17, language: 'Norwegian', flag: '🇳🇴'},
-        {id: 18, language: 'Danish', flag: '🇩🇰'},
-        {id: 19, language: 'Polish', flag: '🇵🇱'},
-        {id: 20, language: 'Greek', flag: '🇬🇷'},
-        {id: 21, language: 'Czech', flag: '🇨🇿'},
-        {id: 22, language: 'Hungarian', flag: '🇭🇺'},
-        {id: 23, language: 'Romanian', flag: '🇷🇴'},
-        {id: 24, language: 'Bulgarian', flag: '🇧🇬'},
-        {id: 25, language: 'Ukrainian', flag: '🇺🇦'},
-        {id: 26, language: 'Hebrew', flag: '🇮🇱'},
-        {id: 27, language: 'Vietnamese', flag: '🇻🇳'},
-        {id: 28, language: 'Indonesian', flag: '🇮🇩'},
-        {id: 29, language: 'Malay', flag: '🇲🇾'},
-      ];
       return HttpResponse.json(languages); // Wrapped in an object
     }),
 

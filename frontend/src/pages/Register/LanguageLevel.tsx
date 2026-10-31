@@ -172,10 +172,10 @@ import AlertMessage from "../../components/Register/AlertMessage";
 import { useRegisterData } from "../../hooks/useRegisterData";
 import { registerUser } from "../../services/registerService";
 import type { AlertState } from "../../types/auth";
-import type { Language } from "../../types/language";
-import { useLanguages } from "../../hooks/useLanguages";
+import useLanguages from "../../services/languages.API";
+import type { LanguagesDTO } from "../../types/languagesDTO";
 
-type LanguageOption = Language;
+type LanguageOption = LanguagesDTO;
 
 function LanguageSelect({
   inputId,
@@ -199,16 +199,16 @@ function LanguageSelect({
       isLoading={isLoading}
       isDisabled={isLoading}
       loadingMessage={() => "Loading languages..."}
-      getOptionValue={(option) => option.code}
-      getOptionLabel={(option) => option.name}
+      getOptionValue={(option) => option.language}
+      getOptionLabel={(option) => option.language}
       value={value}
       onChange={onChange}
-      isOptionDisabled={(option) => option.code === exclude}
+      isOptionDisabled={(option) => option.language === exclude}
       placeholder={isLoading ? "Loading..." : "Choose a language"}
       formatOptionLabel={(option) => (
         <span className="flex items-center gap-2">
           <span aria-hidden="true">{option.flag}</span>
-          {option.name}
+          {option.language}
         </span>
       )}
       unstyled
@@ -283,14 +283,14 @@ function CheckIcon({ className = "" }: { className?: string }) {
 export default function LanguageLevel() {
   const navigate = useNavigate();
   const { data, updateData, reset } = useRegisterData();
-  const { languages, status, retry } = useLanguages();
+  const { data: languages = [], isLoading, isError, refetch } = useLanguages();
 
-  // Keep codes in state; the full objects come from the list once it is loaded
-  const [nativeCode, setNativeCode] = useState(data.nativeLanguage);
-  const [targetCode, setTargetCode] = useState(data.targetLanguage);
-  const findLanguage = (code: string) => languages.find((option) => option.code === code) ?? null;
-  const nativeLanguage = findLanguage(nativeCode);
-  const language = findLanguage(targetCode);
+  // Keep names in state; the full objects come from the list once it is loaded
+  const [nativeName, setNativeName] = useState(data.nativeLanguage);
+  const [targetName, setTargetName] = useState(data.targetLanguage);
+  const findLanguage = (name: string) => languages.find((option) => option.language === name) ?? null;
+  const nativeLanguage = findLanguage(nativeName);
+  const language = findLanguage(targetName);
   const [selected, setSelected] = useState<string | null>(data.levelTargetLanguage || null);
   const [agreed, setAgreed] = useState(false);
   const [notice, setNotice] = useState<AlertState>(null);
@@ -301,8 +301,8 @@ export default function LanguageLevel() {
   {
     if (!nativeLanguage || !language || !selected || !agreed) return;
     const choice = {
-      nativeLanguage: nativeLanguage.code,
-      targetLanguage: language.code,
+      nativeLanguage: nativeLanguage.language,
+      targetLanguage: language.language,
       levelTargetLanguage: selected,
     };
     updateData(choice);
@@ -333,12 +333,12 @@ export default function LanguageLevel() {
 
         <AlertMessage notice={notice} />
 
-        {status === "error" && (
+        {isError && (
           <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             Could not load the languages.
             <button
               type="button"
-              onClick={retry}
+              onClick={() => refetch()}
               className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 shadow-sm hover:bg-amber-100"
             >
               Try again
@@ -354,10 +354,10 @@ export default function LanguageLevel() {
             <LanguageSelect
               inputId="nativeLanguage"
               options={languages}
-              isLoading={status === "loading"}
+              isLoading={isLoading}
               value={nativeLanguage}
-              exclude={targetCode}
-              onChange={(option) => setNativeCode(option?.code ?? "")}
+              exclude={targetName}
+              onChange={(option) => setNativeName(option?.language ?? "")}
             />
           </div>
           <div>
@@ -367,16 +367,16 @@ export default function LanguageLevel() {
             <LanguageSelect
               inputId="targetLanguage"
               options={languages}
-              isLoading={status === "loading"}
+              isLoading={isLoading}
               value={language}
-              exclude={nativeCode}
-              onChange={(option) => setTargetCode(option?.code ?? "")}
+              exclude={nativeName}
+              onChange={(option) => setTargetName(option?.language ?? "")}
             />
           </div>
         </div>
 
         <h2 className="mb-4 text-sm font-semibold text-slate-800">
-          Your {language?.name ?? "language"} level
+          Your {language?.flag} {language?.language ?? "language"} level
         </h2>
 
         {/* Level cards */}
@@ -424,7 +424,7 @@ export default function LanguageLevel() {
             type="button"
             className="text-sm text-slate-500 underline underline-offset-2 transition hover:text-slate-800"
           >
-            Not sure about your {language?.name ?? "language"} level?
+            Not sure about your {language?.flag} {language?.language ?? "language"} level?
           </button>
         </div>
 

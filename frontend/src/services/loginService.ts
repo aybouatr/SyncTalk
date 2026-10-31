@@ -7,6 +7,7 @@ export async function loginUser(credentials: LoginCredentials): Promise<AuthUser
     body: JSON.stringify(credentials),
   });
 
+  // console.log("sending data is:", JSON.stringify(credentials));
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     throw new Error(body?.message ?? "Could not sign you in.");

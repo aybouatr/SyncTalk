@@ -21,7 +21,7 @@ export type RegisterData = {
   // Topics
   preferredTopicsToDiscuss: string; // free text shown on the profile, max 150 chars
   // LanguageLevel
-  nativeLanguage: string; // language the user speaks, e.g. "ar"
-  targetLanguage: string; // language the user wants to learn, e.g. "fr"
+  nativeLanguage: string; // language the user speaks, e.g. "Arabic"
+  targetLanguage: string; // language the user wants to learn, e.g. "French"
   levelTargetLanguage: string; // "beginner" | "intermediate" | "advanced"
 };
