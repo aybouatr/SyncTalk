@@ -1,0 +1,191 @@
+using System.Security.Claims;
+using AuthService.Busniss.DTOs;
+using AuthService.Busniss.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace AuthService.Api.Controllers
+{
+    [ApiController]
+    [Route("api/auth")]
+    [EnableRateLimiting("AuthLimiter")]
+    public class AuthController : ControllerBase
+    {
+        [AllowAnonymous]
+        [HttpPost("register")]
+        [ProducesResponseType(typeof(RegistrationResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<IActionResult> Register(RegisterRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                RegistrationResponse registration = await AuthenticationService.RegisterAsync(request, cancellationToken);
+
+                return Created("/api/auth/login", registration);
+            }
+            catch (RegistrationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("login")]
+        [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
+        {
+            TokenResponse? tokens = await AuthenticationService.LoginAsync(request, cancellationToken);
+            if (tokens == null)
+            {
+                return Unauthorized("Invalid credentials.");
+            }
+
+            return Ok(tokens);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("refresh")]
+        [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> Refresh(RefreshRequest request, CancellationToken cancellationToken)
+        {
+            TokenResponse? tokens = await AuthenticationService.RefreshAsync(request, cancellationToken);
+            if (tokens == null)
+            {
+                return Unauthorized("Invalid refresh token.");
+            }
+
+            return Ok(tokens);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("logout")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> Logout(LogoutRequest request, CancellationToken cancellationToken)
+        {
+            if (!await AuthenticationService.LogoutAsync(request, cancellationToken))
+            {
+                return Unauthorized("Invalid refresh token.");
+            }
+
+            return NoContent();
+        }
+
+        [Authorize]
+        [HttpPatch("password")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken cancellationToken)
+        {
+            string? email = User.FindFirstValue(ClaimTypes.Email) ?? User.FindFirstValue("email");
+
+            if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub"), out long id) ||
+                string.IsNullOrWhiteSpace(email))
+            {
+                return Unauthorized();
+            }
+
+            if (!await AuthenticationService.ChangePasswordAsync(id, email, request, cancellationToken))
+            {
+                return Unauthorized("Invalid current credentials.");
+            }
+
+            return NoContent();
+        }
+
+
+        [HttpPost("LoginWithGoogle")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(GoogleLoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<IActionResult> LoginWithGoogle([FromBody] GoogleLoginRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                GoogleLoginResponse response = await AuthenticationService.LoginByGoogleAsync(request, cancellationToken);
+                return Ok(response);
+            }
+            catch (GoogleAuthenticationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("RegisterWithGoogle")]
+        [ProducesResponseType(typeof(RegistrationResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<IActionResult> RegisterWithGoogle([FromBody] GoogleRegisterRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                RegistrationResponse response = await AuthenticationService.RegisterByGoogleAsync(request, cancellationToken);
+                return Created("/api/auth/LoginWithGoogle", response);
+            }
+            catch (GoogleAuthenticationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+            catch (RegistrationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+        }
+
+        [Authorize]
+        [HttpPost("LinkGoogle")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<IActionResult> LinkGoogle([FromBody] GoogleLoginRequest request, CancellationToken cancellationToken)
+        {
+            if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub"), out long id) || id <= 0)
+            {
+                return Unauthorized();
+            }
+
+            try
+            {
+                await AuthenticationService.LinkGoogleAsync(id, request, cancellationToken);
+                return NoContent();
+            }
+            catch (GoogleAuthenticationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+        }
+
+        [Authorize]
+        [DisableRateLimiting]
+        [HttpGet("/internal/verify")]
+        [ApiExplorerSettings(IgnoreApi = true)]
+        public IActionResult Verify()
+        {
+            string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            string? email = User.FindFirstValue(ClaimTypes.Email) ?? User.FindFirstValue("email");
+            string? role = User.FindFirstValue(ClaimTypes.Role) ?? User.FindFirstValue("role");
+
+            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(role))
+            {
+                return Unauthorized();
+            }
+
+            Response.Headers["X-Auth-User-Id"] = userId;
+            Response.Headers["X-Auth-User-Email"] = email;
+            Response.Headers["X-Auth-User-Role"] = role;
+            return NoContent();
+        }
+    }
+}

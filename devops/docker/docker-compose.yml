@@ -1,65 +1,73 @@
+name: ft_transcendence
+
 services:
-  nginx:
-    image: nginx
-    container_name: nginx
-    build: ../nginx
-    ports:
-      - "8080:80"
-    depends_on:
-      - auth-service
-      - profile-service
-      - matching-service
-    networks:
-      - app-network
 
   auth-service:
-    image: nginx:alpine
-    container_name: auth-service
-    ports:
-      - "8000:80"
-    networks:
-      - app-network
-    command: >
-      sh -c "mkdir -p /usr/share/nginx/html &&
-      echo 'Auth service ready' > /usr/share/nginx/html/index.html &&
-      nginx -g 'daemon off;'"
-
-  profile-service:
     build:
-      context: ../../backend/UserProfileService
-      dockerfile: Dockerfile.dev
-    container_name: profile-service
-    ports:
-      - "8081:8080"
-      - "8444:8443"
+      context: ../../backend/Auth-Service
+      dockerfile: AuthService.Api/Dockerfile
+    container_name: auth-service
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: 8080
-      ASPNETCORE_HTTPS_PORTS: 8443
-      CERT_PASSWORD: "YourPassword123"
-      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/aspnetapp.pfx
-      ASPNETCORE_Kestrel__Certificates__Default__Password: "YourPassword123"
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD"
+      Jwt__PrivateKeyPath: /run/secrets/jwt_private_key
+      Jwt__PublicKeyPath: /run/secrets/jwt_public_key
+      ConnectionStrings__AuthConnection: "Host=postgres;Port=5432;Database=auth_db;Username=postgres;Password=REDACTED_DB_PASSWORD"
+      UserProfileService__BaseUrl: "http://user-profile-service:8080"
+      Google__ClientId: "${GOOGLE_CLIENT_ID:-37833377307-h0qctrib9g9v4n8gave7u1dlpokukait.apps.googleusercontent.com}"
+    secrets:
+      - jwt_private_key
+      - jwt_public_key
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - ../../backend/UserProfileService:/src
-      - https_certificate:/https
+      user-profile-service:
+        condition: service_started
     networks:
-      - app-network
+      - backend-network
 
-  matching-service:
-    image: nginx:alpine
-    container_name: matching-service
+  api-gateway:
+    build:
+      context: ../nginx
+      dockerfile: Dockerfile
+    container_name: api-gateway
     ports:
-      - "8001:80"
+      - "5000:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --spider http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      user-profile-service:
+        condition: service_started
     networks:
-      - app-network
-    command: >
-      sh -c "mkdir -p /usr/share/nginx/html &&
-      echo 'Matching service ready' > /usr/share/nginx/html/index.html &&
-      nginx -g 'daemon off;'"
+      - backend-network
+
+  user-profile-service:
+    build:
+      context: ../../backend/UserManagement-Service
+      dockerfile: Dockerfile
+    container_name: user-profile-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      Jwt__PublicKeyPath: /run/secrets/jwt_public_key
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD"
+    secrets:
+      - jwt_public_key
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend-network
 
   postgres:
     image: postgres:16
@@ -71,21 +79,33 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - ../../backend/UserProfileService/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-      - ../../backend/UserProfileService/database/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
       - postgres_data:/var/lib/postgresql/data
+      - ../../backend/UserManagement-Service/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ../../backend/UserManagement-Service/database/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+      - ../../backend/UserManagement-Service/database/profile-auth-link.sql:/docker-entrypoint-initdb.d/profile-auth-link.sql:ro
+      - ../../backend/UserManagement-Service/database/feedback-latest.sql:/docker-entrypoint-initdb.d/zz-feedback-latest.sql:ro
+      - ../../backend/UserManagement-Service/database/language-flags.sql:/docker-entrypoint-initdb.d/zz-language-flags.sql:ro
+      - ../../backend/Auth-Service/database/init-auth.sql:/docker-entrypoint-initdb.d/00-init-auth.sql:ro
+      - ../../backend/Auth-Service/database/auth.sql:/docker-entrypoint-initdb.d/auth/auth.sql:ro
+      - ../../backend/Auth-Service/database/auth-registration-state.sql:/docker-entrypoint-initdb.d/auth/auth-registration-state.sql:ro
+      - ../../backend/Auth-Service/database/auth-google.sql:/docker-entrypoint-initdb.d/auth/auth-google.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d userprofiledb"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - app-network
+      - backend-network
 
 networks:
-  app-network:
+  backend-network:
     driver: bridge
 
 volumes:
   postgres_data:
-  https_certificate:
+
+secrets:
+  jwt_private_key:
+    file: ../../backend/Auth-Service/Keys/private.pem
+  jwt_public_key:
+    file: ../../backend/Auth-Service/Keys/public.pem
