@@ -2,33 +2,21 @@ name: ft_transcendence
 
 services:
 
-  frontend:
-    build:
-      context: ../../frontend
-      dockerfile: Dockerfile
-    container_name: frontend
-    ports:
-      - "8080:80"
-    depends_on:
-      api-gateway:
-        condition: service_started
-    networks:
-      - frontend-network
-
-  api-gateway:
+  nginx:
     build:
       context: ../nginx
       dockerfile: Dockerfile
-    container_name: api-gateway
+      additional_contexts:
+        frontend: ../../frontend
+    container_name: nginx
     ports:
-      - "5000:8080"
+      - "8080:8080"
     depends_on:
       auth-service:
         condition: service_healthy
       user-profile-service:
         condition: service_started
     networks:
-      - frontend-network
       - backend-network
 
   auth-service:
@@ -36,6 +24,8 @@ services:
       context: ../../backend/Auth-Service
       dockerfile: AuthService.Api/Dockerfile
     container_name: auth-service
+    ports:
+      - "5001:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
@@ -65,6 +55,8 @@ services:
       context: ../../backend/UserManagement-Service
       dockerfile: Dockerfile
     container_name: user-profile-service
+    ports:
+      - "5155:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
@@ -107,8 +99,6 @@ services:
       - backend-network
 
 networks:
-  frontend-network:
-    driver: bridge
   backend-network:
     driver: bridge
 

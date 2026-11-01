@@ -3,7 +3,7 @@
 > TODO: Write 2-3 sentences here. What does the app do, and who uses it?
 > Example: "ft_transcendence is a ___ that lets ___ do ___."
 
-The project is split into a **frontend**, an **API gateway**, and **backend microservices**.
+The project is split into a **frontend**, a single **nginx** server, and **backend microservices**.
 Docker Compose runs everything together.
 
 ---
@@ -12,14 +12,9 @@ Docker Compose runs everything together.
 
 ```
                     ┌────────────────────────┐
-  Browser ─────────▶│  frontend (nginx)      │  :8080  serves the built web app
+  Browser ─────────▶│  nginx                 │  :8080  serves the web app + routes /api
                     └───────────┬────────────┘
-                                │ API calls
-                                ▼
-                    ┌────────────────────────┐
-                    │  api-gateway (nginx)   │  :5000  single entry point to the backend
-                    └───────────┬────────────┘
-                                │ routes by URL
+                                │ routes /api by URL
                                 ▼
                     ┌────────────────────────┐
                     │  auth-service (.NET)   │  login, JWT, Google sign-in
@@ -42,49 +37,31 @@ Docker Compose runs everything together.
 
 | Service | Technology | Host port | Role |
 |---|---|---|---|
-| `frontend` | nginx + built frontend | 8080 | Serves the web app |
-| `api-gateway` | nginx | 5000 | Reverse proxy for all backend APIs |
-| `auth-service` | ASP.NET Core | internal (8080) | Authentication, issues JWT tokens |
-| `user-profile-service` | ASP.NET Core | internal (8080) | User profile data |
+| `nginx` | nginx + built frontend | 8080 | Serves the web app and proxies `/api` to the backend |
+| `auth-service` | ASP.NET Core | 5001 | Authentication, issues JWT tokens |
+| `user-profile-service` | ASP.NET Core | 5155 | User profile data |
 | `postgres` | PostgreSQL 16 | 5433 | Databases for both services |
 
 ---
 
-## The two nginx servers
+## The nginx server
 
-This project uses nginx **twice**, for two different jobs.
+One nginx server (`nginx`) does both jobs:
 
-### 1. Frontend nginx (`frontend`)
+- **Static files:** the frontend is built into static files (HTML, CSS, JS) inside the nginx image
+  (multi-stage build) and served on port `8080`. Unknown paths fall back to `index.html` so
+  client-side routes work.
+- **Reverse proxy:** the browser calls `/api/...` on the same origin, and nginx forwards each
+  request to the right service. The .NET services stay inside `backend-network`.
+- Config: `devops/nginx/nginx.conf`
+- Dockerfile: `devops/nginx/Dockerfile` (builds `frontend/` via the `frontend` build context)
 
-**Job: web server for static files.**
-
-- The frontend is built into static files (HTML, CSS, JS).
-- nginx serves these files to the browser on port `8080`.
-- It is small, fast, and made for production, so we do not ship a dev server.
-- Config: `frontend/nginx.conf` (TODO: check the real path)
-
-> TODO: Confirm in your config:
-> - Does it fall back to `index.html` for client-side routes (`try_files`)?
-> - Does it proxy `/api` to the gateway, or does the browser call the gateway directly?
-
-### 2. Backend nginx (`api-gateway`)
-
-**Job: reverse proxy and single front door for the backend.**
-
-- The browser talks only to the gateway (port `5000`), never to the .NET services directly.
-- The gateway forwards each request to the right service based on the URL.
-- Why we added it:
-  - One public address instead of many.
-  - Internal services stay hidden inside `backend-network`.
-  - One central place for CORS, headers, rate limiting, and later HTTPS.
-- Config: `infra/nginx/nginx.conf` (TODO: check the real path)
-
-> TODO: Add your real routes, for example:
->
-> | URL prefix | Forwarded to |
-> |---|---|
-> | `/auth/` | `auth-service:8080` |
-> | `/users/` | `user-profile-service:8080` |
+| URL prefix | Forwarded to |
+|---|---|
+| `/api/auth/` | `auth-service:8080` |
+| `/api/` | `user-profile-service:8080` |
+| `/health` | answered by nginx |
+| everything else | static frontend files |
 
 ---
 
@@ -92,7 +69,7 @@ This project uses nginx **twice**, for two different jobs.
 
 ```
 .
-├── frontend/                      # Frontend source + Dockerfile (served by nginx)
+├── frontend/                      # Frontend source (built and served by devops/nginx)
 ├── backend/
 │   ├── Auth-Service/              # ASP.NET Core auth API
 │   │   ├── AuthService.Api/       # API project + Dockerfile
@@ -101,7 +78,7 @@ This project uses nginx **twice**, for two different jobs.
 │   └── UserManagement-Service/    # ASP.NET Core user profile API
 │       └── database/              # SQL init, seed, and migration scripts
 └── infra/
-    ├── nginx/                     # API gateway config + Dockerfile
+    ├── nginx/                     # nginx config + Dockerfile (frontend + API routing)
     └── ...                        # docker-compose.yml (TODO: check the real path)
 ```
 
@@ -146,7 +123,8 @@ This project uses nginx **twice**, for two different jobs.
    ```
 4. Open:
    - App: http://localhost:8080
-   - API gateway: http://localhost:5000
+   - Authentication Swagger: http://localhost:5001/swagger/index.html
+   - User profile Swagger: http://localhost:5155/swagger/index.html
    - Postgres (from your machine): `localhost:5433`
 
 > TODO: Replace the `docker compose` command with the correct folder and `-f` path if needed.
@@ -169,8 +147,7 @@ This project uses nginx **twice**, for two different jobs.
 
 ## Networks
 
-- `backend-network`: private network for the backend services and the database.
-- `frontend-network`: network shared by the frontend and the services it needs to reach.
+- `backend-network`: network shared by nginx, the backend services, and the database.
 
 ---
 
