@@ -11,10 +11,10 @@ services:
       - "8080:80"
     depends_on:
       api-gateway:
-        condition: service_healthy
+        condition: service_started
     networks:
       - frontend-network
-      - backend-network
+
   api-gateway:
     build:
       context: ../nginx
@@ -22,6 +22,15 @@ services:
     container_name: api-gateway
     ports:
       - "5000:8080"
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      user-profile-service:
+        condition: service_started
+    networks:
+      - frontend-network
+      - backend-network
+
   auth-service:
     build:
       context: ../../backend/Auth-Service
@@ -29,7 +38,7 @@ services:
     container_name: auth-service
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_HTTP_PORTS: "8080"
       Jwt__PrivateKeyPath: /run/secrets/jwt_private_key
       Jwt__PublicKeyPath: /run/secrets/jwt_public_key
       ConnectionStrings__AuthConnection: "Host=postgres;Port=5432;Database=auth_db;Username=postgres;Password=REDACTED_DB_PASSWORD"
@@ -49,7 +58,6 @@ services:
       user-profile-service:
         condition: service_started
     networks:
-      - frontend-network
       - backend-network
 
   user-profile-service:
@@ -59,7 +67,7 @@ services:
     container_name: user-profile-service
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_HTTP_PORTS: "8080"
       Jwt__PublicKeyPath: /run/secrets/jwt_public_key
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD"
     secrets:
@@ -99,6 +107,8 @@ services:
       - backend-network
 
 networks:
+  frontend-network:
+    driver: bridge
   backend-network:
     driver: bridge
 
