@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@theme {
+  --font-display: 'Newsreader Variable', Georgia, serif;
+}
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}

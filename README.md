@@ -1,306 +1,181 @@
-## Docker and microservice routing setup
-The project uses one Docker Compose stack and Nginx as the public entry point.
+# ft_transcendence
 
-### Added infrastructure
-- `devops/docker/docker-compose.yml`
-  - Defines the main app network
-  - Adds `nginx`, `auth-service`, `profile-service`, `matching-service`, and `postgres`
-  - Keeps the existing backend profile service running as the profile container
-- `devops/nginx/config/nginx.conf`
-  - Routes incoming API traffic through Nginx
-  - Maps:
-    - `/api/auth/` -> `auth-service`
-    - `/api/profile/` -> `profile-service`
-    - `/api/matching/` -> `matching-service`
+> TODO: Write 2-3 sentences here. What does the app do, and who uses it?
+> Example: "ft_transcendence is a ___ that lets ___ do ___."
 
-### Why this was added
-This gives the project a microservice-like gateway structure while keeping the profile backend behind one public API address.
+The project is split into a **frontend**, an **API gateway**, and **backend microservices**.
+Docker Compose runs everything together.
 
-### Backend handoff for Ayoub's team
-The profile controller route was changed from an `api/[controller]` route to:
+---
 
-```csharp
-[Authorize]
-[Route("[controller]")]
-[ApiController]
+## Architecture
+
+```
+                    ┌────────────────────────┐
+  Browser ─────────▶│  frontend (nginx)      │  :8080  serves the built web app
+                    └───────────┬────────────┘
+                                │ API calls
+                                ▼
+                    ┌────────────────────────┐
+                    │  api-gateway (nginx)   │  :5000  single entry point to the backend
+                    └───────────┬────────────┘
+                                │ routes by URL
+                                ▼
+                    ┌────────────────────────┐
+                    │  auth-service (.NET)   │  login, JWT, Google sign-in
+                    └───────────┬────────────┘
+                                │ HTTP
+                                ▼
+                    ┌────────────────────────┐
+                    │ user-profile-service   │  user profiles, feedback, languages
+                    │ (.NET)                 │
+                    └───────────┬────────────┘
+                                ▼
+                    ┌────────────────────────┐
+                    │  postgres 16           │  auth_db + userprofiledb
+                    └────────────────────────┘
 ```
 
-This is intentional because Nginx already owns the public `/api/profile/` prefix and removes it before forwarding the request to the .NET service. Do not add `/api/profile/` to the controller route, or the path will be duplicated.
+---
 
-The current student creation endpoint is therefore:
+## Services
 
-```text
-POST http://localhost:8080/api/profile/Student/AddNewStudent
+| Service | Technology | Host port | Role |
+|---|---|---|---|
+| `frontend` | nginx + built frontend | 8080 | Serves the web app |
+| `api-gateway` | nginx | 5000 | Reverse proxy for all backend APIs |
+| `auth-service` | ASP.NET Core | internal (8080) | Authentication, issues JWT tokens |
+| `user-profile-service` | ASP.NET Core | internal (8080) | User profile data |
+| `postgres` | PostgreSQL 16 | 5433 | Databases for both services |
+
+---
+
+## The two nginx servers
+
+This project uses nginx **twice**, for two different jobs.
+
+### 1. Frontend nginx (`frontend`)
+
+**Job: web server for static files.**
+
+- The frontend is built into static files (HTML, CSS, JS).
+- nginx serves these files to the browser on port `8080`.
+- It is small, fast, and made for production, so we do not ship a dev server.
+- Config: `frontend/nginx.conf` (TODO: check the real path)
+
+> TODO: Confirm in your config:
+> - Does it fall back to `index.html` for client-side routes (`try_files`)?
+> - Does it proxy `/api` to the gateway, or does the browser call the gateway directly?
+
+### 2. Backend nginx (`api-gateway`)
+
+**Job: reverse proxy and single front door for the backend.**
+
+- The browser talks only to the gateway (port `5000`), never to the .NET services directly.
+- The gateway forwards each request to the right service based on the URL.
+- Why we added it:
+  - One public address instead of many.
+  - Internal services stay hidden inside `backend-network`.
+  - One central place for CORS, headers, rate limiting, and later HTTPS.
+- Config: `infra/nginx/nginx.conf` (TODO: check the real path)
+
+> TODO: Add your real routes, for example:
+>
+> | URL prefix | Forwarded to |
+> |---|---|
+> | `/auth/` | `auth-service:8080` |
+> | `/users/` | `user-profile-service:8080` |
+
+---
+
+## Folder structure
+
+```
+.
+├── frontend/                      # Frontend source + Dockerfile (served by nginx)
+├── backend/
+│   ├── Auth-Service/              # ASP.NET Core auth API
+│   │   ├── AuthService.Api/       # API project + Dockerfile
+│   │   ├── database/              # SQL init scripts for auth_db
+│   │   └── Keys/                  # private.pem / public.pem (JWT keys, do NOT commit)
+│   └── UserManagement-Service/    # ASP.NET Core user profile API
+│       └── database/              # SQL init, seed, and migration scripts
+└── infra/
+    ├── nginx/                     # API gateway config + Dockerfile
+    └── ...                        # docker-compose.yml (TODO: check the real path)
 ```
 
-The service currently expects a valid nationality in the request body. For example:
+> TODO: Adjust this tree to match your real project (`tree -L 2`).
 
-```json
-{
-  "username": "hmida",
-  "email": "test@test.com",
-  "password": "123456",
-  "levelTargetLanguage": "Intermediate",
-  "targetLanguage": "English",
-  "nativeLanguage": "English",
-  "nationality": "France"
-}
-```
+---
 
-Without `nationality`, the backend falls back to its legacy placeholder value (`dfault`), which is not in the database and results in HTTP 500. The request should eventually be validated and return HTTP 400 instead of exposing an internal save error.
+## Authentication
 
-### Naming recommendation
-Please use `register` for the public account-creation concept rather than exposing `student` as the registration action. A better future contract would be:
+- `auth-service` signs JWT tokens with a **private key**.
+- `user-profile-service` only verifies tokens with the **public key**.
+- Keys are passed to the containers as Docker **secrets**, not baked into images.
+- Google sign-in is supported through `Google__ClientId`.
 
-```text
-POST /api/auth/register
-```
+---
 
-The created account can still receive the `Student` role and have a student profile internally. This keeps the API aligned with authentication terminology and leaves room for other account types such as admins or teachers. Until that endpoint is implemented, clients should use the existing `POST /api/profile/Student/AddNewStudent` endpoint.
+## Database
 
-### Message for Ayoub
+- One PostgreSQL container hosts the databases for both services.
+- SQL files in `database/` folders run automatically the **first time** the volume is created (`/docker-entrypoint-initdb.d`).
+- Data is stored in the `postgres_data` volume.
+- To re-run the init scripts, remove the volume: `docker compose down -v`
 
-Hi Ayoub, I was thinking about separating authentication from the
-`UserProfileService`. What do you think? The Auth service could own
-registration, login, password verification, JWT creation, refresh tokens, and
-authentication-related errors. The UserProfile service could continue to own
-student profile data, interests, languages, nationalities, and profile updates.
+---
 
-The public contract should be:
+## Run locally
 
-```text
-POST /api/auth/register
-POST /api/auth/login
-```
+**Requirements:** Docker and Docker Compose.
 
-After login, the Auth service returns a JWT. The client sends that token to
-protected UserProfile endpoints through Nginx. This separation prevents the
-profile service from becoming responsible for account authentication and leaves
-room for other account types such as admins or teachers.
+1. Generate the JWT keys (once):
+   ```bash
+   openssl genrsa -out backend/Auth-Service/Keys/private.pem 2048
+   openssl rsa -in backend/Auth-Service/Keys/private.pem -pubout -out backend/Auth-Service/Keys/public.pem
+   ```
+2. (Optional) Set your Google client ID:
+   ```bash
+   export GOOGLE_CLIENT_ID=your-client-id
+   ```
+3. Start everything:
+   ```bash
+   docker compose up --build
+   ```
+4. Open:
+   - App: http://localhost:8080
+   - API gateway: http://localhost:5000
+   - Postgres (from your machine): `localhost:5433`
 
-### Run the stack
-```bash
-cd /home/eazmir/Desktop/ft_transcendence
-make build
-make up
-```
+> TODO: Replace the `docker compose` command with the correct folder and `-f` path if needed.
 
-Access points:
-- `http://localhost:8080/api/auth/`
-- `http://localhost:8080/api/profile/`
-- `http://localhost:8080/api/matching/`
+---
 
-### Current service note
-The repo currently contains the user profile backend as the main app service, while auth and matching are scaffolded as placeholders behind Nginx. These are ready to be replaced by real service implementations later. The `register` recommendation above is an API design direction, not an endpoint currently provided by the placeholder auth service.
+## Configuration
 
-## Test the API
+| Variable | Used by | Purpose |
+|---|---|---|
+| `GOOGLE_CLIENT_ID` | auth-service | Google sign-in |
+| `Jwt__PrivateKeyPath` | auth-service | Path to the private key secret |
+| `Jwt__PublicKeyPath` | auth-service, user-profile-service | Path to the public key secret |
+| `ConnectionStrings__*` | both services | Database connection |
+| `UserProfileService__BaseUrl` | auth-service | Internal URL of the profile service |
 
-Start the stack before running the requests below:
+> **Warning:** The database password in `docker-compose.yml` (`postgres`/`postgres`) is for **local development only**. Never use it in production.
 
-```bash
-make build
-make up
-make ps
-```
+---
 
-The public gateway listens on `http://localhost:8080`. Use `-i` with `curl` to
-show the HTTP status and response headers.
+## Networks
 
-### Check the services
+- `backend-network`: private network for the backend services and the database.
+- `frontend-network`: network shared by the frontend and the services it needs to reach.
 
-The profile service does not currently expose a dedicated health endpoint. A
-reference-data request is a simple way to verify that Nginx, the API, and the
-database are reachable:
+---
 
-```bash
-curl -i "http://localhost:8080/api/profile/api/Interest/GetAllInterests"
-curl -i "http://localhost:8080/api/profile/api/Nationality/GetAllNationalities"
-```
+## Troubleshooting
 
-### Create a student profile
-
-`AddNewStudent` is currently anonymous, so it can be tested without a token.
-Use a new email each time to avoid violating database constraints:
-
-```bash
-curl -i -X POST "http://localhost:8080/api/profile/Student/AddNewStudent" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "firstName": "Test",
-    "lastName": "Student",
-    "dateOfBirth": "2000-01-15T00:00:00Z",
-    "nativeLanguage": "English",
-    "levelTargetLanguage": "Intermediate",
-    "targetLanguage": "English",
-    "nationality": "France",
-    "phoneNumber": "+33123456789",
-    "email": "test-student-001@example.com",
-    "password": "123456",
-    "interest": 0
-  }'
-```
-
-A successful insert returns `200 OK`. The request must use values that already
-exist in the database for `nationality`, `nativeLanguage`, `targetLanguage`,
-and `levelTargetLanguage`.
-
-### Call protected endpoints
-
-Student listing and lookup require a JWT whose role is `Student`. Once an auth
-service returns a token, store it in an environment variable and call the
-endpoint as follows:
-
-```bash
-export TOKEN="paste-the-jwt-token-here"
-
-curl -i "http://localhost:8080/api/profile/Student/GetAllStudents" \
-  -H "Authorization: Bearer $TOKEN"
-
-curl -i "http://localhost:8080/api/profile/Student/GetStudentById?id=1" \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-The current `auth-service` and `matching-service` containers are Nginx
-placeholders, not implemented APIs. Therefore login and match requests cannot
-be tested end to end until those services are replaced with their real
-implementations. For interactive testing of the profile service in development,
-open `http://localhost:8081/swagger` directly after the profile container is
-running.
-
-## Authentication service container
-
-The project currently has one real .NET container, `profile-service`. The
-`auth-service` container is still an Nginx placeholder. The existing login
-business logic is located in the profile backend, but it should be moved into a
-dedicated Auth API before exposing public authentication routes.
-
-### Target Auth API structure
-
-Create a separate ASP.NET project with a structure similar to:
-
-```text
-backend/AuthService/
-  AuthService.Api/
-  AuthService.Business/
-  AuthService.Data/
-  Dockerfile
-```
-
-The Auth API should expose routes without the public `/api/auth/` prefix:
-
-```csharp
-[ApiController]
-[Route("")]
-public class AuthController : ControllerBase
-{
-    [HttpPost("register")]
-    public IActionResult Register(...) { ... }
-
-    [HttpPost("login")]
-    public IActionResult Login(...) { ... }
-}
-```
-
-The public endpoints will then be:
-
-```text
-POST http://localhost:8080/api/auth/register
-POST http://localhost:8080/api/auth/login
-```
-
-### Auth service in Docker Compose
-
-Replace the placeholder `auth-service` definition in
-`devops/docker/docker-compose.yml` with the real .NET service:
-
-```yaml
-auth-service:
-  build:
-    context: ../../backend/AuthService
-    dockerfile: Dockerfile
-  container_name: auth-service
-  expose:
-    - "8080"
-  environment:
-    ASPNETCORE_URLS: http://+:8080
-    ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD"
-  depends_on:
-    postgres:
-      condition: service_healthy
-  networks:
-    - app-network
-```
-
-The Auth service Dockerfile should publish and run the API on port `8080`:
-
-```dockerfile
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
-WORKDIR /src
-
-COPY . .
-RUN dotnet restore AuthService.Api/AuthService.Api.csproj
-RUN dotnet publish AuthService.Api/AuthService.Api.csproj \
-    -c Release -o /app/publish --no-restore
-
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
-WORKDIR /app
-COPY --from=build /app/publish .
-EXPOSE 8080
-ENTRYPOINT ["dotnet", "AuthService.Api.dll"]
-```
-
-### Nginx routing
-
-Configure `devops/nginx/config/nginx.conf` so Nginx removes `/api/auth/` and
-forwards the remaining path to the Auth API:
-
-```nginx
-location /api/auth/ {
-    proxy_pass http://auth-service:8080/;
-
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
-```
-
-The forwarding works as follows:
-
-```text
-/api/auth/register -> http://auth-service:8080/register
-/api/auth/login    -> http://auth-service:8080/login
-```
-
-Start the complete stack with:
-
-```bash
-docker compose -f devops/docker/docker-compose.yml up --build
-```
-
-Then test the public gateway with:
-
-```bash
-curl -i -X POST http://localhost:8080/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"123456"}'
-
-curl -i -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"123456"}'
-```
-
-The login response should contain a JWT. Send it to protected profile routes:
-
-```bash
-export TOKEN="paste-the-jwt-token-here"
-curl -i http://localhost:8080/api/profile/Student/GetAllStudents \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-Until the Auth API is created, `/api/auth/*` still points to the placeholder
-container. The existing profile registration endpoint remains:
-
-```text
-POST http://localhost:8080/api/profile/Student/AddNewStudent
-```
+- **Services start before the database is ready:** check the `postgres` healthcheck with `docker compose ps`.
+- **SQL changes are ignored:** init scripts only run on a fresh volume. Use `docker compose down -v`.
+- **401 errors:** check that both services mount the same key pair.

@@ -2,6 +2,26 @@ name: ft_transcendence
 
 services:
 
+  frontend:
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - frontend-network
+      - backend-network
+  api-gateway:
+    build:
+      context: ../nginx
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "5000:8080"
   auth-service:
     build:
       context: ../../backend/Auth-Service
@@ -29,26 +49,7 @@ services:
       user-profile-service:
         condition: service_started
     networks:
-      - backend-network
-
-  api-gateway:
-    build:
-      context: ../nginx
-      dockerfile: Dockerfile
-    container_name: api-gateway
-    ports:
-      - "5000:8080"
-    healthcheck:
-      test: ["CMD-SHELL", "wget --quiet --spider http://127.0.0.1:8080/health || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    depends_on:
-      auth-service:
-        condition: service_healthy
-      user-profile-service:
-        condition: service_started
-    networks:
+      - frontend-network
       - backend-network
 
   user-profile-service:

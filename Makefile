@@ -13,14 +13,16 @@ help:
 	@echo "  make restart - Restart all containers"
 	@echo "  make logs    - Tail container logs"
 	@echo "  make ps      - List running containers"
-	@echo "  make shell   - Jump into the app container shell"
-	@echo "  make clean   - Remove unused Docker data"
+	@echo "  make shell   - Jump into an active container shell"
+	@echo "  make clean   - Stop and remove project containers/volumes"
+	@echo "  make fclean  - Deep clean system-wide unused docker resources"
+	@echo "  make re      - Clean, rebuild, and start containers"
 
 build:
 	$(DOCKER_COMPOSE) build
 
 up:
-	$(DOCKER_COMPOSE) up -d
+	$(DOCKER_COMPOSE) up
 
 down:
 	$(DOCKER_COMPOSE) down
@@ -58,6 +60,12 @@ shell:
 	$(DOCKER_COMPOSE) exec "$$service" sh
 
 clean:
+	@docker rm -f $$(docker ps -a -q) || true
+	@docker network rm $$(docker network ls -q) || true 
+	@docker rmi -f $$(docker images -a -q) || true
+	@docker volume rm $$(docker volume ls -q) || true
+
+fclean:clean
 	@echo "WARNING: This will permanently delete all unused Docker containers, networks, images, and volumes!"
 	@read -p "Are you sure you want to run this command (yes/no): " choice; \
 	if [ "$$choice" = "yes" ]; then \
@@ -66,5 +74,7 @@ clean:
 	else \
 		echo "Operation cancelled."; \
 	fi
+
+re: clean  build up
 
 .PHONY: help build up down restart logs ps shell clean

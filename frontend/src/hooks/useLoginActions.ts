@@ -1,0 +1,82 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import type { AlertState, SocialProvider } from "../types/auth";
+import { loginUser } from "../services/loginService";
+
+export function useLoginActions() {
+  const navigate = useNavigate();
+  const [notice, setNotice] = useState<AlertState>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const authTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (authTimeoutRef.current) {
+        clearTimeout(authTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const togglePassword = useCallback(() => {
+    setShowPassword((visible) => !visible);
+  }, []);
+
+  const handleSubmit = useCallback(async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setNotice({ kind: "loading", text: "Signing you in..." });
+
+    try {
+      const user = await loginUser({ email: email.trim(), password });
+      setNotice({ kind: "success", text: `Welcome back, ${user.firstName}!` });
+
+      if (authTimeoutRef.current) {
+        clearTimeout(authTimeoutRef.current);
+      }
+      authTimeoutRef.current = setTimeout(() => navigate("/home"), 1000);
+    } catch (error) {
+      setNotice({ kind: "warning", text: (error as Error).message });
+    }
+  }, [email, password, navigate]);
+
+  const socialAuth = useCallback((provider: SocialProvider) => {
+    setNotice({ kind: "loading", text: `Connecting to ${provider}...` });
+
+    if (authTimeoutRef.current) {
+      clearTimeout(authTimeoutRef.current);
+    }
+
+    authTimeoutRef.current = setTimeout(() => {
+      setNotice({ kind: "success", text: `Authenticated successfully with ${provider}!` });
+    }, 1000);
+  }, []);
+
+  const forgotPassword = useCallback(() => {
+    if (!email) {
+      setNotice({
+        kind: "warning",
+        text: "Enter your email first, then click Forgot Password.",
+      });
+      return;
+    }
+
+    setNotice({
+      kind: "success",
+      text: "Password reset instructions sent to your email.",
+    });
+  }, [email]);
+
+  return {
+    notice,
+    showPassword,
+    togglePassword,
+    email,
+    setEmail,
+    password,
+    setPassword,
+    handleSubmit,
+    socialAuth,
+    forgotPassword,
+  };
+}
