@@ -30,7 +30,6 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
-          {/* All register steps share one RegisterContext */}
           <Route element={<RegisterProvider />}>
             <Route path="/register" element={<Register />} />
             <Route path="/completeprofile" element={<CompleteProfile />} />
@@ -40,7 +39,6 @@ export default function App() {
             <Route path="/topics" element={<Topics />} />
             <Route path="/languagelevel" element={<LanguageLevel />} />
           </Route>
-          {/* Redirect to landing page for any other routes */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </QueryClientProvider>
