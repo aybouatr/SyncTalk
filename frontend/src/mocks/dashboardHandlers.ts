@@ -427,6 +427,7 @@ export const handlers = [
     }),
 
     http.get('/api/appointments/stats', async () => {
+
     return HttpResponse.json({
         success: true,
         message: 'Session statistics retrieved successfully.',
