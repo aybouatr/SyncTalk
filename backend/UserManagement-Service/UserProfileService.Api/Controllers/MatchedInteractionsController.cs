@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using BusinessLogicLayer;
@@ -17,9 +18,13 @@ namespace NationalityController.Api.Controllers
         [HttpGet("GetRecentPartners")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult GetAllPartnerMatchedByStudentId(long studentId,int NumberOfPartner)
+        public IActionResult GetAllPartnerMatchedByStudentId(int count)
         {
-            if (ServiceMatch_Interactions.FindAllPartnerMatchedByStudentId(studentId,NumberOfPartner, out MatchInteractionsResponseDTO? matchInteractionsResponse))
+            string? studentIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            if (!long.TryParse(studentIdClaim, out long studentId))
+                return Unauthorized();
+
+            if (ServiceMatch_Interactions.FindAllPartnerMatchedByStudentId(studentId, count, out MatchInteractionsResponseDTO? matchInteractionsResponse))
             {
                 return Ok(matchInteractionsResponse);
             }

@@ -13,10 +13,7 @@ export type LoginCredentials = {
 };
 
 // What the server sends back after login (never the password)
-export type AuthUser = {
-  id: number;
-  username: string;
-  email: string;
-  firstName: string;
-  lastName: string;
+export type AuthTokens = {
+  accessToken: string;
+  refreshToken: string;
 };

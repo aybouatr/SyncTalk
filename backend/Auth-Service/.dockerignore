@@ -11,6 +11,8 @@
 *.user
 *.suo
 
+node_modules
+
 docker-compose.override.yml
 
 Keys/private.pem

@@ -12,7 +12,8 @@ const fetchLanguages = async (): Promise<LanguagesDTO[]> => {
         id: item.id,
         language: item.name,
         flag: item.flag,
-    })); 
+    }));
+    
     return data;
     // const data : LanguagesDTO[] = await response.json();
     // console.log("fetched languages data is:", data);

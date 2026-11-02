@@ -4,11 +4,15 @@ RESET = \033[0m
 
 COMPOSE_FILE = ./devops/docker/docker-compose.yml
 DOCKER_COMPOSE = docker compose -f $(COMPOSE_FILE)
+DEV_COMPOSE_FILE = ./devops/docker/docker-compose.dev.yml
+DOCKER_COMPOSE_DEV = $(DOCKER_COMPOSE) -f $(DEV_COMPOSE_FILE)
 
 help:
 	@echo "Available commands:"
 	@echo "  make build   - Build or rebuild services"
 	@echo "  make up      - Start containers in the background"
+	@echo "  make dev     - Start in dev mode (frontend hot reload on :8080)"
+	@echo "  make dev-down - Stop dev mode containers"
 	@echo "  make down    - Stop and remove containers"
 	@echo "  make restart - Restart all containers"
 	@echo "  make logs    - Tail container logs"
@@ -26,6 +30,12 @@ up:
 
 down:
 	$(DOCKER_COMPOSE) down
+
+dev:
+	$(DOCKER_COMPOSE_DEV) up --build
+
+dev-down:
+	$(DOCKER_COMPOSE_DEV) down
 
 restart:down up
 
@@ -61,9 +71,9 @@ shell:
 
 clean:
 	@docker rm -f $$(docker ps -a -q) || true
-	@docker network rm $$(docker network ls -q) || true 
+# 	@docker network rm $$(docker network ls -q) || true 
 	@docker rmi -f $$(docker images -a -q) || true
-	@docker volume rm $$(docker volume ls -q) || true
+# 	@docker volume rm $$(docker volume ls -q) || true
 
 fclean:clean
 	@echo "WARNING: This will permanently delete all unused Docker containers, networks, images, and volumes!"
@@ -77,4 +87,4 @@ fclean:clean
 
 re: clean  build up
 
-.PHONY: help build up down restart logs ps shell clean
+.PHONY: help build up down dev dev-down restart logs ps shell clean

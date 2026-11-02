@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { useNavigate } from "react-router-dom";
 import type { AlertState, SocialProvider } from "../types/auth";
 import { loginUser } from "../services/loginService";
+import { setTokens } from "../services/authStorage";
 
 export function useLoginActions() {
   const navigate = useNavigate();
@@ -28,13 +29,14 @@ export function useLoginActions() {
     setNotice({ kind: "loading", text: "Signing you in..." });
 
     try {
-      const user = await loginUser({ email: email.trim(), password });
-      setNotice({ kind: "success", text: `Welcome back, ${user.firstName}!` });
+      const AUTH_TOKENS = await loginUser({ email: email.trim(), password });
+      setTokens(AUTH_TOKENS);
+      setNotice({ kind: "success", text: `Welcome back,!` });
 
       if (authTimeoutRef.current) {
         clearTimeout(authTimeoutRef.current);
       }
-      authTimeoutRef.current = setTimeout(() => navigate("/home"), 1000);
+      authTimeoutRef.current = setTimeout(() => navigate("/", { replace: true }), 1000);
     } catch (error) {
       setNotice({ kind: "warning", text: (error as Error).message });
     }

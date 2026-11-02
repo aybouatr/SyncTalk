@@ -1,11 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { STALE_TIME } from '../utils/Stale-Time'
 import type { partnerDTO } from "../types/partnerDTO";
+import { getAccessToken } from "./authStorage";
 
 const fetchRecentPartner = async (count: number = 1): Promise<partnerDTO[]> => {
-  const res = await fetch(`/api/recent-partners/partners?count=${count}`);
-  if (!res.ok) throw new Error('Failed to fetch recent partner');
-  return res.json();
+	// console.log('acesshjksdhjgjdhfkjjhdjh??L::: ' + accessToken);
+	const res = await fetch(`/api/GetRecentPartners?count=${count}`, {
+    	method: 'GET',
+    	headers: {
+    	  'Content-Type': 'application/json',
+    	  'Authorization': `Bearer ${getAccessToken()}`,
+    	},
+	});
+	if (!res.ok) 
+		throw new Error('Failed to fetch recent partner');
+	const data = await res.json();
+	console.log('response is:', data);
+	return data;
 };
 
 export function useRecentPartner(count: number = 1) {

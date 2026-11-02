@@ -4,10 +4,10 @@ services:
 
   nginx:
     build:
-      context: ../nginx
+      context: ../../frontend
       dockerfile: Dockerfile
       additional_contexts:
-        frontend: ../../frontend
+        nginx: ../nginx
     container_name: nginx
     ports:
       - "8080:8080"

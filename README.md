@@ -54,7 +54,7 @@ One nginx server (`nginx`) does both jobs:
 - **Reverse proxy:** the browser calls `/api/...` on the same origin, and nginx forwards each
   request to the right service. The .NET services stay inside `backend-network`.
 - Config: `devops/nginx/nginx.conf`
-- Dockerfile: `devops/nginx/Dockerfile` (builds `frontend/` via the `frontend` build context)
+- Dockerfile: `frontend/Dockerfile` (builds the frontend and serves it with nginx; pulls the config via the `nginx` build context)
 
 | URL prefix | Forwarded to |
 |---|---|
@@ -69,7 +69,7 @@ One nginx server (`nginx`) does both jobs:
 
 ```
 .
-├── frontend/                      # Frontend source (built and served by devops/nginx)
+├── frontend/                      # Frontend source + Dockerfile (built and served by nginx)
 ├── backend/
 │   ├── Auth-Service/              # ASP.NET Core auth API
 │   │   ├── AuthService.Api/       # API project + Dockerfile

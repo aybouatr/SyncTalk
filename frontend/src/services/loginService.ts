@@ -1,6 +1,6 @@
-import type { AuthUser, LoginCredentials } from "../types/auth";
+import type { AuthTokens, LoginCredentials } from "../types/auth";
 
-export async function loginUser(credentials: LoginCredentials): Promise<AuthUser> {
+export async function loginUser(credentials: LoginCredentials): Promise<AuthTokens> {
   const response = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -15,5 +15,5 @@ export async function loginUser(credentials: LoginCredentials): Promise<AuthUser
   if (response.status === 200) {
     console.log("login successful, response body is:", body);
   }
-  return body as AuthUser;
+  return body as AuthTokens;
 }
