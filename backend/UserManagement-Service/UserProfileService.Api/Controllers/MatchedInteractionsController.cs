@@ -20,6 +20,7 @@ namespace NationalityController.Api.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetAllPartnerMatchedByStudentId(int count)
         {
+            // public IActionResult GetPartners([FromQuery] int? count, [FromQuery] int? page, [FromQuery] int? limit)
             string? studentIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
             if (!long.TryParse(studentIdClaim, out long studentId))
                 return Unauthorized();
