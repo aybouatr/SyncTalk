@@ -360,7 +360,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar/LoginNavbar";
 import StepProgress from "../../components/Register/StepProgress";
 import { useRegisterData } from "../../hooks/useRegisterData";
-import useNationalities from "../../services/county";
+import useNationalities from "../../services/country";
 
 /* -------------------------------------------------------------------------- */
 /* Constants & types                                                          */

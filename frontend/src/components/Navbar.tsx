@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Bell, ChevronDown } from 'lucide-react'
+import { Bell, ChevronDown, LogOut } from 'lucide-react'
+import {clearTokens} from "../services/authStorage";
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -16,25 +17,26 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export default function Navbar() {
+  const handleLogout = () => {
+    clearTokens();
+  }
+
   return (
-    <header className="bg-white">
+    <header className="relative bg-white">
       <nav className="mx-auto flex h-20 max-w-7xl items-center px-5 sm:px-8">
-          <Link
-            to="/"
-            className="flex items-center space-x-3 cursor-pointer group"
-          >
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-700 flex items-center justify-center text-white font-extrabold text-sm shadow-md shadow-indigo-600/25 group-hover:scale-105 transition-transform">
-              ST
-            </div>
-            <div>
-              <span className="text-2xl font-bold tracking-tight text-slate-900 block leading-none">
-                SyncTalk
-              </span>
-              <span className="text-[10px] font-extrabold text-indigo-600 tracking-wider uppercase mt-1 block">
-                PEER EXCHANGE
-              </span>
-            </div>
-          </Link>
+        <Link to="/" className="group flex cursor-pointer items-center space-x-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-700 text-sm font-extrabold text-white shadow-md shadow-indigo-600/25 transition-transform group-hover:scale-105">
+            ST
+          </div>
+          <div>
+            <span className="block text-2xl font-bold leading-none tracking-tight text-slate-900">
+              SyncTalk
+            </span>
+            <span className="mt-1 block text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">
+              PEER EXCHANGE
+            </span>
+          </div>
+        </Link>
 
         <ul className="ml-auto flex items-center gap-8">
           {links.map(({ to, label, end }) => (
@@ -54,6 +56,7 @@ export default function Navbar() {
           >
             <Bell className="size-5" />
           </button>
+
           <NavLink to="/profile" aria-label="Open profile" className="flex items-center gap-2">
             <span className="grid size-10 place-items-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-800">
               ST
@@ -62,6 +65,15 @@ export default function Navbar() {
           </NavLink>
         </div>
       </nav>
+
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="absolute right-16 top-1/2 flex -translate-y-1/2 items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-red-600"
+      >
+        <LogOut className="size-4" />
+        Logout
+      </button>
     </header>
   )
 }
