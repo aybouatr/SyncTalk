@@ -365,7 +365,7 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
 
     const [page, setPage] = useState(1);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
-    const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(page)
+    const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(page, PAGE_SIZE)
     const filteredPartners = partners?.filter((partner) => {
     const query = searchQuery.toLowerCase();
         return (
@@ -379,7 +379,8 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
     if (isLoadingPartnersCount || isLoadingPartnersProfile) {
         return <Loading message="Loading partners..." />
     }
-
+    console.log('partnersCount:', partnersCount);
+    console.log('partners:', partners);
     if (!partnersCount || partnersCount === 0 || !partners?.length ) {
         return <NoPartnersYet />
     }

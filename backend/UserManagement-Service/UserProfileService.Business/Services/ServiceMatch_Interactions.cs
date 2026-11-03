@@ -110,13 +110,12 @@ namespace BusinessLogicLayer
 
         }
 
-       public static bool GetMatchInteractionsByStudentId(long studentId,int page,int pageSize,out List<MatchInteractionsResponseDTO>? matchInteractions)
+       public static bool GetMatchInteractionsByStudentId(long studentId,int page,int pageSize,out MatchInteractionsResponseDTO? matchInteractionsResponse)
         {
-            matchInteractions = null;
+            matchInteractionsResponse = null;
 
             if (page < 1 || pageSize < 1)
             {
-                matchInteractions = new List<MatchInteractionsResponseDTO>();
                 return false;
             }
 
@@ -128,22 +127,19 @@ namespace BusinessLogicLayer
                 return false;
             }
 
-            matchInteractions = new List<MatchInteractionsResponseDTO>();
+            matchInteractionsResponse = new MatchInteractionsResponseDTO
+            {
+                Id = matchInteractionsList[0].Id,
+                HostStudentId = matchInteractionsList[0].HostStudentId
+            };
+
             foreach (var matchInteraction in matchInteractionsList)
             {
-                var response = new MatchInteractionsResponseDTO
-                {
-                    Id = matchInteraction.Id,
-                    HostStudentId = matchInteraction.HostStudentId
-                };
-
                 StudentResponseDTO? matchedStudent = StudentService.FindSTO(matchInteraction.StudentId);
                 if (matchedStudent != null)
                 {
-                    response.AllStudentMatched.Add(SerializeToStudentPartner(matchedStudent));
+                    matchInteractionsResponse.AllStudentMatched.Add(SerializeToStudentPartner(matchedStudent));
                 }
-
-                matchInteractions.Add(response);
             }
 
             return true;

@@ -35,7 +35,7 @@ namespace NationalityController.Api.Controllers
             }
             if (page.HasValue && pageSize.HasValue && page.Value > 0 && pageSize.Value > 0)
             {
-                ServiceMatch_Interactions.GetMatchInteractionsByStudentId(studentId, page.Value, pageSize.Value, out List<BusinessLogicLayer.MatchInteractionsResponseDTO>? matchInteractionsResponse);
+                ServiceMatch_Interactions.GetMatchInteractionsByStudentId(studentId, page.Value, pageSize.Value, out MatchInteractionsResponseDTO? matchInteractionsResponse);
 
                 return Ok(matchInteractionsResponse);
             }
