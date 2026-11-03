@@ -21,7 +21,6 @@ namespace NationalityController.Api.Controllers
         public IActionResult GetAllPartnerMatchedByStudentId(int count)
         {
 
-            // nginx forwards AuthService's X-Auth-User-Id as X-User-Id
             if (!Request.Headers.TryGetValue("X-User-Id", out var studentIdHeader) || !long.TryParse(studentIdHeader, out long studentId))
             {
                 return Unauthorized("X-User-Id header is missing or invalid.");

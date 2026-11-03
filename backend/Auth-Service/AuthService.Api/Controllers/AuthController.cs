@@ -175,6 +175,7 @@ namespace AuthService.Api.Controllers
         {
             string? email = User.FindFirstValue(ClaimTypes.Email) ?? User.FindFirstValue("email");
             string? role = User.FindFirstValue(ClaimTypes.Role) ?? User.FindFirstValue("role");
+            string? auth_user = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(role))
             {
@@ -189,9 +190,10 @@ namespace AuthService.Api.Controllers
 
             string userId = studentId.Value.ToString();
 
-            Response.Headers["X-Auth-User-Id"] = userId;
-            Response.Headers["X-Auth-User-Email"] = email;
-            Response.Headers["X-Auth-User-Role"] = role;
+            Response.Headers["X-Auth-User-Id"] = auth_user;
+            Response.Headers["X-User-Id"] = userId;
+            Response.Headers["X-User-Email"] = email;
+            Response.Headers["X-User-Role"] = role;
             return NoContent();
         }
     }

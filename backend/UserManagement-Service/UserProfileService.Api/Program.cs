@@ -133,7 +133,7 @@ app.Use(async (context, next) =>
 {
     if (!context.Request.Path.StartsWithSegments("/internal"))
     {
-        string? userId = context.Request.Headers["X-User-Id"].FirstOrDefault();
+        string? userId = context.Request.Headers["X-User-Auth-Id"].FirstOrDefault();
         string? email = context.Request.Headers["X-User-Email"].FirstOrDefault();
         string? role = context.Request.Headers["X-User-Role"].FirstOrDefault();
 
