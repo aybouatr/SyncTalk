@@ -339,5 +339,13 @@ namespace AuthService.Busniss.Services
                 return false;
             }
         }
+
+
+        public static Task<long?> FindIDByEmailAsync(string email, CancellationToken cancellationToken = default)
+        {
+            return AuthStudent.GetIDStudentByEmailAsync(email, cancellationToken);
+        }
+
+
     }
 }

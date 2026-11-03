@@ -12,7 +12,6 @@ export const subscribeAuth = (listener: () => void) => {
 
 export const getAccessToken = () => accessToken;
 
-// The refresh endpoint needs the email together with the refresh token
 export const getStoredSession = () => {
   const refreshToken = localStorage.getItem("refreshToken");
   const email = localStorage.getItem("authEmail");
@@ -25,7 +24,6 @@ export const setTokens = (t: AuthTokens, email: string) => {
   localStorage.setItem("authEmail", email);
   notify();
 };
-
 
 export const clearTokens = () => {
   accessToken = null;

@@ -222,12 +222,6 @@ namespace DataAccesLayer
                     DateTime dateMatched = reader.GetDateTime(3);
                     if (HostStudentId != studentId)
                     {
-                        long temp = student1Id;
-                        student1Id = HostStudentId;
-                        HostStudentId = temp;
-                    }
-                    else
-                    {
                         long temp = HostStudentId;
                         HostStudentId = student1Id;
                         student1Id = temp;

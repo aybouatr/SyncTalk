@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using BusinessLogicLayer;
@@ -13,17 +14,18 @@ namespace NationalityController.Api.Controllers
     [ApiController]
     public class MatchInteractionsController : ControllerBase
     {
-
         // [Authorize(Roles = "Student")]
         [HttpGet("GetRecentPartners")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetAllPartnerMatchedByStudentId(int count)
         {
-            // public IActionResult GetPartners([FromQuery] int? count, [FromQuery] int? page, [FromQuery] int? limit)
-            string? studentIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-            if (!long.TryParse(studentIdClaim, out long studentId))
-                return Unauthorized();
+
+            // nginx forwards AuthService's X-Auth-User-Id as X-User-Id
+            if (!Request.Headers.TryGetValue("X-User-Id", out var studentIdHeader) || !long.TryParse(studentIdHeader, out long studentId))
+            {
+                return Unauthorized("X-User-Id header is missing or invalid.");
+            }
 
             if (ServiceMatch_Interactions.FindAllPartnerMatchedByStudentId(studentId, count, out MatchInteractionsResponseDTO? matchInteractionsResponse))
             {

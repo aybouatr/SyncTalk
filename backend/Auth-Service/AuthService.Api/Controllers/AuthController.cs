@@ -170,17 +170,24 @@ namespace AuthService.Api.Controllers
         [Authorize]
         [DisableRateLimiting]
         [HttpGet("/internal/verify")]
-        [ApiExplorerSettings(IgnoreApi = true)]
-        public IActionResult Verify()
+        [ApiExplorerSettings(IgnoreApi = true)] 
+        public async Task<IActionResult> Verify(CancellationToken cancellationToken)
         {
-            string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
             string? email = User.FindFirstValue(ClaimTypes.Email) ?? User.FindFirstValue("email");
             string? role = User.FindFirstValue(ClaimTypes.Role) ?? User.FindFirstValue("role");
 
-            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(role))
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(role))
             {
                 return Unauthorized();
             }
+
+            long? studentId = await AuthenticationService.FindIDByEmailAsync(email, cancellationToken);
+            if (studentId == null)
+            {
+                return Unauthorized();
+            }
+
+            string userId = studentId.Value.ToString();
 
             Response.Headers["X-Auth-User-Id"] = userId;
             Response.Headers["X-Auth-User-Email"] = email;

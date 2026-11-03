@@ -236,5 +236,38 @@ namespace AuthService.Data.Entities
                 }
             }
         }
+
+
+         public static async Task<long?> GetIDStudentByEmailAsync(string email, CancellationToken cancellationToken = default)
+        {
+           string sql = @"SELECT s.""id""
+               FROM ""student"" s
+               JOIN ""person"" p ON s.""FK_person"" = p.""id""
+               WHERE p.""email"" = @email;";
+
+            string ConnectionString =
+                    "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD";
+
+            
+            await using (NpgsqlConnection connection = new NpgsqlConnection(ConnectionString))
+            {
+                await connection.OpenAsync(cancellationToken);
+                await using (NpgsqlCommand command = new NpgsqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("email", email);
+                    await using (NpgsqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken))
+                    {
+                        if (!await reader.ReadAsync(cancellationToken))
+                        {
+                            return null;
+                        }
+                        return reader.GetInt64(0);
+                    }
+                }
+            }
+        }
+
+
+
     }
 }

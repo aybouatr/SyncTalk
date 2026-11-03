@@ -14,8 +14,8 @@ const fetchRecentPartner = async (count: number = 1): Promise<partnerDTO[]> => {
 	if (!res.ok) 
 		throw new Error('Failed to fetch recent partner');
 	const data = await res.json();
-	console.log('response is:', data.allStudentMatched);
-	return data.allStudentMatched;
+	console.log('response is:', data);
+	return data.allStudentMatched                   ;
 };
 
 export function useRecentPartner(count: number = 1) {
