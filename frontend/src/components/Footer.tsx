@@ -1,5 +1,12 @@
+import { Link } from 'react-router-dom'
+
 export default function Footer() {
-  const links = ['Privacy Policy', 'Terms of Service', 'Diagnostics', 'Support']
+  const links = [
+    { label: 'Privacy Policy', href: '/privacy' },
+    { label: 'Terms of Service', href: '/terms' },
+    { label: 'Diagnostics', href: '#' },
+    { label: 'Support', href: '#' },
+  ]
 
   return (
     <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-6 py-4 text-xs text-slate-600">
@@ -11,10 +18,16 @@ export default function Footer() {
       </div>
 
       <nav className="flex items-center gap-6">
-        {links.map((l) => (
-          <a key={l} href="#" className="transition-colors hover:text-indigo-700">
-            {l}
-          </a>
+        {links.map((link) => (
+          link.href === '#' ? (
+            <a key={link.label} href="#" className="transition-colors hover:text-indigo-700">
+              {link.label}
+            </a>
+          ) : (
+            <Link key={link.label} to={link.href} className="transition-colors hover:text-indigo-700">
+              {link.label}
+            </Link>
+          )
         ))}
       </nav>
     </footer>

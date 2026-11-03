@@ -1,7 +1,10 @@
 import LiveSyncRadar from './HerSectionimage';
 import { ArrowRight, Star } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export default function HeroSection() {
+    const navigate = useNavigate();
+
     return (
         <section className="border-b border-slate-200 bg-white px-6 py-20 lg:px-16 ">
         {/* // <section className="min-h-screen bg-slate-50 px-6 lg:px-16 py-12"> */}
@@ -27,12 +30,14 @@ export default function HeroSection() {
                     <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
                         <button
                             type="button"
+                            onClick={() => navigate("/register")}
                             className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 rounded-xl bg-indigo-700 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:scale-[1.02] hover:shadow-indigo-500/50 active:scale-95">
                             Get Started Free
                             <ArrowRight size={20} className="transition-transform group-hover:translate-x-1"/>
                         </button>
                         <button
                             type="button"
+                            onClick={() => navigate("/explore")}
                             className="w-full sm:w-auto rounded-xl border border-slate-300 bg-white px-8 py-4 text-base font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-95">
                             Learn More
                         </button>
@@ -94,7 +99,6 @@ export default function HeroSection() {
                     <LiveSyncRadar />
                 </div>
             </div>
-
         </section>
     );
 }

@@ -18,6 +18,10 @@ import RecentPartners from "./pages/recent-partners";
 import Progress from "./pages/Progress";
 import Sessions from "./pages/scheduled-sessions";
 import { getAccessToken, subscribeAuth } from "./services/authStorage";
+import Profile from "./pages/profile/profile";
+import Explore from "./pages/LandingPage/Explore";
+import { PrivacyPolicy, TermsOfService } from "./pages/PrivacyPolicy/PrivacyPolicy";
+import Contact from "./pages/Contact/Contact";
 
 const queryClient = new QueryClient();
 
@@ -30,9 +34,14 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/contact" element={<Contact />} />
           <Route element={<RegisterProvider />}>
             <Route path="/register" element={<Register />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/completeprofile" element={<CompleteProfile />} />
+            <Route path="/explore" element={<Explore />} />
             <Route path="/setyourprofile" element={<SetYourProfile />} />
             <Route path="/setphonenumber" element={<SetPhoneNumber />} />
             <Route path="/interesting" element={<Interesting/>} />
@@ -49,9 +58,11 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/partners" element={<RecentPartners />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />        <Route path="/partners" element={<RecentPartners />} />
         <Route path="/progress" element={<Progress />} />
         <Route path="/sessions" element={<Sessions />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </QueryClientProvider>

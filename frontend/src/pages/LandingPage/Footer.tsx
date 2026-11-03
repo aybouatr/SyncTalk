@@ -1,11 +1,13 @@
 
+import type { LegalPage } from "../PrivacyPolicy/PrivacyPolicy";
+
 const links = [
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms of Service", href: "/terms" },
+  { label: "Privacy Policy", page: "privacy" as const, href: "/privacy" },
+  { label: "Terms of Service", page: "terms" as const, href: "/terms" },
   { label: "Contact", href: "/contact" },
 ];
 
-export default function Footer() {
+export default function Footer({ onOpenLegal }: { onOpenLegal?: (page: LegalPage) => void }) {
   return (
     <footer className="border-t border-slate-200 bg-white px-4 py-12 text-sm text-slate-500">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 sm:flex-row">
@@ -28,14 +30,21 @@ export default function Footer() {
         </div>
 
         <nav aria-label="Footer" className="flex items-center gap-6 text-xs">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className="transition-colors hover:text-slate-900"
->
-              {l.label}
-            </a>
+          {links.map((link) => (
+            link.page && onOpenLegal ? (
+              <button
+                key={link.href}
+                type="button"
+                onClick={() => onOpenLegal(link.page!)}
+                className="transition-colors hover:text-slate-900"
+              >
+                {link.label}
+              </button>
+            ) : (
+              <a key={link.href} href={link.href} className="transition-colors hover:text-slate-900">
+                {link.label}
+              </a>
+            )
           ))}
         </nav>
       </div>
