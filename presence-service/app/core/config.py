@@ -1,21 +1,19 @@
-import os
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class Settings:
-    SERVICE_NAME: str = os.getenv(
-        "SERVICE_NAME", "presence-service"
-    )
+class Settings(BaseSettings):
+    SERVICE_NAME: str = "presence-service"
+    HOST: str = "0.0.0.0"
+    PORT: int = 8000
+    WS_PING_INTERVAL: int = 20
+    WS_PING_TIMEOUT: int = 20
 
-    HOST: str = os.getenv("HOST", "0.0.0.0")
-
-    PORT: int = int(os.getenv("PORT", "8000"))
-
-    WS_PING_INTERVAL: int = int(
-        os.getenv("WS_PING_INTERVAL", "20")
-    )
-
-    WS_PING_TIMEOUT: int = int(
-        os.getenv("WS_PING_TIMEOUT", "20")
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parents[2] / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
     )
 
 
