@@ -1,11 +1,26 @@
 from uuid import uuid4
+
 from fastapi import WebSocket
 
 
 class PresenceManager:
-
     def __init__(self) -> None:
         self.connections: dict[str, dict[str, WebSocket]] = {}
+
+    async def send_to_user(self, user_id: str, notification: dict) -> int:
+        user_connections = self.connections.get(user_id)
+
+        if not user_connections:
+            return 0
+
+        sent_count = 0
+
+        for websocket in list(user_connections.values()):
+            await websocket.send_json(notification)
+            sent_count += 1
+
+        return sent_count
+
 
     def connect(self, user_id: str, websocket: WebSocket) -> str:
         connection_id = str(uuid4())
@@ -30,5 +45,3 @@ class PresenceManager:
 
     def is_online(self, user_id: str) -> bool:
         return user_id in self.connections
-
- 
