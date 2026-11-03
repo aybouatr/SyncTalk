@@ -4,6 +4,7 @@ import type { UserProfile } from "../../types/user";
 import { fetchUserProfile } from "../../services/profile";
 import changePassword from "../../services/ChangePassword";
 import EditProfileForm from "./EditProfileForm";
+
 import {
   CardHeader,
   EMPTY,
@@ -50,6 +51,7 @@ function Profile() {
     getProfile();
   }, []);
 
+  console.log("user profile is:", user?.firstName);
   const goToTab = (next: Tab) => {
     setTab(next);
     setNotice(null);
@@ -67,7 +69,11 @@ function Profile() {
     setPwStatus(null);
 
     try {
-      await changePassword(passwords.old, passwords.new);
+      if (!user) {
+        throw new Error("Could not identify your profile.");
+      }
+
+      await changePassword(user.id, passwords.old, passwords.new);
       setPasswords({ old: "", new: "", confirm: "" });
       setPwStatus({ type: "success", message: "Password updated." });
     } catch (err) {

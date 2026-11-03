@@ -35,7 +35,6 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
     phoneNumber: user.phoneNumber ?? "",
     nativeLanguage: user.nativeLanguage ?? "",
     targetLanguage: user.targetLanguage ?? "",
-    levelTargetLanguage: user.levelTargetLanguage ?? "",
   });
   const [topics, setTopics] = useState<string[]>(parseTopics(user.preferredTopicsToDiscuss));
   const [saving, setSaving] = useState(false);
@@ -67,7 +66,6 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
       phoneNumber: emptyToNull(form.phoneNumber),
       nativeLanguage: emptyToNull(form.nativeLanguage),
       targetLanguage: emptyToNull(form.targetLanguage),
-      levelTargetLanguage: emptyToNull(form.levelTargetLanguage),
       preferredTopicsToDiscuss: topics.length > 0 ? topics.join(", ") : null,
     };
 
@@ -112,16 +110,16 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
         <Field label="Target Language">
           <input className={inputClass} value={form.targetLanguage} onChange={setField("targetLanguage")} />
         </Field>
-        <Field label="Level">
-          <select className={inputClass} value={form.levelTargetLanguage} onChange={setField("levelTargetLanguage")}>
+        {/* <Field label="Level"> */}
+          {/* <select className={inputClass} value={form.levelTargetLanguage} onChange={setField("levelTargetLanguage")}>
             <option value="">Not set</option>
             {LEVELS.map((level) => (
               <option key={level} value={level}>
                 {level}
               </option>
             ))}
-          </select>
-        </Field>
+          </select> */}
+        {/* </Field> */}
       </div>
 
       <fieldset className="mt-5">

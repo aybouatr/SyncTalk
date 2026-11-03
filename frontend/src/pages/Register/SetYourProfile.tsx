@@ -366,8 +366,8 @@ import useNationalities from "../../services/country";
 /* Constants & types                                                          */
 /* -------------------------------------------------------------------------- */
 
-const MIN_AGE = 18;
-const MAX_AGE = 100;
+const MIN_AGE = 14;
+const MAX_AGE = 40;
 const THIS_YEAR = new Date().getFullYear();
 const LEAP_YEAR = 2000; // used when no year is chosen yet, so Feb 29 stays selectable
 

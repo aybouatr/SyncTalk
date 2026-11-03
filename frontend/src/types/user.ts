@@ -40,8 +40,8 @@ export interface UserProfile {
   numberOfHours: number;
 }
 
-// What the user can CHANGE (your C# model). Every field is optional with PATCH.
-// JoinDate is not here: the server sets it.
+// // What the user can CHANGE (your C# model). Every field is optional with PATCH.
+// // JoinDate is not here: the server sets it.
 export type UpdateProfileRequest = Partial<
   Pick<
     UserProfile,
@@ -50,7 +50,6 @@ export type UpdateProfileRequest = Partial<
     | 'lastName'
     | 'dateOfBirth'
     | 'nativeLanguage'
-    | 'levelTargetLanguage'
     | 'targetLanguage'
     | 'nationality'
     | 'phoneNumber'

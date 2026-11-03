@@ -29,7 +29,8 @@ function Navbar() {
         <div className="flex items-center gap-3">
           <button
             className="bg-indigo-600 px-4 py-2.5 text-white text-xs font-bold rounded-xl shadow-lg shadow-indigo-600/25 transition-all transform active:scale-95 hover:bg-indigo-700"
-            onClick={() => navigate("/")}>
+            // onClick={() => navigate("/")}>
+            onClick={() => navigate("/profile")}>
             Home
           </button>
         </div>
