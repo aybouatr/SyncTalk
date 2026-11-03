@@ -18,22 +18,32 @@ namespace NationalityController.Api.Controllers
         [HttpGet("GetRecentPartners")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult GetAllPartnerMatchedByStudentId(int count)
+        public IActionResult GetAllPartnerMatchedByStudentId([FromQuery] int? count, [FromQuery] int? page, [FromQuery] int? pageSize)
         {
 
             if (!Request.Headers.TryGetValue("X-User-Id", out var studentIdHeader) || !long.TryParse(studentIdHeader, out long studentId))
             {
                 return Unauthorized("X-User-Id header is missing or invalid.");
             }
+            // long studentId,int page,int pageSize,out List<MatchInteractionsDTO>? matchInteractions)
 
-            if (ServiceMatch_Interactions.FindAllPartnerMatchedByStudentId(studentId, count, out MatchInteractionsResponseDTO? matchInteractionsResponse))
+            if (count.HasValue && count.Value > 0)
             {
+                ServiceMatch_Interactions.FindAllPartnerMatchedByStudentId(studentId, count.Value, out MatchInteractionsResponseDTO? matchInteractionsResponse);
+
                 return Ok(matchInteractionsResponse);
             }
-            else
+            if (page.HasValue && pageSize.HasValue && page.Value > 0 && pageSize.Value > 0)
             {
-                return NotFound(); 
+                ServiceMatch_Interactions.GetMatchInteractionsByStudentId(studentId, page.Value, pageSize.Value, out List<BusinessLogicLayer.MatchInteractionsResponseDTO>? matchInteractionsResponse);
+
+                return Ok(matchInteractionsResponse);
             }
+
+            return BadRequest("Invalid pagination parameters.");
+    
+
+            
         }
 
         [HttpPost("AddMatchInteraction")]

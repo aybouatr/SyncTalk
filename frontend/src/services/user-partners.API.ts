@@ -26,8 +26,8 @@ export function useRecentPartner(count: number = 1) {
   });
 }
 
-const fetchPartnerPage = async (pageParam : number = 1 ): Promise<partnerDTO[]> => {
-    const res = await fetch(`/api/recent-partners/partners?page=${pageParam}&limit=4`);
+const fetchPartnerPage = async (pageParam : number = 1, pageSize: number = 4): Promise<partnerDTO[]> => {
+    const res = await fetch(`/api/recent-partners/partners?page=${pageParam}&pageSize=${pageSize}`);
 
     if (!res.ok) { 
 		throw new Error('Failed to fetch partners');
@@ -37,10 +37,10 @@ const fetchPartnerPage = async (pageParam : number = 1 ): Promise<partnerDTO[]> 
 	return data.partners;
 }
 
-export function usePartnersByPages(page: number) {
+export function usePartnersByPages(page: number, pageSize: number = 4) {
 	return useQuery<partnerDTO[]>({
 		queryKey: ['partners', page],
-		queryFn: () => fetchPartnerPage(page),
+		queryFn: () => fetchPartnerPage(page, pageSize),
 		staleTime: STALE_TIME,
 	});
 }

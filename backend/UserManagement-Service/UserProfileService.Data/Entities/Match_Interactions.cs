@@ -290,7 +290,72 @@ namespace DataAccesLayer
             return false;
         }
 
+         public static bool GetMatchInteractionsByStudentId(long studentId,int page,int pageSize,out List<MatchInteractionsDTO>? matchInteractions)
+    {
+        matchInteractions = new List<MatchInteractionsDTO>();
 
+        if (page < 1 || pageSize < 1)
+            return false;
+
+        try
+        {
+            using var connection = new NpgsqlConnection(
+                SettingDataAccessConnectionString.ConnectionString);
+
+            connection.Open();
+
+            string query = @"
+                SELECT id, fr_pair1, fr_pair2, date_matched
+                FROM public.match_interactions
+                WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId
+                ORDER BY date_matched DESC, id DESC
+                LIMIT @pageSize OFFSET @offset;
+            ";
+
+            using var command = new NpgsqlCommand(query, connection);
+
+            long offset = ((long)page - 1) * pageSize;
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+            command.Parameters.AddWithValue("@pageSize", pageSize);
+            command.Parameters.AddWithValue("@offset", offset);
+
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                long matchId = reader.GetInt64(0);
+                long student1Id = reader.GetInt64(1);
+                long HostStudentId = reader.GetInt64(2);
+                DateTime dateMatched = reader.GetDateTime(3);
+
+                if (HostStudentId != studentId)
+                {
+                    long temp = HostStudentId;
+                    HostStudentId = student1Id;
+                    student1Id = temp;
+                }
+
+                MatchInteractionsDTO matchInteraction =
+                    new MatchInteractionsDTO(
+                        matchId,
+                        student1Id,
+                        HostStudentId,
+                        dateMatched);
+
+                matchInteractions.Add(matchInteraction);
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(
+                $"Error retrieving match interactions: {ex.Message}");
+        }
+
+        return false;
+    }
     
     }
 }

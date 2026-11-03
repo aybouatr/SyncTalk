@@ -110,6 +110,46 @@ namespace BusinessLogicLayer
 
         }
 
+       public static bool GetMatchInteractionsByStudentId(long studentId,int page,int pageSize,out List<MatchInteractionsResponseDTO>? matchInteractions)
+        {
+            matchInteractions = null;
+
+            if (page < 1 || pageSize < 1)
+            {
+                matchInteractions = new List<MatchInteractionsResponseDTO>();
+                return false;
+            }
+
+            if (!MatchInteractions.GetMatchInteractionsByStudentId(
+                    studentId, page, pageSize,
+                    out List<MatchInteractionsDTO>? matchInteractionsList) ||
+                matchInteractionsList == null || matchInteractionsList.Count == 0)
+            {
+                return false;
+            }
+
+            matchInteractions = new List<MatchInteractionsResponseDTO>();
+            foreach (var matchInteraction in matchInteractionsList)
+            {
+                var response = new MatchInteractionsResponseDTO
+                {
+                    Id = matchInteraction.Id,
+                    HostStudentId = matchInteraction.HostStudentId
+                };
+
+                StudentResponseDTO? matchedStudent = StudentService.FindSTO(matchInteraction.StudentId);
+                if (matchedStudent != null)
+                {
+                    response.AllStudentMatched.Add(SerializeToStudentPartner(matchedStudent));
+                }
+
+                matchInteractions.Add(response);
+            }
+
+            return true;
+        }
+
+
     }
 
 }
