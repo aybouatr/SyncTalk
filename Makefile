@@ -73,7 +73,7 @@ clean:
 	@docker rm -f $$(docker ps -a -q) || true
 # 	@docker network rm $$(docker network ls -q) || true 
 	@docker rmi -f $$(docker images -a -q) || true
-# 	@docker volume rm $$(docker volume ls -q) || true
+	@docker volume rm $$(docker volume ls -q) || true
 
 fclean:clean
 	@echo "WARNING: This will permanently delete all unused Docker containers, networks, images, and volumes!"
