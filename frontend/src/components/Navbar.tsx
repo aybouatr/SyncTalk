@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { Bell, ChevronDown, LogOut } from 'lucide-react'
-import {clearTokens} from "../services/authStorage";
+import { logout } from '../services/logout'
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -17,9 +17,6 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export default function Navbar() {
-  const handleLogout = () => {
-    clearTokens();
-  }
 
   return (
     <header className="relative bg-white">
@@ -68,7 +65,7 @@ export default function Navbar() {
 
       <button
         type="button"
-        onClick={handleLogout}
+        onClick={logout}
         className="absolute right-16 top-1/2 flex -translate-y-1/2 items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-red-600"
       >
         <LogOut className="size-4" />

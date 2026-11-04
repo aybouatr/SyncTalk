@@ -321,6 +321,10 @@ namespace DataAccesLayer
             command.Parameters.AddWithValue("@offset", offset);
 
             using var reader = command.ExecuteReader();
+            if (!reader.HasRows)
+            {
+                return false;
+            }
 
             while (reader.Read())
             {

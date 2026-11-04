@@ -34,13 +34,7 @@ namespace StudentProfileService.Api.Controllers
             }
 
             FeedbackDTO? feedback = FeedbackService.GetFeedbackByStudentId(studentId);
-
-            if (feedback == null)
-            {
-                return NotFound("No feedback found for this student.");
-            }
-
-            return Ok(feedback);
+            return Ok(feedback ?? new FeedbackDTO(null));
         }
 
         [HttpPut("{studentId}")]

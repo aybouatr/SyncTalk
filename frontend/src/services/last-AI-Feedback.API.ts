@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { STALE_TIME } from '../utils/Stale-Time'
 import { getAccessToken } from "./authStorage";
+import {fetchUser} from "./student.Api";
+import type {userDTO} from "../types/userDTO";
 
 export interface LastAiFeedback {
     transcript: string;
@@ -30,8 +32,10 @@ export interface LastAiFeedback {
     };
 }
 
-async function fetchLastAiFeedback(): Promise<LastAiFeedback> {
-    const res = await fetch('/api/Feedback/4', {
+async function fetchLastAiFeedback(): Promise<LastAiFeedback | null> {
+    const user: userDTO = await fetchUser();
+    const studentId = user.id;
+    const res = await fetch(`/api/Feedback/${studentId}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -42,13 +46,14 @@ async function fetchLastAiFeedback(): Promise<LastAiFeedback> {
     if (!res.ok) 
         throw new Error('Failed to fetch last AI feedback');
 
-    const raw: { content: string } = await res.json();
-    const feedback: LastAiFeedback = JSON.parse(raw.content);
+    const raw: { content: string } =  await res.json();
+
+    const feedback: LastAiFeedback = res.status === 204 ? null : JSON.parse(raw.content);
     return feedback;
 }
 
 export function useLastAiFeedback() {
-    return useQuery<LastAiFeedback>({
+    return useQuery<LastAiFeedback | null>({
         queryKey: ['lastAiFeedback'],
         queryFn: () => fetchLastAiFeedback(),
         staleTime: STALE_TIME,

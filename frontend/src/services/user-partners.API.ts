@@ -7,16 +7,21 @@ const fetchRecentPartner = async (count: number = 1): Promise<partnerDTO[]> => {
 	const res = await fetch(`/api/GetRecentPartners?count=${count}`, {
     	method: 'GET',
     	headers: {
-    	  'Content-Type': 'application/json',
     	  'Authorization': `Bearer ${getAccessToken()}`,
     	},
 	});
 	if (!res.ok) 
 		throw new Error('Failed to fetch recent partner');
+
+	
+	if (res.status === 204) {
+		console.log('No recent partners found bababababababababa');
+		return [];
+	}
 	const data = await res.json();
-	// console.log('response is:', data);
-	return data.allStudentMatched                   ;
+	return data.allStudentMatched;
 };
+
 
 export function useRecentPartner(count: number = 1) {
   return useQuery({
@@ -27,10 +32,10 @@ export function useRecentPartner(count: number = 1) {
 }
 
 const fetchPartnerPage = async (page: number = 1, pageSize: number = 4): Promise<partnerDTO[]> => {
+
     const res = await fetch(`/api/GetRecentPartners?page=${page}&pageSize=${pageSize}`, {
 		method: 'GET',
 		headers: {
-			'Content-Type': 'application/json',
 			'Authorization': `Bearer ${getAccessToken()}`,
 		},
 	});
@@ -39,12 +44,17 @@ const fetchPartnerPage = async (page: number = 1, pageSize: number = 4): Promise
 		throw new Error('Failed to fetch partners');
 	}
 
+	if (res.status === 204) {
+		console.log('No partners found for page: hahahahahahahahahahahahahahah');
+		return [];
+	}
+
     const data = await res.json();
-	console.log('response is:', data);
 	return data.allStudentMatched;
 }
 
-export function usePartnersByPages(page: number, pageSize: number = 4) {
+export function usePartnersByPages(partnersCount: number, page: number, pageSize: number = 4) {
+	console.log('partnersCount is:', partnersCount);
 	return useQuery<partnerDTO[]>({
 		queryKey: ['partners', page],
 		queryFn: () => fetchPartnerPage(page, pageSize),
@@ -53,7 +63,7 @@ export function usePartnersByPages(page: number, pageSize: number = 4) {
 }
 
 const fetchPartnersCount = (): number => { // hardcoded for now, should be fetched from the backend
-	return 1;
+	return 2;
 }
 
 export function usePartnersCount() {

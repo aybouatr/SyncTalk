@@ -19,7 +19,7 @@ import Progress from "./pages/Progress";
 import Sessions from "./pages/scheduled-sessions";
 import { getAccessToken, subscribeAuth } from "./services/authStorage";
 
-const queryClient = new QueryClient();
+export const queryClient = new QueryClient();
 
 export default function App() {
   const accessToken = useSyncExternalStore(subscribeAuth, getAccessToken);

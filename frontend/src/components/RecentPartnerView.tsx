@@ -231,9 +231,6 @@ function LanguagePill({ flag, label }: { flag: string; label: string }) {
 
 
 function PartnerCard({ partner, languages }: PartnerCardProps) {
-    if (!partner) {
-        return null;
-    }
 
     return (
         <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
@@ -365,7 +362,7 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
 
     const [page, setPage] = useState(1);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
-    const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(page, PAGE_SIZE)
+    const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(partnersCount ?? 0, page, PAGE_SIZE)
     const filteredPartners = partners?.filter((partner) => {
     const query = searchQuery.toLowerCase();
         return (
