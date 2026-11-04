@@ -16,16 +16,12 @@ namespace StudentProfileService.Api.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public IActionResult GetFeedbackByStudentId(int studentId)
         {
             if (studentId <= 0)
             {
                 return BadRequest("Invalid student ID.");
-            }
-
-            if (!StudentService.IsExistingStudent(studentId))
-            {
-                return NotFound("Student not found.");
             }
 
             if (!StudentAccess.CanAccess(User, studentId))
@@ -34,7 +30,11 @@ namespace StudentProfileService.Api.Controllers
             }
 
             FeedbackDTO? feedback = FeedbackService.GetFeedbackByStudentId(studentId);
-            return Ok(feedback ?? new FeedbackDTO(null));
+            if (feedback == null)
+            {
+                return NoContent();
+            }
+            return Ok(feedback);
         }
 
         [HttpPut("{studentId}")]
@@ -42,7 +42,7 @@ namespace StudentProfileService.Api.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public IActionResult SaveFeedback(int studentId, [FromBody] SaveFeedbackRequest request)
         {
@@ -51,10 +51,6 @@ namespace StudentProfileService.Api.Controllers
                 return BadRequest("Invalid student ID.");
             }
 
-            if (!StudentService.IsExistingStudent(studentId))
-            {
-                return NotFound("Student not found.");
-            }
 
             if (!StudentAccess.CanAccess(User, studentId))
             {
@@ -67,7 +63,7 @@ namespace StudentProfileService.Api.Controllers
                     "The feedback could not be saved.");
             }
 
-            return NoContent();
+            return Created();
         }
         
     }

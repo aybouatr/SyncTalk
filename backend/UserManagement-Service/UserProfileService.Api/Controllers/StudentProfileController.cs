@@ -44,6 +44,7 @@ public class StudentController : ControllerBase
     [Authorize(Roles = "Student")]
     [HttpGet("me")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public IActionResult GetCurrentStudent()
     {
        var userEmail = User.FindFirst(ClaimTypes.Email)?.Value;

@@ -1324,19 +1324,19 @@
     ]
   },
   "packageFolders": {
-    "/home/aybouatr/.nuget/packages/": {}
+    "/home/pc/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/aybouatr/f_transcendence/BackEnd/tests/GoogleAuthTestHost/GoogleAuthTestHost.csproj",
+      "projectUniqueName": "/home/pc/prooo/backend/tests/GoogleAuthTestHost/GoogleAuthTestHost.csproj",
       "projectName": "GoogleAuthTestHost",
-      "projectPath": "/home/aybouatr/f_transcendence/BackEnd/tests/GoogleAuthTestHost/GoogleAuthTestHost.csproj",
-      "packagesPath": "/home/aybouatr/.nuget/packages/",
-      "outputPath": "/home/aybouatr/f_transcendence/BackEnd/tests/GoogleAuthTestHost/obj/",
+      "projectPath": "/home/pc/prooo/backend/tests/GoogleAuthTestHost/GoogleAuthTestHost.csproj",
+      "packagesPath": "/home/pc/.nuget/packages/",
+      "outputPath": "/home/pc/prooo/backend/tests/GoogleAuthTestHost/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/home/aybouatr/.nuget/NuGet/NuGet.Config"
+        "/home/pc/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
@@ -1348,8 +1348,8 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "/home/aybouatr/f_transcendence/BackEnd/Auth-Service/AuthService.Api/AuthService.Api.csproj": {
-              "projectPath": "/home/aybouatr/f_transcendence/BackEnd/Auth-Service/AuthService.Api/AuthService.Api.csproj"
+            "/home/pc/prooo/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj": {
+              "projectPath": "/home/pc/prooo/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj"
             }
           }
         }
@@ -1358,11 +1358,6 @@
         "warnAsError": [
           "NU1605"
         ]
-      },
-      "restoreAuditProperties": {
-        "enableAudit": "true",
-        "auditLevel": "low",
-        "auditMode": "direct"
       }
     },
     "frameworks": {
@@ -1387,7 +1382,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/snap/dotnet-sdk/256/sdk/8.0.407/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.133/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

@@ -143,9 +143,9 @@ export default function Interests() {
 
   // The backend accepts ONE interest (a single number), so we keep at most one id.
   // slice(0, 1) also fixes old saved data that may contain several picks.
-  const [selected, setSelected] = useState<string[]>(data.interests.slice(0, 5));
+  const [selected, setSelected] = useState<string[]>(data.interests.slice(0, 1));
 
-  const canContinue = selected.length === 5;
+  const canContinue = selected.length === 1;
 
   // Clicking the chosen card unselects it. Clicking another card replaces it.
   const toggleInterest = (id: string) => {
@@ -154,7 +154,7 @@ export default function Interests() {
 
  function handleContinue()
 {
-  if (!canContinue) return;
+  // if (!canContinue) return;
   const interest = interestIds[selected[0]]; // e.g. "football" -> 2
     updateData({ interests: selected, interest });
   navigate("/topics");
