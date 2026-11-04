@@ -73,7 +73,7 @@ function Profile() {
         throw new Error("Could not identify your profile.");
       }
 
-      await changePassword(user.id, passwords.old, passwords.new);
+      await changePassword(passwords.old, passwords.new);
       setPasswords({ old: "", new: "", confirm: "" });
       setPwStatus({ type: "success", message: "Password updated." });
     } catch (err) {

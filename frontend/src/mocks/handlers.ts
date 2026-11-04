@@ -121,7 +121,6 @@ export const handlers = [
       'lastName',
       'nativeLanguage',
       'targetLanguage',
-      'levelTargetLanguage',
       'nationality',
       'phoneNumber',
       'preferredTopicsToDiscuss',

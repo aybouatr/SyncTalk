@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { UpdateProfileRequest, UserProfile } from "../../types/user";
 import { updateProfile } from "../../services/profile";
-import { CardHeader, Icon, LEVELS, TOPIC_OPTIONS, card } from "./HelpersFunction";
+import { CardHeader, Icon, TOPIC_OPTIONS, card } from "./HelpersFunction";
 
 const inputClass =
   "w-full rounded-xl border border-indigo-100 px-4 py-2.5 font-normal text-slate-800 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200";
