@@ -32,7 +32,9 @@ ALTER TABLE "lavel_languge"
 CREATE TABLE "interests"(
     "id" BIGINT GENERATED ALWAYS AS IDENTITY,
     "interest_name" VARCHAR(255) NOT NULL,
-    "value_to_extract" BIGINT NOT NULL
+    "value_to_extract" BIGINT NOT NULL,
+    "description" TEXT,
+    "icon" TEXT
 );
 
 ALTER TABLE "interests"

@@ -16,6 +16,7 @@ DECLARE
     student_one_id BIGINT;
     student_two_id BIGINT;
     student_three_id BIGINT;
+    item RECORD;
 BEGIN
     SELECT id INTO nationality_id
     FROM nationality
@@ -67,16 +68,53 @@ BEGIN
         RETURNING id INTO level_id;
     END IF;
 
-    SELECT id INTO interest_id
-    FROM interests
+       FOR item IN
+        SELECT *
+        FROM (VALUES
+            ('Language Exchange', 1::BIGINT, 'Practice languages with other people.', '🌍'),
+            ('Swimming',         2::BIGINT, 'Meet people who love the water.', '🏊'),
+            ('Football',         4::BIGINT, 'Find teammates for a weekend match.', '⚽'),
+            ('Basketball',       8::BIGINT, 'Join pick-up games near you.', '🏀'),
+            ('Tennis',          16::BIGINT, 'Look for partners at your level.', '🎾'),
+            ('Running',         32::BIGINT, 'Join a group for morning runs.', '🏃'),
+            ('Cycling',         64::BIGINT, 'Ride together on weekend routes.', '🚴'),
+            ('Gym',            128::BIGINT, 'Find a workout partner.', '🏋️'),
+            ('Yoga',           256::BIGINT, 'Stretch and relax with others.', '🧘'),
+            ('Padel',          512::BIGINT, 'Make up a team of four.', '🏓'),
+            ('Hiking',        1024::BIGINT, 'Explore trails with a group.', '🥾')
+        ) AS v(interest_name, value_to_extract, description, icon)
+    LOOP
+        SELECT id INTO interest_id
+        FROM "interests"
+        WHERE interest_name = item.interest_name
+        LIMIT 1;
+
+        IF interest_id IS NULL THEN
+            INSERT INTO "interests" (
+                interest_name,
+                value_to_extract,
+                description,
+                icon
+            )
+            VALUES (
+                item.interest_name,
+                item.value_to_extract,
+                item.description,
+                item.icon
+            )
+            RETURNING id INTO interest_id;
+
+            RAISE NOTICE 'Inserted: % (ID: %)', item.interest_name, interest_id;
+        ELSE
+            RAISE NOTICE 'Already exists: % (ID: %)', item.interest_name, interest_id;
+        END IF;
+    END LOOP;
+
+    -- Store the bitwise value for the student inserts below
+    SELECT value_to_extract INTO interest_id
+    FROM "interests"
     WHERE interest_name = 'Language Exchange'
     LIMIT 1;
-
-    IF interest_id IS NULL THEN
-        INSERT INTO interests (interest_name, value_to_extract)
-        VALUES ('Language Exchange', 1)
-        RETURNING id INTO interest_id;
-    END IF;
 
     SELECT COALESCE(
         (SELECT id FROM person WHERE email = 'alice@example.com' LIMIT 1),

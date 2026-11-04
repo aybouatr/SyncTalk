@@ -72,6 +72,11 @@ namespace AuthService.Busniss.Services
             return await IssueTokensAsync(student, HashToken(request.RefreshToken), cancellationToken);
         }
 
+        public static async Task<bool> IsEmailAvailableAsync(string email, CancellationToken cancellationToken = default)
+        {
+            return await AuthStudent.FindByEmailAsync(NormalizeEmail(email), cancellationToken) == null;
+        }
+
         public static async Task<bool> LogoutAsync(LogoutRequest request, CancellationToken cancellationToken = default)
         {
             AuthStudentDTO? student = await AuthStudent.FindByEmailAsync(NormalizeEmail(request.Email), cancellationToken);

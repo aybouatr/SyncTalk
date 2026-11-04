@@ -33,6 +33,23 @@ namespace AuthService.Api.Controllers
         }
 
         [AllowAnonymous]
+        [HttpPost("check-email")]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> CheckEmailAvailability(EmailAvailabilityRequest request, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(request.Email))
+            {
+                return BadRequest("Email is required.");
+            }
+            if (await AuthenticationService.IsEmailAvailableAsync(request.Email, cancellationToken))
+            {
+                return Ok(new { exists = false });
+            }
+            return Ok(new { exists = true });
+        }
+
+
+        [AllowAnonymous]
         [HttpPost("login")]
         [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]

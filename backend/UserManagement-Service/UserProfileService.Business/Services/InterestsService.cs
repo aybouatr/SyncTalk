@@ -15,6 +15,10 @@ namespace BusinessLogicLayer
 
         public long ValueToExtractInterests { get; set; }
 
+        public string? Description { get; set; }
+
+        public string? Icon { get; set; }
+
         public Interest(InterestsDTO? interestDTO)
         {
             if (interestDTO == null)
@@ -25,6 +29,8 @@ namespace BusinessLogicLayer
             Id = interestDTO.Id ?? 0;
             Name = interestDTO.Name;
             ValueToExtractInterests = interestDTO.ValueToExtractInterests;
+            Description = interestDTO.Description;
+            Icon = interestDTO.Icon;
         }
 
         static public Interest? GetInterestByName(string? name)
