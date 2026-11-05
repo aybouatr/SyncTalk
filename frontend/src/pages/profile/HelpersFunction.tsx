@@ -8,7 +8,6 @@ import {
 /* ---------- Shared values ---------- */
 export const EMPTY = "—"; // shown when the backend sends null
 export const card = "rounded-2xl border border-indigo-100 bg-white shadow-sm";
-export const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 export const TOPIC_OPTIONS = ["Technology", "Culture", "Travel", "Sports"];
 
 export const TOPIC_ICONS: Record<string, string> = {

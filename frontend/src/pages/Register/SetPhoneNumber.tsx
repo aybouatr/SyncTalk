@@ -285,17 +285,21 @@ function PhoneNumberInput({ value, onChange }: PhoneNumberInputProps) {
   );
 }
 
+import { isValidPhoneNumber } from "react-phone-number-input";
+
 export default function SetPhoneNumber() {
-  
   const navigate = useNavigate();
   const { data, updateData } = useRegisterData();
   const [phone, setPhone] = useState<string | undefined>(data.phoneNumber || undefined);
 
-  function goNext(value: string)
-  {
-    updateData({ phoneNumber: value });
+  const isValid = !!phone && isValidPhoneNumber(phone);
+  
+  function goNext() {
+    if (!isValid || !phone) return; // safety guard
+    updateData({ phoneNumber: phone });
     navigate("/interesting");
   }
+
   return (
     <>
       <Navbar />
@@ -314,29 +318,18 @@ export default function SetPhoneNumber() {
         </header>
 
         <div className="mb-8 space-y-2">
-          <div className="flex items-center gap-2">
-            <p className="text-sm font-bold text-slate-900">Mobile number</p>
-            <span className="text-sm text-slate-400">(optional)</span>
-          </div>
+          <p className="text-sm font-bold text-slate-900">Mobile number</p>
           <PhoneNumberInput value={phone} onChange={setPhone} />
         </div>
 
-        <div className="flex w-full items-center gap-3">
-          <button
-            type="button"
-            onClick={() => goNext("")}
-            className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/40"
-          >
-            Skip
-          </button>
-          <button
-            onClick={() => goNext(phone ?? "")}
-            type="button"
-            className="flex-1 rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700 hover:shadow-indigo-700/30 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 focus-visible:ring-offset-2"
-          >
-            Continue
-          </button>
-        </div>
+        <button
+          onClick={goNext}
+          type="button"
+          disabled={!isValid}
+          className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700 hover:shadow-indigo-700/30 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:bg-indigo-600 disabled:active:scale-100"
+        >
+          Continue
+        </button>
       </main>
     </>
   );

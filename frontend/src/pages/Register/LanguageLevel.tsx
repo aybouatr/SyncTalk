@@ -310,14 +310,14 @@ export default function LanguageLevel() {
         </div>
 
         {/* Help link */}
-        <div className="mt-8 text-center">
+        {/* <div className="mt-8 text-center">
           <button
             type="button"
             className="text-sm text-slate-500 underline underline-offset-2 transition hover:text-slate-800"
           >
             Not sure about your {language?.flag} {language?.language ?? "language"} level?
           </button>
-        </div>
+        </div> */}
 
         {/* Terms */}
         <label className="mt-5 flex cursor-pointer items-center gap-3 text-sm text-slate-600">

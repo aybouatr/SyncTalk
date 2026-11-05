@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { UpdateProfileRequest, UserProfile } from "../../types/user";
 import { updateProfile } from "../../services/profile";
-import { CardHeader, Icon, TOPIC_OPTIONS, card } from "./HelpersFunction";
+import { CardHeader, Icon, card } from "./HelpersFunction";
+import TopicsPicker from "./TopicsPicker";
 
 const inputClass =
   "w-full rounded-xl border border-indigo-100 px-4 py-2.5 font-normal text-slate-800 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200";
@@ -15,8 +16,19 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const parseTopics = (value: string | null) =>
-  (value ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-6 border-t border-indigo-100 pt-5">
+      <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-indigo-400">
+        {title}
+      </h3>
+      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+const parseTopics = (value: string) =>
+  value.split(",").map((t) => t.trim()).filter(Boolean);
 
 const emptyToNull = (value: string) => (value.trim() === "" ? null : value.trim());
 
@@ -30,33 +42,27 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
   const [form, setForm] = useState({
     firstName: user.firstName ?? "",
     lastName: user.lastName ?? "",
-    dateOfBirth: user.dateOfBirth?.slice(0, 10) ?? "", // YYYY-MM-DD
+    dateOfBirth: user.dateOfBirth?.slice(0, 10) ?? "",
     nationality: user.nationality ?? "",
     phoneNumber: user.phoneNumber ?? "",
     nativeLanguage: user.nativeLanguage ?? "",
     targetLanguage: user.targetLanguage ?? "",
   });
-  const [topics, setTopics] = useState<string[]>(parseTopics(user.preferredTopicsToDiscuss));
+  const [topicsText, setTopicsText] = useState(user.preferredTopicsToDiscuss ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Known topics + any other topic the user already has
-  const topicOptions = Array.from(new Set([...TOPIC_OPTIONS, ...topics]));
 
   const setField =
     (key: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  const toggleTopic = (topic: string) =>
-    setTopics((current) =>
-      current.includes(topic) ? current.filter((t) => t !== topic) : [...current, topic],
-    );
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     setError(null);
+
+    const cleanedTopics = Array.from(new Set(parseTopics(topicsText))).join(", ");
 
     const payload: UpdateProfileRequest = {
       firstName: emptyToNull(form.firstName),
@@ -66,7 +72,7 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
       phoneNumber: emptyToNull(form.phoneNumber),
       nativeLanguage: emptyToNull(form.nativeLanguage),
       targetLanguage: emptyToNull(form.targetLanguage),
-      preferredTopicsToDiscuss: topics.length > 0 ? topics.join(", ") : null,
+      preferredTopicsToDiscuss: cleanedTopics || null,
     };
 
     try {
@@ -82,7 +88,7 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
     <form onSubmit={handleSubmit} className={`${card} p-5`}>
       <CardHeader icon="pencil" title="Edit Profile" subtitle="Update your personal information." />
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <Section title="Personal">
         <Field label="First Name">
           <input className={inputClass} maxLength={50} value={form.firstName} onChange={setField("firstName")} />
         </Field>
@@ -101,50 +107,30 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
         <Field label="Nationality">
           <input className={inputClass} value={form.nationality} onChange={setField("nationality")} />
         </Field>
-        <Field label="Phone Number">
-          <input type="tel" className={inputClass} value={form.phoneNumber} onChange={setField("phoneNumber")} />
-        </Field>
+      </Section>
+
+      <Section title="Contact">
+        <div className="sm:col-span-2">
+          <Field label="Phone Number">
+            <input type="tel" className={inputClass} value={form.phoneNumber} onChange={setField("phoneNumber")} />
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Languages">
         <Field label="Native Language">
           <input className={inputClass} value={form.nativeLanguage} onChange={setField("nativeLanguage")} />
         </Field>
         <Field label="Target Language">
           <input className={inputClass} value={form.targetLanguage} onChange={setField("targetLanguage")} />
         </Field>
-        {/* <Field label="Level"> */}
-          {/* <select className={inputClass} value={form.levelTargetLanguage} onChange={setField("levelTargetLanguage")}>
-            <option value="">Not set</option>
-            {LEVELS.map((level) => (
-              <option key={level} value={level}>
-                {level}
-              </option>
-            ))}
-          </select> */}
-        {/* </Field> */}
-      </div>
+      </Section>
 
-      <fieldset className="mt-5">
-        <legend className="text-sm font-semibold text-indigo-950">Topics to Discuss</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {topicOptions.map((topic) => {
-            const selected = topics.includes(topic);
-            return (
-              <button
-                key={topic}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => toggleTopic(topic)}
-                className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
-                  selected
-                    ? "border-indigo-600 bg-indigo-600 text-white"
-                    : "border-indigo-100 bg-indigo-50 text-indigo-700 hover:border-indigo-300"
-                }`}
-              >
-                {topic}
-              </button>
-            );
-          })}
+      <Section title="Topics">
+        <div className="sm:col-span-2">
+          <TopicsPicker value={topicsText} onChange={setTopicsText} />
         </div>
-      </fieldset>
+      </Section>
 
       {error && (
         <p role="alert" className="mt-4 text-sm text-red-600">

@@ -133,7 +133,6 @@ public class StudentController : ControllerBase
              return StatusCode(StatusCodes.Status403Forbidden);
         }
 
-
         StudentService? existingStudent = StudentService.Find(id);
         if (existingStudent == null)
         {

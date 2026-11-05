@@ -1,6 +1,5 @@
 import type { UpdateProfileRequest, UserProfile } from "../types/user";
 import { getAccessToken } from "./authStorage";
-const PROFILE_URL = "/api/Student/me";
 
 // const accessToken = "mock-userprofile-token-123"; // Mock access token for testing
 const accessToken = getAccessToken();
@@ -21,12 +20,11 @@ export async function fetchUserProfile(): Promise<UserProfile> {
   if (!res.ok) {
     throw new Error('Network response was not ok');
   }
-
   return res.json();
 }
 
 export async function updateProfile(data: UpdateProfileRequest): Promise<UserProfile> {
-  const response = await fetch(PROFILE_URL, {
+  const response = await fetch('/api/Student/UpdateStudent', {
     method: 'PUT',
     headers: {
       "Content-Type": "application/json",
