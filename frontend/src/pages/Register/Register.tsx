@@ -1,10 +1,9 @@
 import { Eye, EyeOff, Zap } from "lucide-react";
-import { FcGoogle } from "react-icons/fc";
-import { FaFacebook } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar/LoginNavbar";
 import WeeklyActivityChart from "../../components/Register/WeeklyActivityChart";
 import AlertMessage from "../../components/Register/AlertMessage";
+import GoogleAuthButton from "../../components/Auth/GoogleAuthButton";
 import { useRegisterActions } from "../../hooks/useRegisterAction";
 
 const labelClass = "block text-xs font-semibold text-slate-700 mb-1.5";
@@ -12,13 +11,10 @@ const inputClass =
   "w-full px-3.5 py-2.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600";
 
 function Register() {
-
   const {
     notice,
     showPassword,
     togglePassword,
-    username,
-    setUsername,
     email,
     setEmail,
     password,
@@ -26,7 +22,6 @@ function Register() {
     confirmPassword,
     setConfirmPassword,
     handleSubmit,
-    socialAuth,
   } = useRegisterActions();
 
   const navigate = useNavigate();
@@ -104,24 +99,9 @@ function Register() {
                 <p className="text-xs text-slate-500 mt-1">Sign up to start practicing</p>
               </div>
 
-              {/* social buttons */}
-              <div className="grid grid-cols-2 gap-3 mb-6">
-                <button
-                  type="button"
-                  onClick={() => socialAuth("Google")}
-                  className="flex items-center justify-center space-x-2 py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-sm transition active:scale-95"
-                >
-                  <FcGoogle size={16} />
-                  <span>Google</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => socialAuth("Facebook")}
-                  className="flex items-center justify-center space-x-2 py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-sm transition active:scale-95"
-                >
-                  <FaFacebook size={16} color="#1877F2" />
-                  <span>Facebook</span>
-                </button>
+              {/* Google sign up */}
+              <div className="mb-6">
+                <GoogleAuthButton mode="signup" />
               </div>
 
               {/* divider */}
@@ -138,21 +118,6 @@ function Register() {
 
               {/* form */}
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label htmlFor="username" className={labelClass}>Username</label>
-                  <input
-                    id="username"
-                    name="username"
-                    type="text"
-                    required
-                    autoComplete="username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="cadet42"
-                    className={inputClass}
-                  />
-                </div>
-
                 <div>
                   <label htmlFor="email" className={labelClass}>Email Address</label>
                   <input

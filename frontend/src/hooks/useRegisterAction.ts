@@ -11,7 +11,6 @@ export function useRegisterActions() {
 
   const [notice, setNotice] = useState<AlertState>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [username, setUsername] = useState(data.username);
   const [email, setEmail] = useState(data.email);
   const [password, setPassword] = useState(data.password);
   const [confirmPassword, setConfirmPassword] = useState(data.password);
@@ -33,7 +32,6 @@ export function useRegisterActions() {
 
   // Returns an error message, or null if everything is OK
   const validate = (): string | null => {
-    if (username.trim().length < 3) return "Username must be at least 3 characters.";
     if (!EMAIL_REGEX.test(email)) return "Enter a valid email address.";
     if (password.length < 8) return "Password must be at least 8 characters.";
     if (password !== confirmPassword) return "Passwords do not match.";
@@ -49,7 +47,7 @@ export function useRegisterActions() {
       return;
     }
 
-    updateData({ username: username.trim(), email, password });
+    updateData({ email, password });
     navigate("/completeprofile");
   };
 
@@ -66,8 +64,6 @@ export function useRegisterActions() {
     notice,
     showPassword,
     togglePassword,
-    username,
-    setUsername,
     email,
     setEmail,
     password,

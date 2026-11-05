@@ -1,4 +1,5 @@
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
+import countryList from 'react-select-country-list';
 import type { UpdateProfileRequest, UserProfile } from '../types/user';
 
 let currentPassword = 'oldpassword123'; // Mocked current password
@@ -66,6 +67,38 @@ let profiles: UserProfile[] = [
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
+const nationalities = countryList().getData().map((country, index) => ({
+  id: index + 1,
+  name: country.label,
+}));
+
+const interests = [
+  { id: 1, name: "Language Exchange", valueToExtractInterests: 1, description: "Practice languages with other people.", icon: "🌍" },
+  { id: 2, name: "Swimming", valueToExtractInterests: 2, description: "Meet people who love the water.", icon: "🏊" },
+  { id: 3, name: "Football", valueToExtractInterests: 4, description: "Find teammates for a weekend match.", icon: "" },
+  { id: 4, name: "Basketball", valueToExtractInterests: 8, description: "Join pick-up games near you.", icon: "🏀" },
+  { id: 5, name: "Tennis", valueToExtractInterests: 16, description: "Look for partners at your level.", icon: "🎾" },
+  { id: 6, name: "Running", valueToExtractInterests: 32, description: "Join a group for morning runs.", icon: "🏃" },
+  { id: 7, name: "Cycling", valueToExtractInterests: 64, description: "Ride together on weekend routes.", icon: "🚴" },
+  { id: 8, name: "Gym", valueToExtractInterests: 128, description: "Find a workout partner.", icon: "🏋️" },
+  { id: 9, name: "Yoga", valueToExtractInterests: 256, description: "Stretch and relax with others.", icon: "🧘" },
+  { id: 10, name: "Padel", valueToExtractInterests: 512, description: "Make up a team of four.", icon: "🏓" },
+  { id: 11, name: "Hiking", valueToExtractInterests: 1024, description: "Explore trails with a group.", icon: "🥾" },
+];
+
+const registeredEmails = new Set<string>();
+ 
+// Reads the email from the Google token (a JWT). This is only for the mock.
+// A real backend must VERIFY the token with Google, never just read it.
+function readEmailFromToken(idToken: string): string | null {
+  try {
+    const payload = idToken.split(".")[1];
+    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(json).email ?? null;
+  } catch {
+    return null;
+  }
+}
 // "  hello " -> "hello", "" -> null (like `string?` in C#)
 const clean = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
@@ -74,6 +107,16 @@ const fail = (message: string, status = 422) =>
   HttpResponse.json({ message }, { status });
 
 export const handlers = [
+  http.get('/api/Nationality/GetAllNationalities', async () => {
+    await delay(400);
+    return HttpResponse.json(nationalities);
+  }),
+
+  http.get('/api/Interest/GetAllInterests', async () => {
+    await delay(800);
+    return HttpResponse.json(interests);
+  }),
+
   // Fetch user profile by ID (e.g., /api/users/profile?id=2) or fallback to ID 1
   http.get('/api/users/profile', ({ request }) => {
     const url = new URL(request.url);
@@ -206,5 +249,24 @@ export const handlers = [
 
     currentPassword = body.newPassword;
     return HttpResponse.json({ message: 'Password updated successfully.' });
+  }),
+
+
+    http.post("/api/auth/google", async ({ request }) => {
+    await delay(600);
+ 
+    const body = (await request.json()) as { idToken?: string };
+    if (!body.idToken) {
+      return HttpResponse.json({ message: "idToken is required" }, { status: 400 });
+    }
+ 
+    const email = readEmailFromToken(body.idToken);
+    if (!email) {
+      return HttpResponse.json({ message: "Invalid Google token" }, { status: 401 });
+    }
+ 
+    const isNewUser = !registeredEmails.has(email);
+    registeredEmails.add(email);
+    return HttpResponse.json({ isNewUser });
   }),
 ];
