@@ -4,12 +4,12 @@ import { useNavigate } from "react-router-dom";
 
 
 // Change these three values to match your app
-const GOOGLE_AUTH_URL = "/api/auth/google"; // backend endpoint (this name is my suggestion)
+const GOOGLE_AUTH_URL = "api/auth/LoginWithGoogle"; // backend endpoint (this name is my suggestion)
 const NEW_USER_ROUTE = "/completeprofile"; // first step after a Google sign up
 const HOME_ROUTE = "/"; // where an existing user goes after login
 
 type Props = {
-  mode?: "signin" | "signup"; // only changes the button text
+  mode?: "signin"; // only changes the button text
 };
 
 // What we expect from the backend. The session itself is set in an httpOnly cookie.
@@ -70,7 +70,7 @@ export default function GoogleAuthButton({ mode = "signin" }: Props) {
           onError={() =>
             setError("Google sign in was cancelled or failed. Please try again.")
           }
-          text={mode === "signup" ? "signup_with" : "signin_with"}
+          text={mode === "signin" ? "signin_with" : "signin_with"}
           theme="outline"
           size="large"
           shape="rectangular"

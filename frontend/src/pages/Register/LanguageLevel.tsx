@@ -5,6 +5,8 @@ import { useNavigate } from "react-router-dom";
 import AlertMessage from "../../components/Register/AlertMessage";
 import { useRegisterData } from "../../hooks/useRegisterData";
 import { registerUser } from "../../services/registerService";
+import { registerWithGoogle } from "../../services/Registerwithgoogle";
+import { setTokens } from "../../services/authStorage";
 import type { AlertState } from "../../types/auth";
 import useLanguages from "../../services/languages.API";
 import type { LanguagesDTO } from "../../types/languagesDTO";
@@ -170,7 +172,7 @@ export default function LanguageLevel() {
   });
 
   // Page was refreshed mid-way and the first step's data is gone
-  if (!data.email || !data.password) {
+  if (!data.email || (data.authProvider === "email" && !data.password)) {
     navigate("/register");
     return;
   }
@@ -186,12 +188,25 @@ export default function LanguageLevel() {
 
   setNotice({ kind: "loading", text: "Creating your account..." });
   try {
-    await registerUser({
+    const registrationData = {
       ...data,
       nativeLanguage: nativeLanguage.language,
       targetLanguage: language.language,
       levelTargetLanguage: levelName,
-    });
+    };
+
+    if (data.authProvider === "google") {
+      const tokens = await registerWithGoogle(registrationData);
+      if (tokens) {
+        setTokens(tokens, data.email);
+        reset();
+        navigate("/", { replace: true });
+        return;
+      }
+    } else {
+      await registerUser(registrationData);
+    }
+
     reset();
     navigate("/login");
   } catch (error) {
