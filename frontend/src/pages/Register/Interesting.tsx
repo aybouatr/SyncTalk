@@ -2,8 +2,7 @@ import { useState } from "react";
 import Navbar from "../../components/Navbar/LandingPageNavbar";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";
-import {  interestIds } from "../../types/interestIds";
-
+import { interestIds } from "../../types/interestIds";
 
 type Interest = {
   id: string;
@@ -143,28 +142,29 @@ export default function Interests() {
 
   // The backend accepts ONE interest (a single number), so we keep at most one id.
   // slice(0, 1) also fixes old saved data that may contain several picks.
-  const [selected, setSelected] = useState<string[]>(data.interests.slice(0, 5));
+  const [selected, setSelected] = useState<string[]>(
+    (data.interests ?? []).slice(0, 1)
+  );
 
-  const canContinue = selected.length === 5;
+  const canContinue = selected.length === 1;
 
   // Clicking the chosen card unselects it. Clicking another card replaces it.
   const toggleInterest = (id: string) => {
     setSelected((prev) => (prev[0] === id ? [] : [id]));
   };
 
- function handleContinue()
-{
-  if (!canContinue) return;
-  const interest = interestIds[selected[0]]; // e.g. "football" -> 2
+  function handleContinue() {
+    if (!canContinue) return;
+    const interest = interestIds[selected[0]]; // e.g. "football" -> 2
     updateData({ interests: selected, interest });
-  navigate("/topics");
-}
+    navigate("/topics");
+  }
+
   return (
     <>
       <Navbar />
-      {/* <StepProgress current={4} total={4} /> */}
       <main className="mx-auto w-full max-w-2xl px-5 pb-36 pt-28">
-        <header className="text-center">
+        <header className="mb-8 text-center">
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             What do you like to do?
           </h1>
@@ -247,7 +247,10 @@ export default function Interests() {
             role="status"
             aria-live="polite"
           >
-            <span className="font-semibold text-slate-900">{selected.length}</span> of 1 selected
+            <span className="font-semibold text-slate-900">
+              {selected.length}
+            </span>{" "}
+            of 1 selected
           </p>
 
           <button

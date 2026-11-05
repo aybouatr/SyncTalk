@@ -9,6 +9,7 @@ import { getLanguageFlags } from '../utils/language-flages'
 import Loading from './LoadingData'
 import useLanguages from '../services/languages.API'
 import { LoadingError } from './LoadingError'
+import { useInterestNames } from '../services/interestsAPI'
 
 interface HomeDashboardViewProps {
     user: userDTO,
@@ -19,6 +20,38 @@ interface LanguageCardProps {
     nativeLanguage : string | null,
     TargetLanguage : string | null,
     TargetLanguageLevel: string | null
+}
+
+type MatchResponseDTO = {
+    session_id: number;
+    student_ids: number[];
+};
+
+type MatchRequestDTO = {
+    student_id: number;
+    target_language: string;
+    level_rank: number;
+    interests: string[];
+    recent_partner_ids: number[];
+};
+
+async function FindMatchedPartnerToPractice(requestData: MatchRequestDTO): Promise<MatchResponseDTO> {
+    const response = await fetch('/api/matches', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestData),
+    });
+
+    if (!response.ok) {
+        throw new Error('Network response was not ok');
+    }
+
+    const data = await response.json();
+    console.log('Match response:', data);
+
+    return data;
 }
 
 function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: LanguageCardProps) {
@@ -70,11 +103,30 @@ function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: L
     )
 }
 
-function FindPartnerButton() {
+function FindPartnerButton({user}: {user: userDTO}) {
+    const { interests, isLoading, error } = useInterestNames(user.interest);
+
+    if (isLoading) {
+        return <Loading message='loading interests...'/>
+    }
+
+    if (error) {
+        return <LoadingError message='Failed to load interests. Please try again later.' />
+    }
+    
+    const requestData: MatchRequestDTO = {
+        student_id: user.id,
+        target_language: user.targetLanguage,
+        level_rank: 50,
+        interests: interests,
+        recent_partner_ids:[],
+    }
+
     return (
         <button
             type="button"
             className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-700 py-4 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-indigo-800 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+            onClick={() => FindMatchedPartnerToPractice(requestData)}
         >
             <Video size={18} />
             Find a partner
@@ -105,7 +157,7 @@ function PracticeHero({ user }: { user: userDTO}) {
                     TargetLanguage={user.targetLanguage}
                     TargetLanguageLevel={user.levelTargetLanguage}
                 />
-                <FindPartnerButton />
+                <FindPartnerButton user={user}/>
             </div>
 
             <div className="min-w-0">
