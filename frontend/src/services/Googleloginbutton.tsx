@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 import { useNavigate } from "react-router-dom";
 import AlertMessage from "../components/Register/AlertMessage";
-// Change this path to the file where your AlertState and AuthTokens types are
 import type { AlertState, AuthTokens } from "../types/auth";
 import { setTokens } from "./authStorage";
 

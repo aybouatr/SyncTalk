@@ -57,6 +57,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/interesting" element={<Interesting/>} />
         <Route path="/partners" element={<RecentPartners />} />
         <Route path="/progress" element={<Progress />} />
         <Route path="/sessions" element={<Sessions />} />

@@ -1,5 +1,4 @@
 import type { RegisterData } from "../types/register";
-// Change this path to the file where your AuthTokens type is
 import type { AuthTokens } from "../types/auth";
 
 const REGISTER_URL = "/api/auth/RegisterWithGoogle";

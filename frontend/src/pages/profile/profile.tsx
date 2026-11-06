@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Navbar from "../../components/Navbar";
-import type { UserProfile } from "../../types/user";
-import { fetchUserProfile } from "../../services/profile";
+// import type { UserProfile } from "../../types/user";
+import { useUserData } from "../../services/student.Api"; // use your real file path
 import changePassword from "../../services/ChangePassword";
 import EditProfileForm from "./EditProfileForm";
+import useInterests from "../../services/interestsQuery";
+// import {useNavigate} from "react-router-dom";
+import editInterests from "./EditIntersting";
 
 import {
   CardHeader,
@@ -16,18 +20,35 @@ import {
   formatDate,
 } from "./HelpersFunction";
 
-type Tab = "overview" | "edit" | "password";
+type Tab = "overview" | "edit" | "password" | "interests";
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "calendar" },
   { id: "edit", label: "Edit Profile", icon: "pencil" },
   { id: "password", label: "Change Password", icon: "lock" },
+  { id: "edit", label: "Interests", icon: "star" },
 ];
 
+function Stat({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 px-6 py-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm">
+        <Icon name={icon} className="h-5 w-5" />
+      </span>
+      <div>
+        <p className="text-xs text-slate-500">{label}</p>
+        <div className="flex items-center gap-2 text-base font-bold text-indigo-950">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 function Profile() {
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { data: user, isLoading, isError } = useUserData();
+  const { data: allInterests = [] } = useInterests();
+
   const [tab, setTab] = useState<Tab>("overview");
   const [notice, setNotice] = useState<string | null>(null);
   const [passwords, setPasswords] = useState({ old: "", new: "", confirm: "" });
@@ -37,40 +58,24 @@ function Profile() {
     message: string;
   } | null>(null);
 
-  useEffect(() => {
-    async function getProfile() {
-      try {
-        setUser(await fetchUserProfile());
-      } catch {
-        setError("Could not load your profile.");
-      } finally {
-        setLoading(false);
-      }
-    }
-    getProfile();
-  }, []);
-
   const goToTab = (next: Tab) => {
     setTab(next);
     setNotice(null);
   };
 
-  // Called by the form after the server saved the data
-  function handleProfileSaved(updated: UserProfile) {
-    setUser(updated);
+  // Called by the form after the server saved the data.
+  // We put the new data in the cache, so every component using useUserData() updates.
+ async function handleProfileSaved() {
+    await queryClient.invalidateQueries({ queryKey: ["userProfile"] });
     setTab("overview");
     setNotice("Profile updated.");
-  }
+}
 
   async function handleUpdatePassword() {
     setPwSaving(true);
     setPwStatus(null);
 
     try {
-      if (!user) {
-        throw new Error("Could not identify your profile.");
-      }
-
       await changePassword(passwords.old, passwords.new);
       setPasswords({ old: "", new: "", confirm: "" });
       setPwStatus({ type: "success", message: "Password updated." });
@@ -89,6 +94,11 @@ function Profile() {
     .map((t) => t.trim())
     .filter(Boolean);
 
+  // Decode the mask: keep only the interests whose bit is set
+  const userInterests = allInterests.filter(
+    (i) => ((user?.interest ?? 0) & i.valueToExtractInterests) !== 0
+  );
+
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "New user";
 
   const setPw = (key: keyof typeof passwords) => (value: string) =>
@@ -96,96 +106,94 @@ function Profile() {
 
   const passwordsMatch = passwords.new !== "" && passwords.new === passwords.confirm;
   const pwRules = [
-  { label: "At least 8 characters", ok: passwords.new.length >= 8 },
-  { label: "Different from your old password", ok: passwords.new !== "" && passwords.new !== passwords.old },
-  { label: "Both new passwords match", ok: passwordsMatch },
-];
-
-const canSubmitPassword = passwords.old !== "" && pwRules.every((r) => r.ok);
-  function Stat({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-3 px-6 py-4">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm">
-        <Icon name={icon} className="h-5 w-5" />
-      </span>
-      <div>
-        <p className="text-xs text-slate-500">{label}</p>
-        <div className="flex items-center gap-2 text-base font-bold text-indigo-950">{children}</div>
-      </div>
-    </div>
-  );
-}
+    { label: "At least 8 characters", ok: passwords.new.length >= 8 },
+    { label: "Different from your old password", ok: passwords.new !== "" && passwords.new !== passwords.old },
+    { label: "Both new passwords match", ok: passwordsMatch },
+  ];
+  const canSubmitPassword = passwords.old !== "" && pwRules.every((r) => r.ok);
 
   return (
     <>
       <Navbar />
       <main className="mx-auto max-w-6xl space-y-4 px-5 py-6 sm:px-8">
-        {loading && <p>Loading profile...</p>}
-        {error && <p role="alert">{error}</p>}
+        {isLoading && <p>Loading profile...</p>}
+        {isError && <p role="alert">Could not load your profile.</p>}
 
         {user && (
           <>
-            {/* Header banner */}
-           {/* Header banner + stats */}
-          <section className="relative isolate overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-indigo-50 to-violet-100">
-            <svg
-              aria-hidden
-              viewBox="0 0 600 200"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-3/5 text-white/50"
-            >
-              <path d="M0 200 C150 120 250 220 400 130 S560 40 600 60 V200 Z" fill="currentColor" />
-            </svg>
+            {/* Header banner + stats */}
+            <section className="relative isolate overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-indigo-50 to-violet-100">
+              <svg
+                aria-hidden
+                viewBox="0 0 600 200"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-3/5 text-white/50"
+              >
+                <path d="M0 200 C150 120 250 220 400 130 S560 40 600 60 V200 Z" fill="currentColor" />
+              </svg>
 
-            <div className="flex flex-col items-center gap-6 p-6 sm:flex-row sm:p-8">
-              <img
-                src={user.pathToProfileImage || "/profile.png"}
-                alt={`${fullName}'s profile`}
-                className="h-32 w-32 shrink-0 rounded-full border-4 border-white object-cover shadow-lg ring-1 ring-indigo-200"
-              />
+              <div className="flex flex-col items-center gap-6 p-6 sm:flex-row sm:p-8">
+                <img
+                  src={user.pathToProfileImage || "/profile.png"}
+                  alt={`${fullName}'s profile`}
+                  className="h-32 w-32 shrink-0 rounded-full border-4 border-white object-cover shadow-lg ring-1 ring-indigo-200"
+                />
 
-              <div className="flex-1 text-center sm:text-left">
-                <h1 className="text-3xl font-extrabold tracking-tight text-indigo-950 sm:text-4xl">
-                  {fullName}
-                </h1>
-                {user.username && (
-                  <span className="mt-2 inline-block rounded-lg bg-white/70 px-3 py-1 text-sm font-semibold text-indigo-900">
-                    @{user.username}
-                  </span>
-                )}
-                <p className="mt-3 flex items-center justify-center gap-2 text-sm font-medium text-indigo-900 sm:justify-start">
-                  <Icon name="calendar" className="h-4 w-4" />
-                  Member since {formatDate(user.joinDate)}
-                </p>
+                <div className="flex-1 text-center sm:text-left">
+                  <h1 className="text-3xl font-extrabold tracking-tight text-indigo-950 sm:text-4xl">
+                    {fullName}
+                  </h1>
+                  {user.firstName && (
+                    <span className="mt-2 inline-block rounded-lg bg-white/70 px-3 py-1 text-sm font-semibold text-indigo-900">
+                      @{user.lastName?.toLowerCase() || "user"}
+                    </span>
+                  )}
+                  <p className="mt-3 flex items-center justify-center gap-2 text-sm font-medium text-indigo-900 sm:justify-start">
+                    <Icon name="calendar" className="h-4 w-4" />
+                    Member since {formatDate(user.joinDate)}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => goToTab("edit")}
+                  className="flex items-center gap-2 rounded-xl border border-indigo-400 bg-white/70 px-6 py-2.5 font-semibold text-indigo-950 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <Icon name="pencil" className="h-4 w-4" />
+                  Edit Profile
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => goToTab("edit")}
-                className="flex items-center gap-2 rounded-xl border border-indigo-400 bg-white/70 px-6 py-2.5 font-semibold text-indigo-950 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-              >
-                <Icon name="pencil" className="h-4 w-4" />
-                Edit Profile
-              </button>
-            </div>
-
-            <div className="grid divide-y divide-indigo-100 border-t border-indigo-100 bg-white/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              <Stat icon="globe" label="Native Language">
-                {user.nativeLanguage ?? EMPTY}
-              </Stat>
-              <Stat icon="target" label="Target Language">
-                {user.targetLanguage ?? EMPTY}
-                {user.levelTargetLanguage && (
-                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                    {user.levelTargetLanguage}
-                  </span>
-                )}
-              </Stat>
-              <Stat icon="layers" label="Topics">
-                {topics.length}
-              </Stat>
-            </div>
-          </section>
+              <div className="grid divide-y divide-indigo-100 border-t border-indigo-100 bg-white/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                <Stat icon="globe" label="Native Language">
+                  {user.nativeLanguage ?? EMPTY}
+                </Stat>
+                <Stat icon="target" label="Target Language">
+                  {user.targetLanguage ?? EMPTY}
+                  {user.levelTargetLanguage && (
+                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                      {user.levelTargetLanguage}
+                    </span>
+                  )}
+                </Stat>
+                <Stat icon="layers" label="Topics">
+                  {topics.length > 0 ? (
+                    <ul className="flex flex-wrap gap-2">
+                      {topics.map((topic) => (
+                        <li
+                          key={topic}
+                          className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700"
+                        >
+                          {topic}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span className="text-sm font-normal text-slate-500">No topics selected</span>
+                  )}
+                </Stat>
+              </div>
+            </section>
 
             {/* Tabs */}
             <nav className="flex gap-6 border-b border-indigo-100" role="tablist">
@@ -238,8 +246,29 @@ const canSubmitPassword = passwords.old !== "" && pwRules.every((r) => r.ok);
                     <InfoRow icon="calendar" label="Date of Birth" value={formatDate(user.dateOfBirth)} />
                     <InfoRow icon="flag" label="Nationality" value={user.nationality ?? EMPTY} />
                     <InfoRow icon="phone" label="Phone Number" value={user.phoneNumber ?? EMPTY} />
-                    <InfoRow icon="target" label="Interest (Mask)" hint value={user.interest} />
                   </div>
+                </section>
+
+                <section className={`${card} p-5`}>
+                  <CardHeader
+                    icon="target"
+                    title="Interests"
+                    subtitle="Used to match you with similar people."
+                  />
+                  {userInterests.length > 0 ? (
+                    <ul className="mt-4 flex flex-wrap gap-2">
+                      {userInterests.map((i) => (
+                        <li
+                          key={i.id}
+                          className="rounded-full bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700"
+                        >
+                          {i.name}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-4 text-sm text-slate-500">No interests selected yet.</p>
+                  )}
                 </section>
 
                 <section className={`${card} p-5`}>
@@ -275,61 +304,73 @@ const canSubmitPassword = passwords.old !== "" && pwRules.every((r) => r.ok);
 
             {/* Password tab */}
             {tab === "password" && (
-            <section className={`${card} p-5`}>
-              <CardHeader
-                icon="lock"
-                title="Change Password"
-                subtitle="Update your password to keep your account secure."
-              />
-            <div className="mt-5 grid items-start gap-8 lg:grid-cols-2">
-              {/* Rules */}
-              <div className="rounded-2xl bg-indigo-50/60 p-5">
-                <p className="text-sm font-bold text-indigo-950">Your new password must have:</p>
-                <ul className="mt-3 space-y-2">
-                  {pwRules.map((rule) => (
-                    <li
-                      key={rule.label}
-                      className={`flex items-center gap-2 text-sm font-medium transition ${
-                        rule.ok ? "text-green-600" : "text-slate-500"
-                      }`}
+              <section className={`${card} p-5`}>
+                <CardHeader
+                  icon="lock"
+                  title="Change Password"
+                  subtitle="Update your password to keep your account secure."
+                />
+                <div className="mt-5 grid items-start gap-8 lg:grid-cols-2">
+                  <div className="rounded-2xl bg-indigo-50/60 p-5">
+                    <p className="text-sm font-bold text-indigo-950">Your new password must have:</p>
+                    <ul className="mt-3 space-y-2">
+                      {pwRules.map((rule) => (
+                        <li
+                          key={rule.label}
+                          className={`flex items-center gap-2 text-sm font-medium transition ${
+                            rule.ok ? "text-green-600" : "text-slate-500"
+                          }`}
+                        >
+                          <span aria-hidden className="w-4 text-center font-bold">
+                            {rule.ok ? "✓" : "•"}
+                          </span>
+                          {rule.label}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="space-y-3">
+                    <PasswordField label="Old Password" value={passwords.old} onChange={setPw("old")} />
+                    <PasswordField label="New Password" value={passwords.new} onChange={setPw("new")} />
+                    <PasswordField label="Confirm Password" value={passwords.confirm} onChange={setPw("confirm")} />
+
+                    {pwStatus && (
+                      <p
+                        role={pwStatus.type === "error" ? "alert" : "status"}
+                        className={pwStatus.type === "error" ? "text-sm text-red-600" : "text-sm text-green-600"}
+                      >
+                        {pwStatus.message}
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleUpdatePassword}
+                      disabled={pwSaving || !canSubmitPassword}
+                      className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <span aria-hidden className="w-4 text-center font-bold">
-                        {rule.ok ? "✓" : "•"}
-                      </span>
-                      {rule.label}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                      <Icon name="lock" className="h-4 w-4" />
+                      {pwSaving ? "Updating..." : "Update Password"}
+                    </button>
+                  </div>
+                </div>
+              </section>
 
-      
-            <div className="space-y-3">
-              <PasswordField label="Old Password" value={passwords.old} onChange={setPw("old")} />
-              <PasswordField label="New Password" value={passwords.new} onChange={setPw("new")} />
-              <PasswordField label="Confirm Password" value={passwords.confirm} onChange={setPw("confirm")} />
-
-              {pwStatus && (
-                <p
-                  role={pwStatus.type === "error" ? "alert" : "status"}
-                  className={pwStatus.type === "error" ? "text-sm text-red-600" : "text-sm text-green-600"}
+              // interests tab
+            )}
+            {tab === "interests" && (
+              <section className={`${card} p-5`}>
+                <button
+                  type="button"
+                  onClick={() => editInterests()}
+                  className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {pwStatus.message}
-                </p>
-              )}
-
-              <button
-                type="button"
-                onClick={handleUpdatePassword}
-                disabled={pwSaving || !canSubmitPassword}
-                className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Icon name="lock" className="h-4 w-4" />
-                {pwSaving ? "Updating..." : "Update Password"}
-              </button>
-            </div>
-          </div>
-        </section>
-        )}
+                  <Icon name="star" className="h-4 w-4" />
+                  Edit Interests
+                </button>
+              </section>
+            )}
           </>
         )}
       </main>

@@ -4,8 +4,6 @@ RESET = \033[0m
 
 COMPOSE_FILE = ./devops/docker/docker-compose.yml
 DOCKER_COMPOSE = docker compose -f $(COMPOSE_FILE)
-DEV_COMPOSE_FILE = ./devops/docker/docker-compose.dev.yml
-DOCKER_COMPOSE_DEV = $(DOCKER_COMPOSE) -f $(DEV_COMPOSE_FILE)
 
 help:
 	@echo "Available commands:"

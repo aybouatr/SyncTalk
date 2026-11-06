@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar/LandingPageNavbar";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";
+import { fetchInterests } from "../../services/Interesting";
 
 // Shape of one item returned by GET /api/Interest/GetAllInterests
 type ApiInterest = {
@@ -19,9 +20,7 @@ type InterestStyle = {
   softBg: string;
 };
 
-const API_URL = "/api/Interest/GetAllInterests";
 const MAX_INTERESTS = 5; // the user can choose up to 5 interests
-
 // The database has no colors, so we keep the old design colors by interest name.
 // Every Tailwind class is written as a full string so it is not removed in production.
 const STYLE_BY_NAME: Record<string, InterestStyle> = {
@@ -45,7 +44,6 @@ const FALLBACK_STYLE: InterestStyle = {
   activeBg: "bg-slate-500",
   softBg: "bg-slate-50",
 };
-
 const FALLBACK_ICON = "🎯"; // used when the database icon is empty (for example Football)
 
 // Turns the saved total back into the list of extra numbers, for example 258 -> [2, 256]
@@ -93,13 +91,11 @@ export default function Interests() {
   // Fetch interests from the database
   useEffect(() => {
     const controller = new AbortController();
-
     async function loadInterests() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(API_URL, { signal: controller.signal });
-        if (!res.ok) throw new Error(`Server error ${res.status}`);
+        const res = await fetchInterests();
         const json: ApiInterest[] = await res.json();
         setInterests(json);
       } catch (err) {
@@ -109,7 +105,6 @@ export default function Interests() {
         if (!controller.signal.aborted) setLoading(false);
       }
     }
-
     loadInterests();
     return () => controller.abort();
   }, [reloadKey]);
