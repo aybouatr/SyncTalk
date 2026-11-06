@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar/LandingPageNavbar";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";
-import { fetchInterests } from "../../services/Interesting";
+// import { fetchInterests } from "../../services/Interesting";
 
 // Shape of one item returned by GET /api/Interest/GetAllInterests
 type ApiInterest = {
@@ -95,7 +95,7 @@ export default function Interests() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetchInterests();
+        const res = await fetch("api/Interest/GetAllInterests", { signal: controller.signal });
         const json: ApiInterest[] = await res.json();
         setInterests(json);
       } catch (err) {
@@ -108,7 +108,7 @@ export default function Interests() {
     loadInterests();
     return () => controller.abort();
   }, [reloadKey]);
-
+  console.log("interests", interests);
   // The chosen interest objects. Saved numbers that are not in the list are ignored.
   const selectedInterests = interests.filter((i) =>
     selected.includes(i.valueToExtractInterests)

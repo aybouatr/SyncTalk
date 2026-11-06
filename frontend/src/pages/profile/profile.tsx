@@ -301,7 +301,7 @@ function Profile() {
                 </section>
               </div>
             )}
-
+            
             {/* Password tab */}
             {tab === "password" && (
               <section className={`${card} p-5`}>

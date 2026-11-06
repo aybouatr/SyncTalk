@@ -318,7 +318,7 @@ export default function Interests() {
 
   const save = useMutation({
     mutationFn: async (interest: number) => {
-      const res = await fetch("/api/interests", { // check the real URL and method
+      const res = await fetch("api/Interest/GetAllInterests", { // check the real URL and method
         method: "POST",
         headers: {
           "Content-Type": "application/json",
