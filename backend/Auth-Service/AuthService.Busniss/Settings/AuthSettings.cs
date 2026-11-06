@@ -9,6 +9,12 @@ namespace AuthService.Busniss.Settings
         public static string KeyId = string.Empty;
         public static string ProfileServiceBaseUrl = string.Empty;
         public static string GoogleClientId = string.Empty;
+        public static string EmailHost = string.Empty;
+        public static int EmailPort;
+        public static string EmailUsername = string.Empty;
+        public static string EmailPassword = string.Empty;
+        public static string EmailFrom = string.Empty;
+        public static string EmailFromName = "EffortLessLanguage";
         public static int AccessTokenMinutes;
         public static int RefreshTokenDays;
     }

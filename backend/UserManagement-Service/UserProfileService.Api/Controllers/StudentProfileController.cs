@@ -62,8 +62,6 @@ public class StudentController : ControllerBase
     }
 
 
-   
-
 
     private void UpdateDataInClass(StudentService existingStudent, StudentUpdateDTO student)
     {

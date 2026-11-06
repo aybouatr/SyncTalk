@@ -107,3 +107,10 @@
 /home/pc/prooo/backend/Auth-Service/AuthService.Api/obj/Debug/net8.0/AuthService.Api.pdb
 /home/pc/prooo/backend/Auth-Service/AuthService.Api/obj/Debug/net8.0/AuthService.Api.genruntimeconfig.cache
 /home/pc/prooo/backend/Auth-Service/AuthService.Api/obj/Debug/net8.0/ref/AuthService.Api.dll
+/home/pc/prooo/backend/Auth-Service/AuthService.Api/bin/Debug/net8.0/BouncyCastle.Cryptography.dll
+/home/pc/prooo/backend/Auth-Service/AuthService.Api/bin/Debug/net8.0/MailKit.dll
+/home/pc/prooo/backend/Auth-Service/AuthService.Api/bin/Debug/net8.0/Microsoft.Bcl.Cryptography.dll
+/home/pc/prooo/backend/Auth-Service/AuthService.Api/bin/Debug/net8.0/MimeKit.dll
+/home/pc/prooo/backend/Auth-Service/AuthService.Api/bin/Debug/net8.0/System.Formats.Asn1.dll
+/home/pc/prooo/backend/Auth-Service/AuthService.Api/bin/Debug/net8.0/System.Security.Cryptography.Pkcs.dll
+/home/pc/prooo/backend/Auth-Service/AuthService.Api/bin/Debug/net8.0/runtimes/win/lib/net8.0/System.Security.Cryptography.Pkcs.dll

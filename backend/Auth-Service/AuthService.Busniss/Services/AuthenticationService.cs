@@ -10,6 +10,9 @@ using AuthService.Data.DTOs;
 using AuthService.Data.Entities;
 using Microsoft.IdentityModel.Tokens;
 using Google.Apis.Auth;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using MimeKit;
 
 namespace AuthService.Busniss.Services
 {
@@ -48,7 +51,8 @@ namespace AuthService.Busniss.Services
             return new RegistrationResponse(pending.Student.Id, profileId);
         }
 
-        public static async Task<TokenResponse?> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
+
+         public static async Task<TokenResponse?> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
         {
             AuthStudentDTO? student = await AuthStudent.FindByEmailAsync(NormalizeEmail(request.Email), cancellationToken);
 
@@ -58,6 +62,98 @@ namespace AuthService.Busniss.Services
             }
 
             return await IssueTokensAsync(student, null, cancellationToken);
+        }
+
+
+
+        private static async Task SendVerificationCodeAsync(string toEmail, string verificationCode,
+            CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(AuthSettings.EmailHost) ||
+                AuthSettings.EmailPort <= 0 ||
+                string.IsNullOrWhiteSpace(AuthSettings.EmailUsername) ||
+                string.IsNullOrWhiteSpace(AuthSettings.EmailPassword) ||
+                string.IsNullOrWhiteSpace(AuthSettings.EmailFrom))
+            {
+                throw new InvalidOperationException("EmailSettings are not configured.");
+            }
+
+            // Create email
+            var message = new MimeMessage();
+
+            message.From.Add(
+                new MailboxAddress(
+                    AuthSettings.EmailFromName,
+                    AuthSettings.EmailFrom
+                )
+            );
+
+            message.To.Add(MailboxAddress.Parse(toEmail));
+
+            message.Subject = "Your Verification Code";
+
+            message.Body = new TextPart("plain")
+            {
+                Text = $"""
+                    Hello,
+
+                    Your verification code is: {verificationCode}
+
+                    This code expires in 5 minutes.
+
+                    If you didn't request this code, ignore this email.
+
+                    EffortLessLanguage Team
+                    """
+            };
+
+            // Send email
+            using SmtpClient client = new SmtpClient();
+
+            await client.ConnectAsync(
+                AuthSettings.EmailHost,
+                AuthSettings.EmailPort,
+                SecureSocketOptions.StartTls,
+                cancellationToken
+            );
+
+            await client.AuthenticateAsync(
+                AuthSettings.EmailUsername,
+                AuthSettings.EmailPassword,
+                cancellationToken
+            );
+
+            await client.SendAsync(message, cancellationToken);
+
+            await client.DisconnectAsync(true, cancellationToken);
+        }
+
+        private static string GenerateNumber()
+        {
+            return RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+        }
+
+
+        public static async Task ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken cancellationToken = default)
+        {
+            string verificationCode = GenerateNumber();
+            AuthStudentDTO? student = await AuthStudent.FindByEmailAsync(NormalizeEmail(request.Email), cancellationToken);
+            if (student == null || !student.RegistrationCompleted)
+            {
+                return;
+            }
+
+            await AuthStudent.StoreVerificationCodeAsync(student.Id, HashToken(verificationCode),
+                DateTime.UtcNow.AddMinutes(5), cancellationToken);
+            try
+            {
+                await SendVerificationCodeAsync(student.Gmail, verificationCode, cancellationToken);
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                throw new RegistrationException(503, "The verification email could not be sent. Try again later.");
+            }
+
         }
 
         public static async Task<TokenResponse?> RefreshAsync(RefreshRequest request, CancellationToken cancellationToken = default)
@@ -345,7 +441,20 @@ namespace AuthService.Busniss.Services
             }
         }
 
+        public static async Task<bool> ValdidCodeVerification(ValdidCodeVerificationDTOs? VerCode,CancellationToken cancellationToken)
+        {
+            if (VerCode == null || Encoding.UTF8.GetByteCount(VerCode.PassWord) > 72)
+            {
+                return false;
+            }
 
+            string passwordHash = BCrypt.Net.BCrypt.HashPassword(VerCode.PassWord);
+            string codeHash = HashToken(VerCode.VerivecationCode);
+            ValdidCodeVerificationDTOs verification = new ValdidCodeVerificationDTOs(
+                codeHash, passwordHash, NormalizeEmail(VerCode.Email));
+
+            return await AuthStudent.VerifyCodeChangePassWordAsync(verification, passwordHash, cancellationToken);
+        }
         public static Task<long?> FindIDByEmailAsync(string email, CancellationToken cancellationToken = default)
         {
             return AuthStudent.GetIDStudentByEmailAsync(email, cancellationToken);
