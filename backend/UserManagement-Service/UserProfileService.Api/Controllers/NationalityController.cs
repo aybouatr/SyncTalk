@@ -13,13 +13,13 @@ namespace NationalityController.Api.Controllers
 
         [HttpGet("GetAllNationalities")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public IActionResult GetAllNationalities()
         {
             var nationalities = nationalitY.GetAllNationalities();
             if (nationalities == null || nationalities.Count == 0)
             {
-                return NotFound(); 
+                return NoContent(); 
             }
             return Ok(nationalities);
         }

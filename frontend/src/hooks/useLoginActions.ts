@@ -4,6 +4,24 @@ import type { AlertState, SocialProvider } from "../types/auth";
 import { loginUser } from "../services/loginService";
 import { setTokens } from "../services/authStorage";
 
+
+async function ForgotPassword(email: string): Promise<void> {
+   const res = await fetch("/api/auth/forgot-password",{
+         method:"POST",
+         headers: {
+            "Contant-type":"application/json"
+         },
+         body:JSON.stringify({email})
+        });
+        if (!res.ok)
+        {
+          console.log("======================>: ", res);
+          const data = await res.json();
+          console.log("======================>: ", data);
+          throw new Error("abaaaaaaaaaaaaaaaah");
+        }
+   }
+
 export function useLoginActions() {
   const navigate = useNavigate();
   const [notice, setNotice] = useState<AlertState>(null);
@@ -54,19 +72,31 @@ export function useLoginActions() {
     }, 1000);
   }, []);
 
-  const forgotPassword = useCallback(() => {
+  const forgotPassword = useCallback(async () => {
     if (!email) {
-      setNotice({
-        kind: "warning",
-        text: "Enter your email first, then click Forgot Password.",
-      });
-      return;
+        setNotice({
+            kind: "warning",
+            text: "Enter your email first.",
+        });
+        return;
     }
+    try {
+        await ForgotPassword(email);
+        setNotice({
+            kind: "success",
+            text: "Password reset instructions sent to your email.",
+        });
+        // setTimeout(() => {
+        //     setNotice(null);
+        // }, 5000);
 
-    setNotice({
-      kind: "success",
-      text: "Password reset instructions sent to your email.",
-    });
+    } catch (error) {
+        setNotice({
+            kind: "warning",
+            text: "Something went wrong.",
+        });
+          navigate("/forgot-password", { state: { email } });
+    }
   }, [email]);
 
   return {

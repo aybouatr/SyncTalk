@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import Navbar from "../../components/Navbar";
 // import type { UserProfile } from "../../types/user";
 import { useUserData } from "../../services/student.Api"; // use your real file path
@@ -7,7 +6,7 @@ import changePassword from "../../services/ChangePassword";
 import EditProfileForm from "./EditProfileForm";
 import useInterests from "../../services/interestsQuery";
 // import {useNavigate} from "react-router-dom";
-import editInterests from "./EditIntersting";
+import EditInterests from "./EditIntersting";
 
 import {
   CardHeader,
@@ -26,7 +25,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "calendar" },
   { id: "edit", label: "Edit Profile", icon: "pencil" },
   { id: "password", label: "Change Password", icon: "lock" },
-  { id: "edit", label: "Interests", icon: "star" },
+  { id: "interests", label: "Interests", icon: "star" },
 ];
 
 function Stat({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
@@ -45,9 +44,8 @@ function Stat({ icon, label, children }: { icon: string; label: string; children
 
 function Profile() {
   // const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { data: user, isLoading, isError } = useUserData();
-  const { data: allInterests = [] } = useInterests();
+  const { data: user, isLoading, isError, refetch } = useUserData();
+  const { data: allInterests = [], isLoading: isInterestsLoading, isError: isInterestsError } = useInterests();
 
   const [tab, setTab] = useState<Tab>("overview");
   const [notice, setNotice] = useState<string | null>(null);
@@ -66,7 +64,7 @@ function Profile() {
   // Called by the form after the server saved the data.
   // We put the new data in the cache, so every component using useUserData() updates.
  async function handleProfileSaved() {
-    await queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+    refetch();
     setTab("overview");
     setNotice("Profile updated.");
 }
@@ -94,10 +92,12 @@ function Profile() {
     .map((t) => t.trim())
     .filter(Boolean);
 
+
   // Decode the mask: keep only the interests whose bit is set
   const userInterests = allInterests.filter(
     (i) => ((user?.interest ?? 0) & i.valueToExtractInterests) !== 0
   );
+
 
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "New user";
 
@@ -116,8 +116,8 @@ function Profile() {
     <>
       <Navbar />
       <main className="mx-auto max-w-6xl space-y-4 px-5 py-6 sm:px-8">
-        {isLoading && <p>Loading profile...</p>}
-        {isError && <p role="alert">Could not load your profile.</p>}
+        {isLoading || isInterestsLoading && <p>Loading profile...</p>}
+        {isError || isInterestsError && <p role="alert">Could not load your profile.</p>}
 
         {user && (
           <>
@@ -361,14 +361,7 @@ function Profile() {
             )}
             {tab === "interests" && (
               <section className={`${card} p-5`}>
-                <button
-                  type="button"
-                  onClick={() => editInterests()}
-                  className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Icon name="star" className="h-4 w-4" />
-                  Edit Interests
-                </button>
+                <EditInterests />
               </section>
             )}
           </>

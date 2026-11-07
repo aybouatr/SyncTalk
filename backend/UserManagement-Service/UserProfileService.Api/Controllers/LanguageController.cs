@@ -11,13 +11,14 @@ namespace StudentProfileService.Api.Controllers
         [HttpGet("GetAllLanguages")]
         [ProducesResponseType(typeof(List<LanguageDTO>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public IActionResult GetAllLanguages()
         {
             List<LanguageDTO> languages = LanguageService.GetAllLanguages();
 
             if (languages.Count == 0)
             {
-                return NotFound();
+                return NoContent();
             }
 
             return Ok(languages);

@@ -19,7 +19,7 @@ namespace DataAccesLayer
                 string query = @"
                                     SELECT *
                                     FROM ""interests""
-                                    WHERE interest = @name;
+                                    WHERE interest_name = @name;
                                 ";
 
 
@@ -40,10 +40,20 @@ namespace DataAccesLayer
                             string InterestName = reader.GetString(
                                 reader.GetOrdinal("interest_name"));
 
+                            string? description = reader.IsDBNull(reader.GetOrdinal("description"))
+                                ? null
+                                : reader.GetString(reader.GetOrdinal("description"));
+
+                            string? icon = reader.IsDBNull(reader.GetOrdinal("icon"))
+                                ? null
+                                : reader.GetString(reader.GetOrdinal("icon"));
+
                             Interest = new InterestsDTO(
                                 InterestID,
                                 value_to_extract,
-                                InterestName
+                                InterestName,
+                                description,
+                                icon
                                 );
 
                             return true;
@@ -84,10 +94,20 @@ namespace DataAccesLayer
                             string interestName = reader.GetString(
                                 reader.GetOrdinal("interest_name"));
 
+                            string? description = reader.IsDBNull(reader.GetOrdinal("description"))
+                                ? null
+                                : reader.GetString(reader.GetOrdinal("description"));
+
+                            string? icon = reader.IsDBNull(reader.GetOrdinal("icon"))
+                                ? null
+                                : reader.GetString(reader.GetOrdinal("icon"));
+
                             InterestsDTO Interest = new InterestsDTO(
                                 interestID,
                                 value_to_extract,
-                                interestName
+                                interestName,
+                                description,
+                                icon
                                 );
 
                             interests.Add(Interest);

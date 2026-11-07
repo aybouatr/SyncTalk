@@ -1,34 +1,17 @@
 import type { UpdateProfileRequest, UserProfile } from "../types/user";
 import { getAccessToken } from "./authStorage";
 
-// const accessToken = "mock-userprofile-token-123"; // Mock access token for testing
-const accessToken = getAccessToken();
-
 async function readError(response: Response, fallback: string): Promise<string> {
   const data = await response.json().catch(() => null);
   return data?.message || fallback;
 }
 
-export async function fetchUserProfile(): Promise<UserProfile> {
-  const res = await fetch('/api/Student/me', {
-    method: 'GET',
-    headers: {
-      'Authorization': `Bearer ${getAccessToken()}`,
-    },
-  });
-
-  if (!res.ok) {
-    throw new Error('Network response was not ok');
-  }
-  return res.json();
-}
-
-export async function updateProfile(data: UpdateProfileRequest): Promise<UserProfile> {
-  const response = await fetch('/api/Student/UpdateStudent', {
+export async function updateProfile(data: UpdateProfileRequest, id: number = 0): Promise<UserProfile> {
+  const response = await fetch(`/api/Student/UpdateStudent?id=${id}`, {
     method: 'PUT',
     headers: {
       "Content-Type": "application/json",
-      'Authorization': `Bearer ${accessToken}`,
+      "Authorization": `Bearer ${getAccessToken()}`,
     },
     body: JSON.stringify(data),
   });
@@ -36,5 +19,5 @@ export async function updateProfile(data: UpdateProfileRequest): Promise<UserPro
   if (!response.ok) {
     throw new Error(await readError(response, "Failed to update profile"));
   }
-  return response.json();
+  return await response.json();
 }

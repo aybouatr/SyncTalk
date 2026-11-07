@@ -5,7 +5,7 @@ export type AlertState = {
   text: string;
 } | null;
 
-export type SocialProvider = "Google" | "Facebook";
+export type SocialProvider = "Google";
 
 export type LoginCredentials = {
   email: string;

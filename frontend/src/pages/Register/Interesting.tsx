@@ -1,17 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Navbar from "../../components/Navbar/LandingPageNavbar";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";
+import useInterests from "../../services/interestsQuery";
 // import { fetchInterests } from "../../services/Interesting";
-
-// Shape of one item returned by GET /api/Interest/GetAllInterests
-type ApiInterest = {
-  id: number;
-  name: string;
-  valueToExtractInterests: number;
-  description: string;
-  icon: string;
-};
 
 type InterestStyle = {
   titleColor: string;
@@ -76,11 +68,12 @@ function CheckIcon({ className = "" }: { className?: string }) {
 export default function Interests() {
   const navigate = useNavigate();
   const { data, updateData } = useRegisterData();
-
-  const [interests, setInterests] = useState<ApiInterest[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0); // change it to fetch again
+  const {
+    data: interests = [],
+    isLoading: loading,
+    isError,
+    refetch,
+  } = useInterests();
 
   // The extra numbers (valueToExtractInterests) of the chosen interests, at most MAX_INTERESTS.
   // We restore them from the saved total, so the cards are selected again when the user comes back.
@@ -88,27 +81,6 @@ export default function Interests() {
     splitTotal(data.interest ?? 0).slice(0, MAX_INTERESTS)
   );
 
-  // Fetch interests from the database
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadInterests() {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await fetch("api/Interest/GetAllInterests", { signal: controller.signal });
-        const json: ApiInterest[] = await res.json();
-        setInterests(json);
-      } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setError("We could not load the interests. Please try again.");
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }
-    loadInterests();
-    return () => controller.abort();
-  }, [reloadKey]);
-  console.log("interests", interests);
   // The chosen interest objects. Saved numbers that are not in the list are ignored.
   const selectedInterests = interests.filter((i) =>
     selected.includes(i.valueToExtractInterests)
@@ -164,12 +136,14 @@ export default function Interests() {
           </p>
         )}
 
-        {error && (
+        {isError && (
           <div className="mt-10 text-center" role="alert">
-            <p className="text-sm text-rose-600">{error}</p>
+            <p className="text-sm text-rose-600">
+              We could not load the interests. Please try again.
+            </p>
             <button
               type="button"
-              onClick={() => setReloadKey((k) => k + 1)}
+              onClick={() => refetch()}
               className="mt-3 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               Try again
@@ -177,7 +151,7 @@ export default function Interests() {
           </div>
         )}
 
-        {!loading && !error && (
+        {!loading && !isError && (
           <div
             role="group"
             aria-label="Interests"

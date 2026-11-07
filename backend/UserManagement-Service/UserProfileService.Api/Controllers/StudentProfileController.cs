@@ -44,6 +44,7 @@ public class StudentController : ControllerBase
     [Authorize(Roles = "Student")]
     [HttpGet("me")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public IActionResult GetCurrentStudent()
     {
        var userEmail = User.FindFirst(ClaimTypes.Email)?.Value;
@@ -61,8 +62,6 @@ public class StudentController : ControllerBase
     }
 
 
-   
-
 
     private void UpdateDataInClass(StudentService existingStudent, StudentUpdateDTO student)
     {
@@ -72,10 +71,22 @@ public class StudentController : ControllerBase
             throw new ArgumentNullException(nameof(existingStudent), "Existing student cannot be null.");
         }
 
-        existingStudent.JoinDate = student.JoinDate;
-        existingStudent.interst = student.Interest;
-        existingStudent.PathToProfileImage = student.PathToProfileImage;
-        existingStudent.PreferredTopicsToDiscuss = student.PreferredTopicsToDiscuss;
+        if (student.JoinDate.HasValue)
+        {
+            existingStudent.JoinDate = student.JoinDate.Value;
+        }
+        if (student.Interest.HasValue)
+        {
+            existingStudent.interst = student.Interest.Value;
+        }
+        if (student.PathToProfileImage is not null)
+        {
+            existingStudent.PathToProfileImage = student.PathToProfileImage;
+        }
+        if (student.PreferredTopicsToDiscuss is not null)
+        {
+            existingStudent.PreferredTopicsToDiscuss = student.PreferredTopicsToDiscuss;
+        }
         if (existingStudent.Persone == null)
         {
             throw new InvalidOperationException("Student person data is missing.");
@@ -97,26 +108,32 @@ public class StudentController : ControllerBase
             existingStudent.Persone.Nationality.Name = student.Nationality ?? existingStudent.Persone.Nationality.Name;
         }
 
-        if (!LevelLanguage.GetLevelLanguageByName(
-                student.LevelTargetLanguage,
-                out LevelLanguageDTO? level))
+        if (!string.IsNullOrWhiteSpace(student.LevelTargetLanguage) ||
+            !string.IsNullOrWhiteSpace(student.TargetLanguage))
         {
-            throw new InvalidOperationException(
-                $"Level language {student.LevelTargetLanguage} does not exist.");
-        }
+            string levelName = student.LevelTargetLanguage
+                ?? existingStudent.InfoTargetLanguage?.Level?.LevelName
+                ?? throw new InvalidOperationException("Level target language is required.");
+            string targetLanguageName = student.TargetLanguage
+                ?? existingStudent.InfoTargetLanguage?.Language?.Name
+                ?? throw new InvalidOperationException("Target language is required.");
 
-        if (!Language.GetLanguageByName(
-                student.TargetLanguage,
-                out LanguageDTO? targetLanguage))
-        {
-            throw new InvalidOperationException(
-                $"Target language {student.TargetLanguage} does not exist.");
-        }
+            if (!LevelLanguage.GetLevelLanguageByName(levelName, out LevelLanguageDTO? level))
+            {
+                throw new InvalidOperationException($"Level language {levelName} does not exist.");
+            }
 
-        existingStudent.InfoTargetLanguage = new InfoTargetLanguageDTO(
-            existingStudent.InfoTargetLanguage?.Id ?? 0,
-            level,
-            targetLanguage);
+            if (!Language.GetLanguageByName(targetLanguageName, out LanguageDTO? targetLanguage))
+            {
+                throw new InvalidOperationException($"Target language {targetLanguageName} does not exist.");
+            }
+
+            existingStudent.InfoTargetLanguage = new InfoTargetLanguageDTO(
+                existingStudent.InfoTargetLanguage?.Id
+                    ?? throw new InvalidOperationException("Student target language data is missing."),
+                level,
+                targetLanguage);
+        }
 
     }
 
@@ -128,6 +145,11 @@ public class StudentController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public IActionResult UpdateStudent(long id, [FromBody] StudentUpdateDTO student)
     {
+        if (id <= 0 || student == null)
+        {
+            return BadRequest("Invalid student update request.");
+        }
+
         if (!StudentAccess.CanAccess(User, id))
         {
              return StatusCode(StatusCodes.Status403Forbidden);
@@ -138,8 +160,6 @@ public class StudentController : ControllerBase
         {
             return NotFound($"Student with ID {id} not found.");
         }
-
-        existingStudent.JoinDate = student.JoinDate;
 
         if (existingStudent.Persone == null)
         {

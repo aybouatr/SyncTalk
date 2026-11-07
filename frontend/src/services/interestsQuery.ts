@@ -13,11 +13,7 @@ export type ApiInterest = {
 export default function useInterests() {
   return useQuery<ApiInterest[]>({
     queryKey: ["interests"],
+    queryFn: fetchInterests,
     staleTime: STALE_TIME,
-    queryFn: async () => {
-      const res = await fetchInterests();
-      if (!res.ok) throw new Error("Could not load interests.");
-      return res.json();
-    },
   });
 }

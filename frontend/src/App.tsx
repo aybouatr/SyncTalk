@@ -22,6 +22,7 @@ import Profile from "./pages/profile/profile";
 import Explore from "./pages/LandingPage/Explore";
 import { PrivacyPolicy,TermsOfService } from "./pages/PrivacyPolicy/PrivacyPolicy";
 import Contact from "./pages/Contact/Contact";
+import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 
 export const queryClient = new QueryClient();
 
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/interesting" element={<Interesting/>} />
             <Route path="/topics" element={<Topics />} />
             <Route path="/languagelevel" element={<LanguageLevel />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />  
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

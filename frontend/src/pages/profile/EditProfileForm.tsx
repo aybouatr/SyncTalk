@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { UpdateProfileRequest } from "../../types/user";
+import type { UpdateProfileRequest } from "../../types/user"; 
 import { updateProfile } from "../../services/profile";
 import { CardHeader, Icon, card } from "./HelpersFunction";
 import TopicsPicker from "./TopicsPicker";
@@ -108,7 +108,7 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
     };
 
     try {
-      await updateProfile(payload);
+      await updateProfile(payload, user.id);
       await onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
