@@ -1,0 +1,14 @@
+listening-port=3478
+tls-listening-port=5349
+external-ip=${PUBLIC_IP}
+realm=transcendence.local
+min-port=49152
+max-port=65535
+lt-cred-mech
+user=turnuser:turnpassword
+fingerprint
+log-file=stdout
+verbose
+no-cli
+no-tlsv1
+no-tlsv1_1

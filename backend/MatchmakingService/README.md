@@ -13,6 +13,7 @@ HTTP request → main.py → MatchmakingService → matching.py
 - `matching.py`: chooses compatible partners.
 - `sessions.py`: creates UUID sessions and reuses active sessions on retries.
 - `store.py`: keeps the queue and sessions in memory; reserves both participants atomically.
+- `signaling.py`: sends each match to the signaling service.
 
 ## Run
 
@@ -45,16 +46,24 @@ POST `/matches` accepts a profile supplied by the calling service:
 {"student_id":1,"target_language":"English","level_rank":2,"interests":["music"],"recent_partner_ids":[]}
 ```
 
-It returns `{"status":"waiting"}` until a compatible partner joins. Both users can
-then retrieve `{"status":"matched","session_id":"UUID","student_ids_":[1,2]}`.
-Pair order is not significant. Signaling can use the session ID as its room ID.
+It returns `{"status":"waiting"}` until a compatible partner joins, then
+`{"status":"matched"}`. Clients never receive the session or student IDs over HTTP.
+
+When POST `/matches` finds or reuses a match, the service posts
+`{"session_id":"UUID","student_ids_":[1,2]}` to
+`$SIGNALING_URL/internal/match-created` (default `http://signaling:8080`).
+Signaling uses the session ID as the room ID and sends it to both users in its
+`match-found` event. Pair order is not significant.
+
+If signaling cannot be reached or rejects the request, POST `/matches` returns 503.
+The session stays active, and repeating the POST sends the match again.
 
 Repeated requests preserve the queue timestamp or reuse the active session.
 Cancel before changing a waiting profile. Ending a session releases both users;
 joining another match requires a new request. GET requests only read status.
 
-Missing entries return 404, conflicting operations return 409, and invalid
-profiles return 422. Ending a session with a nonparticipant's ID returns 403.
+Missing entries return 404, conflicting operations return 409, invalid
+profiles return 422, and signaling failures return 503. Ending a session with a nonparticipant's ID returns 403.
 
 ## Limits
 

@@ -8,7 +8,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py matching.py sessions.py store.py ./
+COPY main.py matching.py sessions.py signaling.py store.py ./
 
 RUN useradd --system --no-create-home appuser
 USER appuser
