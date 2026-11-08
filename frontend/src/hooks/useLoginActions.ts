@@ -55,19 +55,8 @@ export function useLoginActions() {
   }, []);
 
   const forgotPassword = useCallback(() => {
-    if (!email) {
-      setNotice({
-        kind: "warning",
-        text: "Enter your email first, then click Forgot Password.",
-      });
-      return;
-    }
-
-    setNotice({
-      kind: "success",
-      text: "Password reset instructions sent to your email.",
-    });
-  }, [email]);
+    navigate("/forgot-password");
+  }, [navigate]);
 
   return {
     notice,

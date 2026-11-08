@@ -1,12 +1,11 @@
-async function ChangePassword(oldPassword: string, newPassword: string): Promise<void> {
-  const accessToken = "mock-userprofile-token-123";
-  if (!accessToken) {
-    console.error("Access token is missing. Please log in again.");
-    throw new Error("Access token is invalid, please try again.");
-  }
+import { getAccessToken } from "./authStorage";
 
-  const response = await fetch("/api/users/password", {
-    method: "PUT", // Changed to PUT
+async function ChangePassword(oldPassword: string, newPassword: string): Promise<void> {
+  // const accessToken = "mock-userprofile-token-123";
+  const accessToken = getAccessToken();
+
+  const response = await fetch("/api/auth/password", {
+    method: "PATCH", // Changed to PUT
     headers: {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${accessToken}`

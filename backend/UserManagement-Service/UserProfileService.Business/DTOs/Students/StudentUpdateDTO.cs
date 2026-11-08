@@ -5,8 +5,8 @@ namespace BusinessLogicLayer
 {
     public class StudentUpdateDTO
     {
-        public DateTime JoinDate { get; set; }
-        public long Interest { get; set; }
+        public DateTime? JoinDate { get; set; }
+        public long? Interest { get; set; }
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
         public DateTime? DateOfBirth { get; set; }
@@ -15,7 +15,7 @@ namespace BusinessLogicLayer
         public string? TargetLanguage { get; set; }
         public string? Nationality { get; set; }
         public string? PhoneNumber { get; set; }
-        public string PathToProfileImage { get; set; } = string.Empty;
+        public string? PathToProfileImage { get; set; }
         public string? PreferredTopicsToDiscuss { get; set; }
 
         public StudentUpdateDTO(StudentDTO student)

@@ -21,7 +21,7 @@ export async function registerUser(data: RegisterData): Promise<void> {
       try {
         const body = JSON.parse(text);
         const details = body?.errors ? Object.values(body.errors).flat().join(" ") : null;
-        message = body?.message ?? details ?? body?.title ?? message;
+        message = body?.message ?? body?.error ?? details ?? body?.title ?? message;
       } catch {
         if (text) message = text;
       }

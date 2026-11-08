@@ -15,7 +15,6 @@ const fetchRecentPartner = async (count: number = 1): Promise<partnerDTO[]> => {
 
 	
 	if (res.status === 204) {
-		console.log('No recent partners found bababababababababa');
 		return [];
 	}
 	const data = await res.json();
@@ -45,7 +44,6 @@ const fetchPartnerPage = async (page: number = 1, pageSize: number = 4): Promise
 	}
 
 	if (res.status === 204) {
-		console.log('No partners found for page: hahahahahahahahahahahahahahah');
 		return [];
 	}
 

@@ -32,7 +32,7 @@ export interface LastAiFeedback {
     };
 }
 
-async function fetchLastAiFeedback(): Promise<LastAiFeedback | null> {
+const fetchLastAiFeedback = async (): Promise<LastAiFeedback | null> => {
     const user: userDTO = await fetchUser();
     const studentId = user.id;
     const res = await fetch(`/api/Feedback/${studentId}`, {
@@ -46,16 +46,21 @@ async function fetchLastAiFeedback(): Promise<LastAiFeedback | null> {
     if (!res.ok) 
         throw new Error('Failed to fetch last AI feedback');
 
+    if (res.status === 204) {
+        console.log('No last AI feedback found for studentId:', studentId);
+        return null;
+    }
+
     const raw: { content: string } =  await res.json();
 
-    const feedback: LastAiFeedback = res.status === 204 ? null : JSON.parse(raw.content);
+    const feedback: LastAiFeedback =  JSON.parse(raw.content);
     return feedback;
 }
 
 export function useLastAiFeedback() {
     return useQuery<LastAiFeedback | null>({
         queryKey: ['lastAiFeedback'],
-        queryFn: () => fetchLastAiFeedback(),
+        queryFn: fetchLastAiFeedback,
         staleTime: STALE_TIME,
     });
 }

@@ -9,7 +9,11 @@ export async function loginUser(credentials: LoginCredentials): Promise<AuthToke
 
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(body?.message ?? "Could not sign you in.");
+    const message =
+      typeof body === "string"
+        ? body
+        : body?.message ?? body?.error ?? body?.title;
+    throw new Error(message ?? "Could not sign you in.");
   }
   if (response.status === 200) {
     console.log("login successful, response body is:", body);

@@ -470,7 +470,8 @@ export function ProgressView() {
     const {data : userData, isLoading: isLoadingUserData} = useUserData();
     const {data : lastAiFeedback, isLoading: isLoadingLastAiFeedback} = useLastAiFeedback();
     
-    if (isLoadingUserData || isLoadingLastAiFeedback) return <Loading/>
+    if (isLoadingUserData || isLoadingLastAiFeedback) return <Loading message="Loading progress..." />
+    if (!userData) return <p className="text-center text-red-500">Failed to load user data.</p>
 
     return (
         <main className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -485,5 +486,5 @@ export function ProgressView() {
             )}
             <NextActionsCard />
         </main>
-    )
+    );
 }

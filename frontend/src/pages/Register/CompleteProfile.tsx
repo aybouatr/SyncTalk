@@ -1,4 +1,3 @@
-
 import Navbar from "../../components/Navbar/LoginNavbar";
 import StepProgress from "../../components/Register/StepProgress";
 import { useNavigate } from "react-router-dom";
@@ -10,11 +9,11 @@ const SEX_OPTIONS: { value: Sex; label: string }[] = [
   { value: "male", label: "Male" },
 ];
 
-export default function CompleteProfile()
-{
-    const navigate = useNavigate();
-    const { data, updateData } = useRegisterData();
-    return (
+export default function CompleteProfile() {
+  const navigate = useNavigate();
+  const { data, updateData } = useRegisterData();
+
+  return (
     <>
       <Navbar />
       <main className="mx-auto w-full max-w-lg px-5 pt-28 pb-12 mt-4">
@@ -37,7 +36,6 @@ export default function CompleteProfile()
             updateData({
               firstName: String(formData.get("firstName")).trim(),
               lastName: String(formData.get("lastName")).trim(),
-              nickname: String(formData.get("nickname")).trim(),
               sex: formData.get("sex") as Sex,
             });
             navigate("/setyourprofile");
@@ -83,23 +81,7 @@ export default function CompleteProfile()
               Everyone uses their legal name on SyncTalk.
             </p>
           </fieldset>
-          <div className="space-y-2">
-            <label htmlFor="nickname" className="block text-sm font-semibold text-slate-800">
-              Nickname <span className="font-normal text-slate-400">(optional)</span>
-            </label>
-            <input
-              id="nickname"
-              name="nickname"
-              type="text"
-              autoComplete="nickname"
-              placeholder="Choose a nickname"
-              defaultValue={data.nickname}
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-            />
-            <p className="text-xs text-slate-500">
-              Choose how other people identify you.
-            </p>
-          </div>
+
           <fieldset className="space-y-2">
             <legend className="mb-2 text-sm font-semibold text-slate-800">Sex</legend>
             <div className="grid grid-cols-2 gap-3">
@@ -121,6 +103,7 @@ export default function CompleteProfile()
               ))}
             </div>
           </fieldset>
+
           <button
             type="submit"
             className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700"

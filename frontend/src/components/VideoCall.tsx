@@ -3,8 +3,10 @@ import { PhoneOff, UserRound } from 'lucide-react'
 import { getAccessToken } from '../services/authStorage'
 import { FindMatchedPartnerToPractice } from '../services/matchedPartnerAPI'
 import { disconnectSignaling, setCallHandlers, setLocalMediaStream } from '../services/webRtc-exchange'
+import { startRecordingLocalStream, stopRecordingLocalStream } from '../services/webRtc-exchange'
 import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
+import { uploadAudio } from '../services/audioUpload'
 
 interface VideoCallProps {
     matchRequest: MatchRequestDTO,
@@ -18,8 +20,7 @@ interface VideoPanelProps {
     isLocal?: boolean
 }
 
-const CALL_DURATION_MS = 7 * 60 * 1000
-// Each browser runs its own timer, so the partner may hang up slightly before this one does.
+const CALL_DURATION_MS = 1 * 60 * 1000
 const TIMER_DIFFERENCE_MS = 15 * 1000
 const TIME_UP_MESSAGE = "Time's up! Thanks for practicing."
 
@@ -38,7 +39,6 @@ function stopStream(stream: MediaStream) {
     stream.getTracks().forEach((track) => track.stop())
 }
 
-// A failure here only means the match is already gone, so there is nothing to show the user.
 function sendMatchmakingRequest(path: string, method: string, body?: object) {
     fetch(`/api/${path}`, {
         method: `${method}`,
@@ -59,7 +59,6 @@ function VideoPanel({ label, stream, placeholder, isLocal = false }: VideoPanelP
 
     return (
         <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-900">
-            {/* The local video is muted so users don't hear their own echo. */}
             <video
                 ref={videoRef}
                 autoPlay
@@ -108,19 +107,16 @@ export default function VideoCall({ matchRequest, onClose }: VideoCallProps) {
     const [endMessage, setEndMessage] = useState<string | null>(null)
     const [isMatched, setIsMatched] = useState(false)
     const [callEndsAt, setCallEndsAt] = useState<number | null>(null)
-
     const deadline = useRef<number | null>(null)
     const callTimer = useRef<number | undefined>(undefined)
     const hasFinished = useRef(false)
     const startPromise = useRef<Promise<void> | null>(null)
     const mediaStream = useRef<MediaStream | null>(null)
     const hasLeft = useRef(false)
-    // Tells the matchmaking service we are done: leaves the queue, or ends the session once matched.
     const releaseMatch = useRef<(() => void) | null>(null)
     const leaveTimer = useRef<number | undefined>(undefined)
 
     useEffect(() => {
-        // StrictMode unmounts and remounts right away, which must not end the call.
         window.clearTimeout(leaveTimer.current)
 
         const studentId = matchRequest.student_id
@@ -137,8 +133,20 @@ export default function VideoCall({ matchRequest, onClose }: VideoCallProps) {
             hasFinished.current = true
 
             window.clearTimeout(callTimer.current)
-            if (message) 
-                setEndMessage(message)
+
+            stopRecordingLocalStream().then((blob) => {
+                if (blob.size === 0) 
+                    return
+                if (blob.size > 0) 
+                    uploadAudio(blob, studentId).catch((error) => console.error('Audio upload failed:', error))
+
+                // const url = URL.createObjectURL(blob)
+                // const audio = new Audio(url)
+                // audio.onended = () => URL.revokeObjectURL(url)   // free the memory when done
+                // audio.play().catch((error) => console.error('Playback failed:', error))
+            })
+
+            if (message) setEndMessage(message)
             stopLocalMedia()
 
             if (releaseMatch.current) releaseMatch.current()
@@ -157,12 +165,13 @@ export default function VideoCall({ matchRequest, onClose }: VideoCallProps) {
         }
 
         function handleConnected() {
-            // This also runs after a brief network drop, so the timer must only start once.
-            if (deadline.current !== null || hasFinished.current) return
+            if (deadline.current !== null || hasFinished.current) 
+                return
 
             deadline.current = Date.now() + CALL_DURATION_MS
             setCallEndsAt(deadline.current)
             callTimer.current = window.setTimeout(handleTimeUp, CALL_DURATION_MS)
+            startRecordingLocalStream(mediaStream.current);
         }
 
         function handleCallEnded(reason: CallEndReason) {
@@ -172,7 +181,7 @@ export default function VideoCall({ matchRequest, onClose }: VideoCallProps) {
             if (reason === 'peer-left' && isAlmostOver) {
                 finishCall(TIME_UP_MESSAGE)
             } else {
-                finishCall(END_MESSAGES[reason] ?? 'The call ended unexpectedly.');
+                finishCall(END_MESSAGES[reason] ?? 'The call ended unexpectedly.')
             }
         }
 
@@ -198,9 +207,9 @@ export default function VideoCall({ matchRequest, onClose }: VideoCallProps) {
 
         async function start() {
             const stream = await openCamera()
-            if (!stream) return
+            if (!stream) 
+                return
 
-            // The user may have left during the permission prompt.
             if (hasLeft.current) {
                 stopStream(stream)
                 return
@@ -215,7 +224,6 @@ export default function VideoCall({ matchRequest, onClose }: VideoCallProps) {
 
         async function leaveCall() {
             hasLeft.current = true
-            // Waiting first means a match made by this request is still ended below.
             await startPromise.current
             finishCall(null)
             disconnectSignaling()

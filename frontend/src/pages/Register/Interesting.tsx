@@ -2,122 +2,51 @@ import { useState } from "react";
 import Navbar from "../../components/Navbar/LandingPageNavbar";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";
-import { interestIds } from "../../types/interestIds";
+import useInterests from "../../services/interestsQuery";
+// import { fetchInterests } from "../../services/Interesting";
 
-type Interest = {
-  id: string;
-  title: string;
-  description: string;
-  emoji: string;
+type InterestStyle = {
   titleColor: string;
   activeBorder: string;
   activeBg: string;
   softBg: string;
 };
 
+const MAX_INTERESTS = 5; // the user can choose up to 5 interests
+// The database has no colors, so we keep the old design colors by interest name.
 // Every Tailwind class is written as a full string so it is not removed in production.
-const INTERESTS: Interest[] = [
-  {
-    id: "swimming",
-    title: "Swimming",
-    description: "Meet people who love the water.",
-    emoji: "🏊",
-    titleColor: "text-sky-600",
-    activeBorder: "border-sky-500",
-    activeBg: "bg-sky-500",
-    softBg: "bg-sky-50",
-  },
-  {
-    id: "football",
-    title: "Football",
-    description: "Find teammates for a weekend match.",
-    emoji: "⚽",
-    titleColor: "text-green-600",
-    activeBorder: "border-green-500",
-    activeBg: "bg-green-500",
-    softBg: "bg-green-50",
-  },
-  {
-    id: "basketball",
-    title: "Basketball",
-    description: "Join pick-up games near you.",
-    emoji: "🏀",
-    titleColor: "text-orange-600",
-    activeBorder: "border-orange-500",
-    activeBg: "bg-orange-500",
-    softBg: "bg-orange-50",
-  },
-  {
-    id: "tennis",
-    title: "Tennis",
-    description: "Look for partners at your level.",
-    emoji: "🎾",
-    titleColor: "text-yellow-600",
-    activeBorder: "border-yellow-500",
-    activeBg: "bg-yellow-500",
-    softBg: "bg-yellow-50",
-  },
-  {
-    id: "running",
-    title: "Running",
-    description: "Join a group for morning runs.",
-    emoji: "🏃",
-    titleColor: "text-rose-600",
-    activeBorder: "border-rose-500",
-    activeBg: "bg-rose-500",
-    softBg: "bg-rose-50",
-  },
-  {
-    id: "cycling",
-    title: "Cycling",
-    description: "Ride together on weekend routes.",
-    emoji: "🚴",
-    titleColor: "text-teal-600",
-    activeBorder: "border-teal-500",
-    activeBg: "bg-teal-500",
-    softBg: "bg-teal-50",
-  },
-  {
-    id: "gym",
-    title: "Gym",
-    description: "Find a workout partner.",
-    emoji: "🏋️",
-    titleColor: "text-violet-600",
-    activeBorder: "border-violet-500",
-    activeBg: "bg-violet-500",
-    softBg: "bg-violet-50",
-  },
-  {
-    id: "yoga",
-    title: "Yoga",
-    description: "Stretch and relax with others.",
-    emoji: "🧘",
-    titleColor: "text-purple-600",
-    activeBorder: "border-purple-500",
-    activeBg: "bg-purple-500",
-    softBg: "bg-purple-50",
-  },
-  {
-    id: "padel",
-    title: "Padel",
-    description: "Make up a team of four.",
-    emoji: "🏓",
-    titleColor: "text-lime-600",
-    activeBorder: "border-lime-500",
-    activeBg: "bg-lime-500",
-    softBg: "bg-lime-50",
-  },
-  {
-    id: "hiking",
-    title: "Hiking",
-    description: "Explore trails with a group.",
-    emoji: "🥾",
-    titleColor: "text-emerald-600",
-    activeBorder: "border-emerald-500",
-    activeBg: "bg-emerald-500",
-    softBg: "bg-emerald-50",
-  },
-];
+const STYLE_BY_NAME: Record<string, InterestStyle> = {
+  "language exchange": { titleColor: "text-indigo-600", activeBorder: "border-indigo-500", activeBg: "bg-indigo-500", softBg: "bg-indigo-50" },
+  swimming: { titleColor: "text-sky-600", activeBorder: "border-sky-500", activeBg: "bg-sky-500", softBg: "bg-sky-50" },
+  football: { titleColor: "text-green-600", activeBorder: "border-green-500", activeBg: "bg-green-500", softBg: "bg-green-50" },
+  basketball: { titleColor: "text-orange-600", activeBorder: "border-orange-500", activeBg: "bg-orange-500", softBg: "bg-orange-50" },
+  tennis: { titleColor: "text-yellow-600", activeBorder: "border-yellow-500", activeBg: "bg-yellow-500", softBg: "bg-yellow-50" },
+  running: { titleColor: "text-rose-600", activeBorder: "border-rose-500", activeBg: "bg-rose-500", softBg: "bg-rose-50" },
+  cycling: { titleColor: "text-teal-600", activeBorder: "border-teal-500", activeBg: "bg-teal-500", softBg: "bg-teal-50" },
+  gym: { titleColor: "text-violet-600", activeBorder: "border-violet-500", activeBg: "bg-violet-500", softBg: "bg-violet-50" },
+  yoga: { titleColor: "text-purple-600", activeBorder: "border-purple-500", activeBg: "bg-purple-500", softBg: "bg-purple-50" },
+  padel: { titleColor: "text-lime-600", activeBorder: "border-lime-500", activeBg: "bg-lime-500", softBg: "bg-lime-50" },
+  hiking: { titleColor: "text-emerald-600", activeBorder: "border-emerald-500", activeBg: "bg-emerald-500", softBg: "bg-emerald-50" },
+};
+
+// Used when a new interest is added to the database and has no color here yet
+const FALLBACK_STYLE: InterestStyle = {
+  titleColor: "text-slate-600",
+  activeBorder: "border-slate-500",
+  activeBg: "bg-slate-500",
+  softBg: "bg-slate-50",
+};
+const FALLBACK_ICON = "🎯"; // used when the database icon is empty (for example Football)
+
+// Turns the saved total back into the list of extra numbers, for example 258 -> [2, 256]
+function splitTotal(total: number): number[] {
+  const values: number[] = [];
+  for (let bit = 0; bit < 31; bit++) {
+    const value = 1 << bit;
+    if ((total & value) !== 0) values.push(value);
+  }
+  return values;
+}
 
 function CheckIcon({ className = "" }: { className?: string }) {
   return (
@@ -139,25 +68,52 @@ function CheckIcon({ className = "" }: { className?: string }) {
 export default function Interests() {
   const navigate = useNavigate();
   const { data, updateData } = useRegisterData();
+  const {
+    data: interests = [],
+    isLoading: loading,
+    isError,
+    refetch,
+  } = useInterests();
 
-  // The backend accepts ONE interest (a single number), so we keep at most one id.
-  // slice(0, 1) also fixes old saved data that may contain several picks.
-  const [selected, setSelected] = useState<string[]>(
-    (data.interests ?? []).slice(0, 1)
+  // The extra numbers (valueToExtractInterests) of the chosen interests, at most MAX_INTERESTS.
+  // We restore them from the saved total, so the cards are selected again when the user comes back.
+  const [selected, setSelected] = useState<number[]>(() =>
+    splitTotal(data.interest ?? 0).slice(0, MAX_INTERESTS)
   );
 
-  const canContinue = selected.length === 1;
+  // The chosen interest objects. Saved numbers that are not in the list are ignored.
+  const selectedInterests = interests.filter((i) =>
+    selected.includes(i.valueToExtractInterests)
+  );
+  const atMax = selectedInterests.length >= MAX_INTERESTS;
+  const canContinue = selectedInterests.length >= 1;
 
-  // Clicking the chosen card unselects it. Clicking another card replaces it.
-  const toggleInterest = (id: string) => {
-    setSelected((prev) => (prev[0] === id ? [] : [id]));
+  // Sum of the extra numbers, for example Swimming 2 + Yoga 256 = 258
+  const interestTotal = selectedInterests.reduce(
+    (sum, i) => sum + i.valueToExtractInterests,
+    0
+  );
+
+  // Click a chosen card to unselect it. Click a new card to add it (until the maximum).
+  const toggleInterest = (value: number) => {
+    setSelected((prev) => {
+      if (prev.includes(value)) return prev.filter((x) => x !== value);
+      if (prev.length >= MAX_INTERESTS) return prev;
+      return [...prev, value];
+    });
   };
 
   function handleContinue() {
     if (!canContinue) return;
-    const interest = interestIds[selected[0]]; // e.g. "football" -> 2
-    updateData({ interests: selected, interest });
+    updateData({ interest: interestTotal });
     navigate("/topics");
+  }
+
+  function handleBack() {
+    // Keep the pick so it is still selected when coming back.
+    // We add up `selected` (not only the loaded cards), so a failed load cannot erase it.
+    updateData({ interest: selected.reduce((sum, v) => sum + v, 0) });
+    navigate("/setphonenumber");
   }
 
   return (
@@ -169,62 +125,87 @@ export default function Interests() {
             What do you like to do?
           </h1>
           <p className="mx-auto mt-3 max-w-md text-base text-slate-600">
-            Pick the activity you like most. We will use it to find people and
-            events that fit you.
+            Pick up to 5 activities you like. We will use them to find people
+            and events that fit you.
           </p>
         </header>
 
-        <div
-          role="group"
-          aria-label="Interests"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
-        >
-          {INTERESTS.map((interest) => {
-            const isActive = selected.includes(interest.id);
+        {loading && (
+          <p className="mt-10 text-center text-sm text-slate-500" role="status">
+            Loading interests...
+          </p>
+        )}
 
-            return (
-              <button
-                key={interest.id}
-                type="button"
-                onClick={() => toggleInterest(interest.id)}
-                aria-pressed={isActive}
-                className={`relative flex items-center gap-4 rounded-2xl border-2 px-4 py-4 text-left transition motion-safe:active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:ring-offset-2 ${
-                  isActive
-                    ? `${interest.activeBorder} ${interest.softBg} shadow-md`
-                    : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-md"
-                }`}
-              >
-                <span
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${interest.softBg}`}
-                  aria-hidden="true"
-                >
-                  {interest.emoji}
-                </span>
+        {isError && (
+          <div className="mt-10 text-center" role="alert">
+            <p className="text-sm text-rose-600">
+              We could not load the interests. Please try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="mt-3 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              Try again
+            </button>
+          </div>
+        )}
 
-                <span className="min-w-0 flex-1">
-                  <span
-                    className={`block text-base font-semibold ${interest.titleColor}`}
-                  >
-                    {interest.title}
-                  </span>
-                  <span className="mt-0.5 block text-sm leading-5 text-slate-600">
-                    {interest.description}
-                  </span>
-                </span>
+        {!loading && !isError && (
+          <div
+            role="group"
+            aria-label="Interests"
+            className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+          >
+            {interests.map((interest) => {
+              const style = STYLE_BY_NAME[interest.name.toLowerCase()] ?? FALLBACK_STYLE;
+              const isActive = selected.includes(interest.valueToExtractInterests);
+              // After 5 choices, the other cards are disabled
+              const isDisabled = !isActive && atMax;
 
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${
+              return (
+                <button
+                  key={interest.id}
+                  type="button"
+                  onClick={() => toggleInterest(interest.valueToExtractInterests)}
+                  aria-pressed={isActive}
+                  disabled={isDisabled}
+                  className={`relative flex items-center gap-4 rounded-2xl border-2 px-4 py-4 text-left transition motion-safe:active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${
                     isActive
-                      ? `${interest.activeBorder} ${interest.activeBg} text-white`
-                      : "border-slate-300 bg-white"
+                      ? `${style.activeBorder} ${style.softBg} shadow-md`
+                      : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-md"
                   }`}
                 >
-                  {isActive && <CheckIcon className="h-3.5 w-3.5" />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <span
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${style.softBg}`}
+                    aria-hidden="true"
+                  >
+                    {interest.icon || FALLBACK_ICON}
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-base font-semibold ${style.titleColor}`}>
+                      {interest.name}
+                    </span>
+                    <span className="mt-0.5 block text-sm leading-5 text-slate-600">
+                      {interest.description}
+                    </span>
+                  </span>
+
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${
+                      isActive
+                        ? `${style.activeBorder} ${style.activeBg} text-white`
+                        : "border-slate-300 bg-white"
+                    }`}
+                  >
+                    {isActive && <CheckIcon className="h-3.5 w-3.5" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </main>
 
       {/* Sticky bottom bar: always visible, so users never have to scroll to continue */}
@@ -232,25 +213,14 @@ export default function Interests() {
         <div className="mx-auto flex w-full max-w-2xl items-center gap-4 px-5 py-4">
           <button
             type="button"
-            onClick={() => {
-              // Keep the pick so it is still selected when coming back
-              updateData({ interests: selected });
-              navigate("/setphonenumber");
-            }}
+            onClick={handleBack}
             className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
           >
             Back
           </button>
 
-          <p
-            className="text-sm text-slate-600"
-            role="status"
-            aria-live="polite"
-          >
-            <span className="font-semibold text-slate-900">
-              {selected.length}
-            </span>{" "}
-            of 1 selected
+          <p className="text-sm text-slate-600" role="status" aria-live="polite">
+            <span className="font-semibold text-slate-900">{selectedInterests.length}</span> of {MAX_INTERESTS} selected
           </p>
 
           <button

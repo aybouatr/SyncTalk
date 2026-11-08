@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using AuthService.Busniss.DTOs;
 using AuthService.Busniss.Services;
+using AuthService.Data.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -31,6 +32,68 @@ namespace AuthService.Api.Controllers
                 return StatusCode(error.StatusCode, new { error = error.Message });
             }
         }
+
+        [AllowAnonymous]
+        [HttpPost("check-email")]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> CheckEmailAvailability(EmailAvailabilityRequest request, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(request.Email))
+            {
+                return BadRequest("Email is required.");
+            }
+            if (await AuthenticationService.IsEmailAvailableAsync(request.Email, cancellationToken))
+            {
+                return Ok(new { exists = false });
+            }
+            return Ok(new { exists = true });
+        }
+
+        [AllowAnonymous]
+        [HttpPost("forgot-password")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(request.Email))
+            {
+                return BadRequest("Email is required.");
+            }
+
+            try
+            {
+                await AuthenticationService.ForgotPasswordAsync(request, cancellationToken);
+                return Ok(new { message = "If the account exists, a verification code was sent." });
+            }
+            catch (RegistrationException error)
+            {
+                return StatusCode(error.StatusCode, new { error = error.Message });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("verify-code")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<IActionResult> ValdidCodeVerification(ValdidCodeVerificationDTOs VerCode, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(VerCode.Email) ||
+                string.IsNullOrWhiteSpace(VerCode.PassWord) ||
+                string.IsNullOrWhiteSpace(VerCode.VerivecationCode))
+            {
+                return BadRequest("Email, verification code, and password are required.");
+            }
+
+            bool res = await AuthenticationService.ValdidCodeVerification(VerCode, cancellationToken);
+            if ( res)
+            {
+                return NoContent();
+            }
+            return BadRequest("Invalid Code or Password");
+        }
+
 
         [AllowAnonymous]
         [HttpPost("login")]
@@ -109,6 +172,7 @@ namespace AuthService.Api.Controllers
         {
             try
             {
+
                 GoogleLoginResponse response = await AuthenticationService.LoginByGoogleAsync(request, cancellationToken);
                 return Ok(response);
             }

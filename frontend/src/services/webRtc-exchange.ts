@@ -9,6 +9,9 @@ let remoteStream: MediaStream | null = null;
 let localStream: MediaStream | null = null;
 let pendingIce: RTCIceCandidateInit[] = [];
 let callHandlers: CallHandlers = {};
+let recorder: MediaRecorder | null = null;
+let chunks: Blob[] = [];
+
 
 export function setCallHandlers(handlers: CallHandlers) {
     callHandlers = handlers;
@@ -17,6 +20,37 @@ export function setCallHandlers(handlers: CallHandlers) {
 export function setLocalMediaStream(stream: MediaStream | null) {
     localStream = stream;
 }
+
+export function startRecordingLocalStream(stream: MediaStream | null) {
+    if (!stream) {
+        console.warn("No local stream to record");
+        return;
+    }
+    const audioStream = new MediaStream(stream?.getAudioTracks());
+
+    const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]
+        .find((t) => MediaRecorder.isTypeSupported(t));
+
+    recorder = new MediaRecorder(audioStream, mimeType ? { mimeType } : undefined);
+    chunks = [];
+
+    recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+    };
+
+    recorder.start(); // no timeslice: one blob at the end
+}
+
+export function stopRecordingLocalStream(): Promise<Blob> {
+    return new Promise((resolve) => {
+        if (!recorder) return resolve(new Blob());
+        const r = recorder;
+        r.onstop = () => resolve(new Blob(chunks, { type: r.mimeType }));
+        r.stop();
+        recorder = null;
+    });
+}
+
 
 function endCall(reason?: CallEndReason) {
     if (!pc) 

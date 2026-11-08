@@ -33,6 +33,12 @@ namespace AuthService.Api
                 ?? throw new InvalidOperationException("UserProfileService:BaseUrl is not configured.");
             // Empty configuration disables Google endpoints; password login stays available.
             AuthSettings.GoogleClientId = builder.Configuration["Google:ClientId"] ?? string.Empty;
+            AuthSettings.EmailHost = builder.Configuration["EmailSettings:Host"] ?? string.Empty;
+            AuthSettings.EmailPort = builder.Configuration.GetValue<int>("EmailSettings:Port", 587);
+            AuthSettings.EmailUsername = builder.Configuration["EmailSettings:Username"] ?? string.Empty;
+            AuthSettings.EmailPassword = builder.Configuration["EmailSettings:Password"] ?? string.Empty;
+            AuthSettings.EmailFrom = builder.Configuration["EmailSettings:From"] ?? AuthSettings.EmailUsername;
+            AuthSettings.EmailFromName = builder.Configuration["EmailSettings:FromName"] ?? "EffortLessLanguage";
 
            
             builder.Services.AddControllers();
@@ -108,6 +114,7 @@ namespace AuthService.Api
 
             app.UseRouting();
             app.UseRateLimiter();
+            // builder.Services.AddScoped<EmailService>();
             app.UseAuthentication();
             app.UseAuthorization();
             app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));

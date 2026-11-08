@@ -19,8 +19,8 @@ export async function FindMatchedPartnerToPractice(requestData: MatchRequestDTO)
     if (!response.ok) {
         throw new Error('Network response was not ok');
     }
-
     const data = await response.json();
+    console.log('response from /api/matches: ', data);
 
     return data;
 }

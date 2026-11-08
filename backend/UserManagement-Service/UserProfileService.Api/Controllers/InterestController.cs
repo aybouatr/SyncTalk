@@ -16,13 +16,13 @@ namespace InterestController.Api.Controllers
 
         [HttpGet("GetAllInterests")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public IActionResult GetAllInterests()
         {
             var interests = Interest.GetAllInterests();
             if (interests == null || interests.Count == 0)
             {
-                return NotFound();
+                return NoContent();
             }
             return Ok(interests);
         }
