@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {}
+    "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {}
   },
   "projects": {
-    "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {
+    "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj",
+        "projectUniqueName": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj",
         "projectName": "UserProfileService.Business",
-        "projectPath": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj",
+        "projectPath": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj",
         "packagesPath": "/home/pc/.nuget/packages/",
-        "outputPath": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Business/obj/",
+        "outputPath": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Business/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/home/pc/.nuget/NuGet/NuGet.Config"
@@ -26,8 +26,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
-                "projectPath": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj"
+              "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
+                "projectPath": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj"
               }
             }
           }
@@ -61,14 +61,14 @@
         }
       }
     },
-    "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
+    "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
+        "projectUniqueName": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
         "projectName": "UserProfileService.Data",
-        "projectPath": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
+        "projectPath": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
         "packagesPath": "/home/pc/.nuget/packages/",
-        "outputPath": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/obj/",
+        "outputPath": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/home/pc/.nuget/NuGet/NuGet.Config"

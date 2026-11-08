@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "OdpzwDmt2hNwJmUC9/sku0+CFzn7fyv8B+gYJanMrfvvlLK8g9NvvLEd5Ghz39bPJmjHnjTGPZMoyxbSS+5veg==",
+  "dgSpecHash": "bfPYYpaDnu9sERjLvayB8t/8pdd6eq0iRv8Hxy448ISQU0v0wzZ9jeaQWQsWAsr6oLm42uWSEDFukID0TEyZuA==",
   "success": true,
-  "projectFilePath": "/home/pc/prooo/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj",
+  "projectFilePath": "/home/pc/mustafaTransandance/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj",
   "expectedPackageFiles": [
     "/home/pc/.nuget/packages/bcrypt.net-next/4.2.0/bcrypt.net-next.4.2.0.nupkg.sha512",
     "/home/pc/.nuget/packages/bouncycastle.cryptography/2.7.0/bouncycastle.cryptography.2.7.0.nupkg.sha512",

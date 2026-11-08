@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "N7/tr78kImY5+Kqpo14aXfd2egB7kAkGw8LHoziJZj/0mUwbgo3y9BjjDdEm3CLMKdHbAHB0q9tm0PISeffw7Q==",
+  "dgSpecHash": "GuvAAbAUQBGwIbotUJsybixkGlkx6P4sJF5DFP5aK0TuoR5T86aLxqXcANMfNUAnP74s/igiwbzkbGEYwDjw5g==",
   "success": true,
-  "projectFilePath": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
+  "projectFilePath": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
   "expectedPackageFiles": [
     "/home/pc/.nuget/packages/microsoft.aspnetcore.authentication.jwtbearer/8.0.20/microsoft.aspnetcore.authentication.jwtbearer.8.0.20.nupkg.sha512",
     "/home/pc/.nuget/packages/microsoft.aspnetcore.openapi/8.0.14/microsoft.aspnetcore.openapi.8.0.14.nupkg.sha512",

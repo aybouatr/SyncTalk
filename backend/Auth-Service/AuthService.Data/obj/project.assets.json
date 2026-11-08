@@ -236,11 +236,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/pc/prooo/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj",
+      "projectUniqueName": "/home/pc/mustafaTransandance/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj",
       "projectName": "AuthService.Data",
-      "projectPath": "/home/pc/prooo/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj",
+      "projectPath": "/home/pc/mustafaTransandance/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj",
       "packagesPath": "/home/pc/.nuget/packages/",
-      "outputPath": "/home/pc/prooo/backend/Auth-Service/AuthService.Data/obj/",
+      "outputPath": "/home/pc/mustafaTransandance/backend/Auth-Service/AuthService.Data/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/pc/.nuget/NuGet/NuGet.Config"

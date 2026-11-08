@@ -1632,11 +1632,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/pc/prooo/backend/tests/GoogleAuthTestHost/GoogleAuthTestHost.csproj",
+      "projectUniqueName": "/home/pc/mustafaTransandance/backend/tests/GoogleAuthTestHost/GoogleAuthTestHost.csproj",
       "projectName": "GoogleAuthTestHost",
-      "projectPath": "/home/pc/prooo/backend/tests/GoogleAuthTestHost/GoogleAuthTestHost.csproj",
+      "projectPath": "/home/pc/mustafaTransandance/backend/tests/GoogleAuthTestHost/GoogleAuthTestHost.csproj",
       "packagesPath": "/home/pc/.nuget/packages/",
-      "outputPath": "/home/pc/prooo/backend/tests/GoogleAuthTestHost/obj/",
+      "outputPath": "/home/pc/mustafaTransandance/backend/tests/GoogleAuthTestHost/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/pc/.nuget/NuGet/NuGet.Config"
@@ -1651,8 +1651,8 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "/home/pc/prooo/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj": {
-              "projectPath": "/home/pc/prooo/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj"
+            "/home/pc/mustafaTransandance/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj": {
+              "projectPath": "/home/pc/mustafaTransandance/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj"
             }
           }
         }

@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {}
+    "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {}
   },
   "projects": {
-    "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
+    "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
+        "projectUniqueName": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
         "projectName": "UserProfileService.Data",
-        "projectPath": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
+        "projectPath": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
         "packagesPath": "/home/pc/.nuget/packages/",
-        "outputPath": "/home/pc/prooo/backend/UserManagement-Service/UserProfileService.Data/obj/",
+        "outputPath": "/home/pc/mustafaTransandance/backend/UserManagement-Service/UserProfileService.Data/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/home/pc/.nuget/NuGet/NuGet.Config"
