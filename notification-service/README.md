@@ -48,9 +48,6 @@ It does **not** manage WebSocket connections directly. That responsibility belon
 
 **If the user is offline:** The Presence Service returns a delivery count of `0`, and the notification is discarded.
 
-
-
-
 ## 2. API Documentation
 
 ### POST `/notifications`
@@ -62,10 +59,36 @@ Receives a notification and forwards it to the Presence Service.
 ```json
 {
   "user_id": "alice",
-  "text": "Hello Alice!",
-  "created_at": "2026-11-03T10:30:00Z"
+  "type": "sessionReminder",
+  "title": "Session reminder",
+  "description": "Your session with Jane starts in 30 minutes.",
+  "created_at": "2026-11-10T14:00:00Z",
+  "read": false
 }
 ```
+
+### Request Fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `user_id` | string | Yes | Identifier of the recipient |
+| `type` | string | Yes | One of the three notification types listed below |
+| `title` | string | Yes | Short notification heading |
+| `description` | string | Yes | Notification message |
+| `created_at` | datetime | Yes | Creation timestamp supplied by the caller, serialized as an ISO 8601 string |
+| `read` | boolean | No | Read status; defaults to `false` when omitted |
+
+The `type` field accepts only these exact, case-sensitive values:
+
+- `partnerWannaSchedulePractice`
+- `partnerWannaPracticeNow`
+- `sessionReminder`
+
+Missing required fields or an unsupported `type` result in an HTTP `422` validation response.
+
+Callers must send `title` and `description` in place of the old `text` field. The recipient ID remains a string, and the timestamp key is `created_at`.
+
+All validated notification fields are forwarded to the Presence Service, including `read` when it defaults to `false`. This service does not store notifications or provide an endpoint to mark them as read.
 
 **Successful response:**
 
