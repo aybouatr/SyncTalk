@@ -1,0 +1,40 @@
+# Environment files and secrets (keep the documented template)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+secrets/
+credentials/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local data and logs
+*.log
+*.sqlite3
+*.db
+tmp/
+temp/
+
+# Tooling and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
