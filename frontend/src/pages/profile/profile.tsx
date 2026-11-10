@@ -134,7 +134,7 @@ function Profile() {
 
               <div className="flex flex-col items-center gap-6 p-6 sm:flex-row sm:p-8">
                 <img
-                  src={user.pathToProfileImage || "/profile.png"}
+                  src={user.pathToProfileImage || "/eazmir.jpeg"}
                   alt={`${fullName}'s profile`}
                   className="h-32 w-32 shrink-0 rounded-full border-4 border-white object-cover shadow-lg ring-1 ring-indigo-200"
                 />

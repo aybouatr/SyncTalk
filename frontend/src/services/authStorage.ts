@@ -1,4 +1,5 @@
 import {type  AuthTokens }  from "../types/auth";
+import { connectToPresenceServer, disconnectFromPresenceServer } from "./presenceSocket";
 
 let accessToken: string | null = null;
 const listeners = new Set<() => void>();
@@ -22,6 +23,7 @@ export const setTokens = (t: AuthTokens, email: string) => {
   accessToken = t.accessToken;
   localStorage.setItem("refreshToken", t.refreshToken);
   localStorage.setItem("authEmail", email);
+  connectToPresenceServer();
   notify();
 };
 
@@ -29,5 +31,6 @@ export const clearTokens = () => {
   accessToken = null;
   localStorage.removeItem("refreshToken");
   localStorage.removeItem("authEmail");
+  disconnectFromPresenceServer();
   notify();
 };

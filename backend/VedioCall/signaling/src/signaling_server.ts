@@ -46,6 +46,17 @@ app.post("/internal/match-created", (req: Request, res: Response) => {
     return res.status(201).json({ message: "Match processed successfully" });
 });
 
+app.post("/api/call", (req: Request, res: Response) => {
+    const { requesterUserId, targetUserId } = req.body;
+
+    if (!isValidUserId(requesterUserId) || !isValidUserId(targetUserId)) {
+        return res.status(400).json({ message: "Invalid payload structure" });
+    }
+
+    
+    
+});
+
 io.use((socket, next) => {
     const raw = socket.handshake.headers["x-user-id"];       // string | string[] | undefined
     const userId = Number(Array.isArray(raw) ? raw[0] : raw);
@@ -97,7 +108,6 @@ io.on("connection", (socket: Socket) => {
         if (onlineUsers.get(userId) === socket.id) {
             onlineUsers.delete(userId);
         }
-        // TODO: call Saad's matching API to put the peer back in the waiting queue
     });
 });
 

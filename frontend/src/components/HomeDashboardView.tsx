@@ -31,7 +31,7 @@ function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: L
     if (isLoading)
         return (
             <Loading message="Loading languages..." />
-        )   
+        );
         
     if (isError) {
         return <LoadingError message="Error loading languages" />;
@@ -70,7 +70,7 @@ function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: L
                 </div>
             </div>
         </div>
-    )
+    );
 }
 
 function FindPartnerButton({user}: {user: userDTO}) {
@@ -84,7 +84,7 @@ function FindPartnerButton({user}: {user: userDTO}) {
     if (error && !isCallOpen) {
         return <LoadingError message='Failed to load interests. Please try again later.' />
     }
-    
+
     const requestData: MatchRequestDTO = {
         student_id: user.id,
         target_language: user.targetLanguage,

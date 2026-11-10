@@ -38,12 +38,13 @@ export function startRecordingLocalStream(stream: MediaStream | null) {
         if (e.data.size > 0) chunks.push(e.data);
     };
 
-    recorder.start(); // no timeslice: one blob at the end
+    recorder.start();
 }
 
 export function stopRecordingLocalStream(): Promise<Blob> {
     return new Promise((resolve) => {
-        if (!recorder) return resolve(new Blob());
+        if (!recorder) 
+            return resolve(new Blob());
         const r = recorder;
         r.onstop = () => resolve(new Blob(chunks, { type: r.mimeType }));
         r.stop();
