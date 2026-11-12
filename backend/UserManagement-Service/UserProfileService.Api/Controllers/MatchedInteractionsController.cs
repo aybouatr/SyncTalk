@@ -64,6 +64,25 @@ namespace NationalityController.Api.Controllers
             }
         }
 
+        [HttpGet("GetRecentPartnersCount")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult CountAllPartnerMatchedByStudentId()
+        {
+            if (!Request.Headers.TryGetValue("X-User-Id", out var studentIdHeader) || !long.TryParse(studentIdHeader, out long studentId))
+            {
+                return Unauthorized("X-User-Id header is missing or invalid.");
+            }
+
+            long count = ServiceMatch_Interactions.CountAllPartnerMatchedByStudentId(studentId);
+            if (count == 0)
+            {
+                return NoContent();
+            }
+            return Ok(count);
+        }
+
 
       
     }
