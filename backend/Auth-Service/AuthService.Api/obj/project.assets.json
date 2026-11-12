@@ -1608,19 +1608,19 @@
     ]
   },
   "packageFolders": {
-    "/home/pc/.nuget/packages/": {}
+    "/home/aybouatr/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/pc/prooo/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj",
+      "projectUniqueName": "/home/aybouatr/transcendence/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj",
       "projectName": "AuthService.Api",
-      "projectPath": "/home/pc/prooo/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj",
-      "packagesPath": "/home/pc/.nuget/packages/",
-      "outputPath": "/home/pc/prooo/backend/Auth-Service/AuthService.Api/obj/",
+      "projectPath": "/home/aybouatr/transcendence/backend/Auth-Service/AuthService.Api/AuthService.Api.csproj",
+      "packagesPath": "/home/aybouatr/.nuget/packages/",
+      "outputPath": "/home/aybouatr/transcendence/backend/Auth-Service/AuthService.Api/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/home/pc/.nuget/NuGet/NuGet.Config"
+        "/home/aybouatr/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
@@ -1632,11 +1632,11 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "/home/pc/prooo/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj": {
-              "projectPath": "/home/pc/prooo/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj"
+            "/home/aybouatr/transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj": {
+              "projectPath": "/home/aybouatr/transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj"
             },
-            "/home/pc/prooo/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj": {
-              "projectPath": "/home/pc/prooo/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj"
+            "/home/aybouatr/transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj": {
+              "projectPath": "/home/aybouatr/transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj"
             }
           }
         }
@@ -1645,6 +1645,11 @@
         "warnAsError": [
           "NU1605"
         ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
       }
     },
     "frameworks": {
@@ -1683,7 +1688,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.133/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/snap/dotnet-sdk/256/sdk/8.0.407/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

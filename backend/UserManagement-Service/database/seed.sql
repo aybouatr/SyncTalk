@@ -188,9 +188,9 @@ BEGIN
 
     IF student_one_id IS NULL THEN
         INSERT INTO student
-            (join_date, interest, password, "pathOfImageProfile", "FK_person", "FK_info_Target_languge")
+            (join_date, interest, "pathOfImageProfile", "FK_person", "FK_info_Target_languge")
         VALUES
-            (CURRENT_DATE, interest_id, 'demo-password', '', person_one_id, target_one_id)
+            (CURRENT_DATE, interest_id, '', person_one_id, target_one_id)
         RETURNING id INTO student_one_id;
     END IF;
 
@@ -205,9 +205,9 @@ BEGIN
 
     IF student_two_id IS NULL THEN
         INSERT INTO student
-            (join_date, interest, password, "pathOfImageProfile", "FK_person", "FK_info_Target_languge")
+            (join_date, interest, "pathOfImageProfile", "FK_person", "FK_info_Target_languge")
         VALUES
-            (CURRENT_DATE, interest_id, 'demo-password', '', person_two_id, target_two_id)
+            (CURRENT_DATE, interest_id, '', person_two_id, target_two_id)
         RETURNING id INTO student_two_id;
     END IF;
 
@@ -222,9 +222,9 @@ BEGIN
 
     IF student_three_id IS NULL THEN
         INSERT INTO student
-            (join_date, interest, password, "pathOfImageProfile", "FK_person", "FK_info_Target_languge")
+            (join_date, interest, "pathOfImageProfile", "FK_person", "FK_info_Target_languge")
         VALUES
-            (CURRENT_DATE, interest_id, 'demo-password', '', person_three_id, target_one_id)
+            (CURRENT_DATE, interest_id, '', person_three_id, target_one_id)
         RETURNING id INTO student_three_id;
     END IF;
 

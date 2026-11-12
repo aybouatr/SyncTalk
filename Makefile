@@ -39,9 +39,9 @@ ps-all:
 
 clean:
 	@docker rm -f $$(docker ps -a -q) || true
-# 	@docker network rm $$(docker network ls -q) || true 
+	@docker network rm $$(docker network ls -q) || true 
 	@docker rmi -f $$(docker images -a -q) || true
-# 	@docker volume rm $$(docker volume ls -q) || true
+	@docker volume rm $$(docker volume ls -q) || true
 
 re: clean  build up 
 

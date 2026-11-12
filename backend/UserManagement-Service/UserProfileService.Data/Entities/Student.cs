@@ -39,13 +39,13 @@ namespace DataAccesLayer
             using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
 
             connection.Open();
-            
+
             using var command = new NpgsqlCommand(
                 "SELECT EXISTS (SELECT 1 FROM student WHERE id = @id AND auth_student_id = @accountId);", connection);
-            
+
             command.Parameters.AddWithValue("id", studentId);
             command.Parameters.AddWithValue("accountId", authStudentId);
-            
+
             return command.ExecuteScalar() is true;
         }
 
@@ -385,14 +385,14 @@ namespace DataAccesLayer
                     try
                     {
 
-                       
+
                         using (var emailLock = new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended(@email, 0));", connection, transaction))
                         {
                             emailLock.Parameters.AddWithValue("email", student.Person?.Email.Trim().ToLowerInvariant()
                                 ?? throw new InvalidOperationException("Person email cannot be null."));
                             emailLock.ExecuteNonQuery();
                         }
-                        
+
                         using (var emailCheck = new NpgsqlCommand(
                             "SELECT EXISTS (SELECT 1 FROM person WHERE lower(trim(email)) = @email);", connection, transaction))
                         {
@@ -443,14 +443,13 @@ namespace DataAccesLayer
                         {
                             throw new InvalidOperationException("Failed to add new person.");
                         }
-                        // id join_date FK_person interest password pathOfImageProfile FK_info_Target_languge
+                        // id join_date FK_person interest pathOfImageProfile FK_info_Target_languge
                         string query = @"
                                 INSERT INTO student
                                 (
                                     auth_student_id,
                                     join_date,
                                     interest,
-                                    password,
                                     ""pathOfImageProfile"",
                                     preferredtopicstodiscuss,
                                     ""FK_person"",
@@ -461,7 +460,6 @@ namespace DataAccesLayer
                                     @authStudentId,
                                     @joinDate,
                                     @interest,
-                                    '',
                                     @pathOfImageProfile,
                                     @preferredTopicsToDiscuss,
                                     @personId,
@@ -860,14 +858,13 @@ namespace DataAccesLayer
                     }
                 }
             }
-            return false;
         }
 
 
 
 
 
-       
+
 
 
 

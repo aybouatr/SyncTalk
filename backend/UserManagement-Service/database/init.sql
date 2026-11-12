@@ -73,7 +73,6 @@ CREATE TABLE "student"(
     "join_date" DATE NOT NULL,
     "FK_person" BIGINT NOT NULL,
     "interest" BIGINT NOT NULL,
-    "password" VARCHAR(255) NOT NULL,
     "pathOfImageProfile" VARCHAR(255) NOT NULL,
     preferredtopicstodiscuss TEXT,
     "FK_info_Target_languge" BIGINT NOT NULL
@@ -88,18 +87,6 @@ CREATE TABLE "feedbackforstudent"(
     "content" TEXT
 );
 
-CREATE TABLE "adminer"(
-    "id" BIGINT GENERATED ALWAYS AS IDENTITY,
-    "fr_person" BIGINT NOT NULL,
-    "password" VARCHAR(255) NOT NULL,
-    "permission" BIGINT NOT NULL
-);
-
-ALTER TABLE "adminer"
-    ADD PRIMARY KEY("id");
-
-
-
 CREATE TABLE "match_interactions"(
     "id" BIGINT GENERATED ALWAYS AS IDENTITY,
     "fr_pair1" BIGINT NOT NULL,
@@ -110,42 +97,6 @@ CREATE TABLE "match_interactions"(
 ALTER TABLE "match_interactions"
     ADD PRIMARY KEY("id");
 
-
-
-CREATE TABLE "adminer_interactions"(
-    "id" BIGINT GENERATED ALWAYS AS IDENTITY,
-    "fr_student" BIGINT NOT NULL,
-    "fr_adminer" BIGINT NOT NULL,
-    "date_of_meet" DATE NOT NULL
-);
-
-ALTER TABLE "adminer_interactions"
-    ADD PRIMARY KEY("id");
-
-
-
-CREATE TABLE "conversations"(
-    "id" BIGINT GENERATED ALWAYS AS IDENTITY,
-    "fr_student1" BIGINT NOT NULL,
-    "fr_student2" BIGINT NOT NULL
-);
-
-ALTER TABLE "conversations"
-    ADD PRIMARY KEY("id");
-
-
-CREATE TABLE "messages"(
-    "id" BIGINT GENERATED ALWAYS AS IDENTITY,
-    "fr_sender" BIGINT NOT NULL,
-    "fr_conversation" BIGINT NOT NULL,
-    "message" TEXT NOT NULL
-);
-
-ALTER TABLE "messages"
-    ADD PRIMARY KEY("id");
-
-
-
 CREATE TABLE "ai_suggestion_subject"(
     "id" BIGINT GENERATED ALWAYS AS IDENTITY,
     "fr_match_interactions" BIGINT NOT NULL,
@@ -155,21 +106,6 @@ CREATE TABLE "ai_suggestion_subject"(
 
 ALTER TABLE "ai_suggestion_subject"
     ADD PRIMARY KEY("id");
-
-
-
-CREATE TABLE "friends"(
-    "id" BIGINT GENERATED ALWAYS AS IDENTITY,
-    "fr_student1" BIGINT NOT NULL,
-    "fr_student2" BIGINT NOT NULL
-);
-
-ALTER TABLE "friends"
-    ADD PRIMARY KEY("id");
-
-
---> FOREIGN KEY CONSTRAINTS
-
 
 ALTER TABLE "person"
     ADD CONSTRAINT "person_fr_nationality_foreign"
@@ -207,12 +143,6 @@ ALTER TABLE "info_Target_languge"
     REFERENCES "lavel_languge"("id");
 
 
-ALTER TABLE "adminer"
-    ADD CONSTRAINT "adminer_fr_person_foreign"
-    FOREIGN KEY("fr_person")
-    REFERENCES "person"("id");
-
-
 ALTER TABLE "match_interactions"
     ADD CONSTRAINT "match_interactions_fr_pair1_foreign"
     FOREIGN KEY("fr_pair1")
@@ -225,56 +155,7 @@ ALTER TABLE "match_interactions"
     REFERENCES "student"("id");
 
 
-ALTER TABLE "adminer_interactions"
-    ADD CONSTRAINT "adminer_interactions_fr_student_foreign"
-    FOREIGN KEY("fr_student")
-    REFERENCES "student"("id");
-
-
-ALTER TABLE "adminer_interactions"
-    ADD CONSTRAINT "adminer_interactions_fr_adminer_foreign"
-    FOREIGN KEY("fr_adminer")
-    REFERENCES "adminer"("id");
-
-
-ALTER TABLE "conversations"
-    ADD CONSTRAINT "conversations_fr_student1_foreign"
-    FOREIGN KEY("fr_student1")
-    REFERENCES "student"("id");
-
-
-ALTER TABLE "conversations"
-    ADD CONSTRAINT "conversations_fr_student2_foreign"
-    FOREIGN KEY("fr_student2")
-    REFERENCES "student"("id");
-
-
-ALTER TABLE "messages"
-    ADD CONSTRAINT "messages_fr_sender_foreign"
-    FOREIGN KEY("fr_sender")
-    REFERENCES "student"("id");
-
-
--- MESSAGE → CONVERSATION
-ALTER TABLE "messages"
-    ADD CONSTRAINT "messages_fr_conversation_foreign"
-    FOREIGN KEY("fr_conversation")
-    REFERENCES "conversations"("id");
-
-
 ALTER TABLE "ai_suggestion_subject"
     ADD CONSTRAINT "ai_suggestion_subject_fr_match_interactions_foreign"
     FOREIGN KEY("fr_match_interactions")
     REFERENCES "match_interactions"("id");
-
-
-ALTER TABLE "friends"
-    ADD CONSTRAINT "friends_fr_student1_foreign"
-    FOREIGN KEY("fr_student1")
-    REFERENCES "student"("id");
-
-
-ALTER TABLE "friends"
-    ADD CONSTRAINT "friends_fr_student2_foreign"
-    FOREIGN KEY("fr_student2")
-    REFERENCES "student"("id");

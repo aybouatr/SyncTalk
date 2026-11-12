@@ -286,7 +286,10 @@
           "Npgsql": "10.0.3"
         },
         "runtime": {
-          "AuthService.Data.dll": {}
+          "AuthService.Data.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       }
     }
