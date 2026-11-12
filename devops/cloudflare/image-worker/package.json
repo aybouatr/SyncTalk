@@ -1,5 +1,10 @@
 {
-  "dependencies": {
-    "cloudflared": "^0.7.3"
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261112.1",
+    "wrangler": "^4.161.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261110.1": true,
+    "esbuild@0.28.2": true
   }
 }

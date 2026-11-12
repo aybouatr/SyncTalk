@@ -41,6 +41,7 @@ const FLAGS: Record<string, string> = {
   japanese: "🇯🇵",
   korean: "🇰🇷",
 };
+
 const flagOf = (lang?: string | null) => (lang ? FLAGS[lang.toLowerCase()] ?? "🌐" : null);
 
 // One cell of the stats strip under the header.
