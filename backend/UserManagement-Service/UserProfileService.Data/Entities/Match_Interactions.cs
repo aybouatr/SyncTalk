@@ -320,11 +320,16 @@ namespace DataAccesLayer
 
                 connection.Open();
 
-                string query = @"
-                    SELECT COUNT(*)
-                    FROM public.match_interactions
-                    WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId;
-                ";
+               string query = @"
+                            SELECT COUNT(DISTINCT
+                                CASE
+                                    WHEN fr_pair1 = @studentId THEN fr_pair2
+                                    ELSE fr_pair1
+                                END
+                            )
+                            FROM public.match_interactions
+                            WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId;
+                        ";
 
                 using var command = new NpgsqlCommand(query, connection);
 
