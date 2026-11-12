@@ -60,13 +60,13 @@ const parseTopics = (value: string) =>
 
 const emptyToNull = (value: string) => (value.trim() === "" ? null : value.trim());
 
-type Props = {
+export type Props = {
   user: userDTO;
   onSaved: () => void | Promise<void>;
   onCancel: () => void;
 };
 
-function EditProfileForm({ user, onSaved, onCancel }: Props) {
+export function EditProfileForm({ user, onSaved, onCancel }: Props) {
   const [form, setForm] = useState({
     firstName: user.firstName ?? "",
     lastName: user.lastName ?? "",
@@ -75,6 +75,7 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
     phoneNumber: user.phoneNumber ?? "",
     nativeLanguage: user.nativeLanguage ?? "",
     targetLanguage: user.targetLanguage ?? "",
+    preferredTopicsToDiscuss: user.preferredTopicsToDiscuss ?? "",
   });
 
   const [topicsText, setTopicsText] = useState(user.preferredTopicsToDiscuss ?? "");
@@ -136,6 +137,7 @@ function EditProfileForm({ user, onSaved, onCancel }: Props) {
             value={form.dateOfBirth}
             onChange={setField("dateOfBirth")}
           />
+
           </Field>  
               <Field label="Nationality">
             <select

@@ -1,21 +1,35 @@
-type UploadResponse = {
-    id: string;
-    url: string;
+import { getAccessToken } from "./authStorage";
+
+export type UploadResponse = {
+  id: string;
+  url: string;
 };
 
-export async function uploadImage(UploadResponse: UploadResponse): Promise<UploadResponse> {
-  const formData = new FormData();
-  formData.append('file', UploadResponse as unknown as Blob); 
+export default async function UploadImage(file: File): Promise<UploadResponse> {
+    const formData = new FormData();
+    formData.append("file", file); // field name must match what the worker reads
 
-  const response = await fetch('api/image/upload', {
-    method: 'PUT',
-    body: formData,
-  });
+    const response = await fetch("/api/image/upload", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${getAccessToken()}` },
+      body: formData,
+    });
 
-  if (!response.ok) {
-    throw new Error('Image upload failed');
-  }
-
-  const data = await response.json();
-  return data.url; // Assuming the server returns the URL of the uploaded image
+    if (response.status === 401 || response.status === 403) {
+      console.error("request failed with status", response.status);
+      throw new Error("You are not logged in.");
+    }
+    if (response.status === 413) {
+      console.error("request failed with status", response.status);
+      console.error("Image is too large.");
+      throw new Error("Image is too large.");
+    }
+    if (!response.ok) {
+      console.error("request failed with status", response.status);
+      // console.error("Image is too large.");
+      throw new Error("Image upload failed.");
+    }
+    return response.json(); // { id, url }
 }
+
+// export default UploadImage;

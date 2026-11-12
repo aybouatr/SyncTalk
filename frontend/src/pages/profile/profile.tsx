@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Navbar from "../../components/Navbar";
 import { useUserData } from "../../services/student.Api";
 import changePassword from "../../services/ChangePassword";
 import EditProfileForm from "./EditProfileForm";
-import useInterests from "../../services/interestsQuery";
 import EditInterests from "./EditIntersting";
+import UploadImage from "../../services/image-upload.service";
 
 import {
   CardHeader,
@@ -12,9 +12,21 @@ import {
   Icon,
   InfoRow,
   PasswordField,
-  // TOPIC_ICONS,
   formatDate,
 } from "./HelpersFunction";
+import { updateProfile } from "../../services/profile";
+
+
+// type Props = {
+//   user: userDTO;
+//   onSaved: () => void | Promise<void>;
+//   onCancel: () => void;
+// };
+
+// Better: move this to an env variable, e.g. import.meta.env.VITE_IMAGE_WORKER_URL
+// const IMAGE_WORKER_URL = "https://image-worker.eazmir.workers.dev";
+const MAX_SIZE = 5 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type Tab = "overview" | "edit" | "password" | "interests";
 
@@ -28,7 +40,6 @@ const TABS: { id: Tab; label: string }[] = [
 // Duolingo-style card: thick light-grey border, big radius, no soft shadow.
 const duoCard = "rounded-2xl border-2 border-[#e5e5e5] bg-white";
 
-// Small flag helper (add more languages when you need them).
 const FLAGS: Record<string, string> = {
   english: "🇬🇧",
   french: "🇫🇷",
@@ -42,7 +53,8 @@ const FLAGS: Record<string, string> = {
   korean: "🇰🇷",
 };
 
-const flagOf = (lang?: string | null) => (lang ? FLAGS[lang.toLowerCase()] ?? "🌐" : null);
+const flagOf = (lang?: string | null) =>
+  lang ? FLAGS[lang.toLowerCase()] ?? "🌐" : null;
 
 // One cell of the stats strip under the header.
 function Stat({
@@ -77,14 +89,12 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 function Profile() {
   const { data: user, isLoading, isError, refetch } = useUserData();
-  const {
-    // data: allInterests = [],
-    isLoading: isInterestsLoading,
-    isError: isInterestsError,
-  } = useInterests();
 
+  // ── UI state ──
   const [tab, setTab] = useState<Tab>("overview");
   const [notice, setNotice] = useState<string | null>(null);
+
+  // ── Password state ──
   const [passwords, setPasswords] = useState({ old: "", new: "", confirm: "" });
   const [pwSaving, setPwSaving] = useState(false);
   const [pwStatus, setPwStatus] = useState<{
@@ -92,12 +102,19 @@ function Profile() {
     message: string;
   } | null>(null);
 
+  // ── Avatar upload state ──
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<string | null>(null); // local preview while uploading
+  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null); // url returned by the worker
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
   const goToTab = (next: Tab) => {
     setTab(next);
     setNotice(null);
   };
 
-  async function handleProfileSaved() {
+  function handleProfileSaved() {
     refetch();
     setTab("overview");
     setNotice("Profile updated.");
@@ -121,15 +138,50 @@ function Profile() {
     }
   }
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // lets the user pick the same file again later
+    if (!file) return;
+
+    setUploadError(null);
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setUploadError("Only JPEG, PNG and WebP images are allowed.");
+      return;
+    }
+    if (file.size > MAX_SIZE) {
+      setUploadError("Image must be smaller than 5 MB.");
+      return;
+    }
+
+    const localUrl = URL.createObjectURL(file);
+    setPreview(localUrl); // show the chosen image immediately
+    setUploading(true);
+   
+
+  try {
+      const response = await UploadImage(file);
+      // TODO: save `url` to the user's profile with your own API:
+      // await saveProfileImage(url);
+      // refetch();
+
+      // Keep showing the new image (otherwise it flips back to the old one).
+      setUploadedUrl(response.url);
+      await updateProfile({ pathToProfileImage: response.url }, user?.id);
+      console.log("Image uploaded successfully:", response);
+    }catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Upload failed. Please try again.");
+      } finally {
+        setPreview(null);
+        URL.revokeObjectURL(localUrl);
+        setUploading(false);
+      }
+  };
+
+  // ── Derived values ──
   const topics = (user?.preferredTopicsToDiscuss ?? "")
     .split(",")
     .map((t: string) => t.trim())
     .filter(Boolean);
-
-  // Decode the mask: keep only the interests whose bit is set
-  // const userInterests = allInterests.filter(
-  //   (i) => ((user?.interest ?? 0) & i.valueToExtractInterests) !== 0
-  // );
 
   const fullName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "New user";
@@ -152,11 +204,8 @@ function Profile() {
     <>
       <Navbar />
       <main className="mx-auto max-w-5xl space-y-6 px-5 py-8 sm:px-8">
-        {/* FIX: your old code had a precedence bug (|| and && mixed). Parentheses fix it. */}
-        {(isLoading || isInterestsLoading) && (
-          <p className="font-bold text-[#afafaf]">Loading profile...</p>
-        )}
-        {(isError || isInterestsError) && (
+        {isLoading && <p className="font-bold text-[#afafaf]">Loading profile...</p>}
+        {isError && (
           <p role="alert" className="font-bold text-[#ea2b2b]">
             Could not load your profile.
           </p>
@@ -164,29 +213,51 @@ function Profile() {
 
         {user && (
           <>
-            {/* ───────── Header (Duolingo: name, username, joined, flags) ───────── */}
+            {/* ───────── Header ───────── */}
             <section className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
-              <div className="relative shrink-0">
-                <img
-                  src={user.pathToProfileImage || "/profile.png"}
-                  alt={`${fullName}'s profile`}
-                  className="h-36 w-36 rounded-full border-2 border-[#e5e5e5] object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => goToTab("edit")}
-                  aria-label="Edit profile"
-                  className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#1cb0f6] text-white transition hover:bg-[#18a0e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1cb0f6] focus-visible:ring-offset-2"
-                >
-                  <Icon name="pencil" className="h-4 w-4" />
-                </button>
+              {/* Avatar (one wrapper only: the old code had a duplicated div) */}
+              <div className="flex shrink-0 flex-col items-center gap-2">
+                <div className="relative">
+                  <img
+                     src={preview || uploadedUrl || user.pathToProfileImage || "/profile.png"}
+                    alt={`${fullName}'s profile`}
+                    className={`h-36 w-36 rounded-full border-2 border-[#e5e5e5] object-cover ${
+                      uploading ? "opacity-60" : ""
+                    }`}
+                  />
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept={ALLOWED_TYPES.join(",")}
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    aria-label="Change profile picture"
+                    className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#1cb0f6] text-white transition hover:bg-[#18a0e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1cb0f6] focus-visible:ring-offset-2 disabled:opacity-60"
+                  >
+                    <Icon name="pencil" className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {uploadError && (
+                  <p role="alert" className="text-sm font-bold text-[#ea2b2b]">
+                    {uploadError}
+                  </p>
+                )}
               </div>
 
               <div className="flex-1 text-center sm:text-left">
                 <h1 className="text-3xl font-extrabold text-[#4b4b4b]">{fullName}</h1>
-                {user.firstName && (
+                {/* FIX: the condition checked firstName but the text used lastName */}
+                {user.lastName && (
                   <p className="text-base font-medium text-[#afafaf]">
-                    @{user.lastName?.toLowerCase() || "user"}
+                    @{user.lastName.toLowerCase()}
                   </p>
                 )}
                 <p className="mt-3 flex items-center justify-center gap-2 text-sm font-medium text-[#777] sm:justify-start">
@@ -202,10 +273,9 @@ function Profile() {
                   )}
                 </p>
               </div>
-
             </section>
 
-            {/* Stats strip (under the header) */}
+            {/* ───────── Stats strip ───────── */}
             <section
               className={`${duoCard} grid divide-y-2 divide-[#e5e5e5] sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0`}
             >
@@ -238,7 +308,7 @@ function Profile() {
               </Stat>
             </section>
 
-            {/* ───────── Tabs (Duolingo: blue underline, bold small labels) ───────── */}
+            {/* ───────── Tabs ───────── */}
             <nav className="flex gap-2 border-b-2 border-[#e5e5e5]" role="tablist">
               {TABS.map((t) => (
                 <button
@@ -267,16 +337,7 @@ function Profile() {
               </p>
             )}
 
-            {/* ───────── Edit tab ───────── */}
-            {tab === "edit" && (
-              <EditProfileForm
-                user={user}
-                onSaved={handleProfileSaved}
-                onCancel={() => goToTab("overview")}
-              />
-            )}
-
-              {/* ───────── Overview tab ───────── */}
+            {/* ───────── Overview tab ───────── */}
             {tab === "overview" && (
               <section className="w-full">
                 <SectionTitle>Personal information</SectionTitle>
@@ -291,6 +352,16 @@ function Profile() {
                 </div>
               </section>
             )}
+
+            {/* ───────── Edit tab ───────── */}
+            {tab === "edit" && (
+              <EditProfileForm
+                user={user}
+                onSaved={handleProfileSaved}
+                onCancel={() => goToTab("overview")}
+              />
+            )}
+
             {/* ───────── Password tab ───────── */}
             {tab === "password" && (
               <section className={`${duoCard} p-5`}>
@@ -337,7 +408,6 @@ function Profile() {
                       </p>
                     )}
 
-                    {/* Duolingo green chunky button */}
                     <button
                       type="button"
                       onClick={handleUpdatePassword}

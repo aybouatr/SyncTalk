@@ -13,6 +13,19 @@ const EXTENSIONS: Record<string, string> = {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+
+    if (request.method === "GET") {
+      const key = new URL(request.url).pathname.split("/").pop();
+      if (!key) return new Response("Not found", { status: 404 });
+
+      const obj = await env.BUCKET.get(key);
+      if (!obj) return new Response("Not found", { status: 404 });
+
+      const headers = new Headers();
+      obj.writeHttpMetadata(headers);
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      return new Response(obj.body, { headers });
+    }
     if (request.method !== "POST") {
       return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
     }

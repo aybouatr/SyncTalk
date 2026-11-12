@@ -28,6 +28,8 @@ services:
     ports:
       - "8787:8787"
     restart: always
+    networks:
+      - backend-network
 
   auth-service:
     build:
