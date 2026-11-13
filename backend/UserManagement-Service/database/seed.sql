@@ -306,35 +306,6 @@ BEGIN
         RETURNING id INTO student_three_id;
     END IF;
 
-    IF NOT EXISTS (
-        SELECT 1
-        FROM match_interactions
-        WHERE fr_pair1 = student_one_id
-          AND fr_pair2 = student_two_id
-    ) THEN
-        INSERT INTO match_interactions (fr_pair1, fr_pair2)
-        VALUES (student_one_id, student_two_id);
-    END IF;
-
-    IF NOT EXISTS (
-        SELECT 1
-        FROM match_interactions
-        WHERE fr_pair1 = student_one_id
-          AND fr_pair2 = student_three_id
-    ) THEN
-        INSERT INTO match_interactions (fr_pair1, fr_pair2)
-        VALUES (student_one_id, student_three_id);
-    END IF;
-
-    IF NOT EXISTS (
-        SELECT 1
-        FROM match_interactions
-        WHERE fr_pair1 = student_two_id
-          AND fr_pair2 = student_three_id
-    ) THEN
-        INSERT INTO match_interactions (fr_pair1, fr_pair2)
-        VALUES (student_two_id, student_three_id);
-    END IF;
 END $$;
 
 -- The application reads and writes this column for AI suggestion subjects.

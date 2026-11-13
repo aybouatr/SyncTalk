@@ -76,7 +76,7 @@ export function usePartnerById(partnerId: number) {
 }
 
 const fetchPartnersCount = (): number => { // hardcoded for now, should be fetched from the backend
-	return 200;
+	return 2;
 }
 
 export function usePartnersCount() {

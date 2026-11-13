@@ -363,6 +363,7 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
     const [page, setPage] = useState(1);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
     const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(partnersCount ?? 0, page, PAGE_SIZE)
+    console.log('partners  is:', partners);
     const filteredPartners = partners?.filter((partner) => {
     const query = searchQuery.toLowerCase();
         return (

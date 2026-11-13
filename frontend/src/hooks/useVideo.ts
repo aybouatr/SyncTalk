@@ -12,8 +12,8 @@ import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { queryClient } from '../App'
 
-const CALL_DURATION_MS = 1 * 10 * 1000
-const TIMER_DIFFERENCE_MS = 0 * 1000
+const CALL_DURATION_MS = 1 * 60 * 1000
+const TIMER_DIFFERENCE_MS = 15 * 1000
 const TIME_UP_MESSAGE = "Time's up! Thanks for practicing."
 
 const END_MESSAGES: Record<CallEndReason, string> = {
