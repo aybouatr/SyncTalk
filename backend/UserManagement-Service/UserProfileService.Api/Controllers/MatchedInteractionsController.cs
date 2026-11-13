@@ -48,6 +48,7 @@ namespace NationalityController.Api.Controllers
     
         }
 
+        [Authorize(Roles = "Student")]
         [HttpPost("AddMatchInteraction")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -88,6 +89,26 @@ namespace NationalityController.Api.Controllers
             } 
             return Ok(count);
         }
+
+        [Authorize(Roles = "Student")]
+        [HttpGet("GetPartnerById")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public IActionResult GetPartnerById(long partnerId)
+        {
+            if (!Request.Headers.TryGetValue("X-User-Id", out var studentIdHeader) || !long.TryParse(studentIdHeader, out long studentId))
+            {
+                return Unauthorized("X-User-Id header is missing or invalid.");
+            }
+           
+            if (!ServiceMatch_Interactions.GetPartnerById(studentId,partnerId, out StudentPartnerDTO? matchInteraction))
+            {
+                return NoContent();
+            }
+            return Ok(matchInteraction);
+        }
     }
+
 
 }

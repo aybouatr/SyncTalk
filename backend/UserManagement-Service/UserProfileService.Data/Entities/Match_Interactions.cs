@@ -260,19 +260,16 @@ namespace DataAccesLayer
                 using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
 
                 connection.Open();
-
-                string query = @"
-                        SELECT EXISTS (
-                            SELECT 1
-                            FROM public.match_interactions
-                            WHERE (
-                                (fr_pair1 = @studentId AND fr_pair2 = @matchedStudentId)
-                                OR
-                                (fr_pair1 = @matchedStudentId AND fr_pair2 = @studentId)
-                            )
-                            AND date_matched > now() - INTERVAL '2 minutes'
-                        );
-                    ";
+                        string query = @"
+                            SELECT EXISTS (
+                                SELECT 1
+                                FROM public.match_interactions
+                                WHERE
+                                    (fr_pair1 = @studentId AND fr_pair2 = @matchedStudentId)
+                                    OR
+                                    (fr_pair1 = @matchedStudentId AND fr_pair2 = @studentId)
+                            );
+                        ";
             
 
                 using var command = new NpgsqlCommand(query, connection);

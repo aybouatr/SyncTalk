@@ -10,21 +10,21 @@ namespace BusinessLogicLayer
     {
 
         private static StudentPartnerDTO SerializeToStudentPartner(StudentResponseDTO studentResponse)
-        { 
+        {
 
 
-           StudentPartnerDTO partner  = new StudentPartnerDTO(
-                studentResponse.FirstName + " " + studentResponse.LastName,
-                studentResponse.Id,
-                studentResponse.NativeLanguage,
-                studentResponse.TargetLanguage,
-                studentResponse.LevelTargetLanguage,
-                true,
-                studentResponse.Nationality,
-                5, 
-                studentResponse.PreferredTopicsToDiscuss,
-                studentResponse.Interest
-            );
+            StudentPartnerDTO partner = new StudentPartnerDTO(
+                 studentResponse.FirstName + " " + studentResponse.LastName,
+                 studentResponse.Id,
+                 studentResponse.NativeLanguage,
+                 studentResponse.TargetLanguage,
+                 studentResponse.LevelTargetLanguage,
+                 true,
+                 studentResponse.Nationality,
+                 5,
+                 studentResponse.PreferredTopicsToDiscuss,
+                 studentResponse.Interest
+             );
             // partner.is_online = true; // Set the is_online property to true
             return partner;
         }
@@ -60,7 +60,7 @@ namespace BusinessLogicLayer
                     }
 
                 }
- 
+
                 return true;
             }
             catch (Exception ex)
@@ -98,7 +98,7 @@ namespace BusinessLogicLayer
                     return false;
                 }
 
-             
+
                 return MatchInteractions.AddMatchInteractions(new MatchInteractionsDTO
                 {
                     StudentId = studentId,
@@ -135,7 +135,7 @@ namespace BusinessLogicLayer
             }
         }
 
-       public static bool GetMatchInteractionsByStudentId(long studentId,int page,int pageSize,out MatchInteractionsResponseDTO? matchInteractionsResponse)
+        public static bool GetMatchInteractionsByStudentId(long studentId, int page, int pageSize, out MatchInteractionsResponseDTO? matchInteractionsResponse)
         {
             matchInteractionsResponse = null;
 
@@ -170,7 +170,32 @@ namespace BusinessLogicLayer
             return true;
         }
 
-    
+        public static bool GetPartnerById(long studentId,long partnerId, out StudentPartnerDTO? partner)
+        {
+            partner = null;
+            try
+            {
+                if (!MatchInteractions.IsExistingMatchInteractions(studentId, partnerId))
+                {
+                    return false;
+                }
+                StudentResponseDTO? matchedStudent = StudentService.FindSTO(partnerId);
+                if (matchedStudent == null)
+                {
+                    return false;
+                }
+                partner = SerializeToStudentPartner(matchedStudent);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in GetPartnerById: {ex.Message}");
+                return false;
+            }
+            // return false;
+        }
+
+
     }
 
 }
