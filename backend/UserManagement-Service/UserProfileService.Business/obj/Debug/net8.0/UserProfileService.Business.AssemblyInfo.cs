@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("UserProfileService.Business")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7653523f969e906c95ec549a7e3b4032e4976a52")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6dfa9d8067e8fbabd5b0c20fc1303edd44d2293b")]
 [assembly: System.Reflection.AssemblyProductAttribute("UserProfileService.Business")]
 [assembly: System.Reflection.AssemblyTitleAttribute("UserProfileService.Business")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
