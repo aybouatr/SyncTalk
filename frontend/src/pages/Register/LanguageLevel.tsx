@@ -132,34 +132,7 @@ export default function LanguageLevel() {
   const [notice, setNotice] = useState<AlertState>(null);
   const isSubmitting = notice?.kind === "loading";
 
-  // Last step: send everything collected in RegisterContext in one request
-  // async function handleComplete()
-  // {
-  //   if (!nativeLanguage || !language || !selected || !agreed) return;
-  //   const choice = {
-  //     nativeLanguage: nativeLanguage.language,
-  //     targetLanguage: language.language,
-  //     levelTargetLanguage: selected,
-  //   };
-  //   updateData(choice);
 
-  //   // Page was refreshed mid-way and the first step's data is gone
-  //   if (!data.email || !data.password) {
-  //     navigate("/register");
-  //     return;
-  //   }
-
-  //   setNotice({ kind: "loading", text: "Creating your account..." });
-  //   try {
-  //     await registerUser({ ...data, ...choice });
-  //     reset();
-  //     navigate("/login");
-  //   } catch (error) {
-  //     setNotice({ kind: "warning", text: (error as Error).message });
-  //   }
-  // }
-
-  /---------------------------------------------/
   async function handleComplete()
 {
   if (!nativeLanguage || !language || !selected || !agreed) return;
@@ -200,7 +173,7 @@ export default function LanguageLevel() {
       if (tokens) {
         setTokens(tokens, data.email);
         reset();
-        navigate("/", { replace: true });
+        navigate("/login", { replace: true });
         return;
       }
     } else {

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "./useRegisterData";
-import type { AlertState, SocialProvider } from "../types/auth";
+import type { AlertState } from "../types/auth";
+import { checkEmail } from "../services/check-email";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -38,27 +39,23 @@ export function useRegisterActions() {
     return null;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    const exists = await checkEmail(email.trim().toLowerCase());
+    if (exists) {
+      setNotice({ kind: "warning", text: "Email is already in use." });
+      return;
+    }
     const error = validate();
     if (error) {
       setNotice({ kind: "warning", text: error });
       return;
     }
-
     updateData({ email, password });
     navigate("/completeprofile");
   };
 
-  const socialAuth = useCallback((provider: SocialProvider) => {
-    setNotice({ kind: "loading", text: `Connecting to ${provider}...` });
-    clearTimer();
-
-    timeoutRef.current = setTimeout(() => {
-      setNotice({ kind: "success", text: `Signed up successfully with ${provider}!` });
-    }, 1000);
-  }, []);
 
   return {
     notice,
@@ -71,6 +68,6 @@ export function useRegisterActions() {
     confirmPassword,
     setConfirmPassword,
     handleSubmit,
-    socialAuth,
-  };
+    // socialAuth,
+  }
 }

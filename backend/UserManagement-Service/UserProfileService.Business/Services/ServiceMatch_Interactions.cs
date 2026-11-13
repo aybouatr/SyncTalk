@@ -21,6 +21,7 @@ namespace BusinessLogicLayer
                  studentResponse.LevelTargetLanguage,
                  true,
                  studentResponse.Nationality,
+                    studentResponse.PathToProfileImage,
                  5,
                  studentResponse.PreferredTopicsToDiscuss,
                  studentResponse.Interest

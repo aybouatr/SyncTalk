@@ -35,19 +35,19 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<Login />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/contact" element={<Contact />} />
           <Route element={<RegisterProvider />}>
+            <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/completeprofile" element={<CompleteProfile />} />
-            <Route path="/explore" element={<Explore />} />
             <Route path="/setyourprofile" element={<SetYourProfile />} />
             <Route path="/setphonenumber" element={<SetPhoneNumber />} />
             <Route path="/interesting" element={<Interesting/>} />
             <Route path="/topics" element={<Topics />} />
             <Route path="/languagelevel" element={<LanguageLevel />} />
+            <Route path="/explore" element={<Explore />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />  
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

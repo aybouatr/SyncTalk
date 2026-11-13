@@ -2,6 +2,8 @@ export type NotificationType =
   | 'partnerWannaSchedulePractice'
   | 'partnerWannaPracticeNow'
   | 'sessionReminder'
+  | 'CallAccepted'
+  | 'CallDeclined'
 
 export type AppNotification = {
   id: number

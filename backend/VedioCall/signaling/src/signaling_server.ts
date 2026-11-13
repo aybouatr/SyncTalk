@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import { Server, Socket } from 'socket.io';
 import { createServer } from 'http';
+import { randomUUID } from 'crypto';
 
 const app = express();
 app.use(express.json());
@@ -9,6 +10,16 @@ const io = new Server(httpServer, {
     path: "/ws/signaling",
 });
 
+type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined';
+
+type AppNotification = {
+  userId: number
+  type: NotificationType
+  title: string
+  description: string
+  read: boolean
+  callerId?: number
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -46,28 +57,122 @@ app.post("/internal/match-created", (req: Request, res: Response) => {
     return res.status(201).json({ message: "Match processed successfully" });
 });
 
-app.post("/api/call/accept", (req: Request, res: Response) => {
+app.post("/api/call/invite", async (req: Request, res: Response) => {
     const { requesterUserId, targetUserId } = req.body;
 
     if (!isValidUserId(requesterUserId) || !isValidUserId(targetUserId)) {
         return res.status(400).json({ message: "Invalid payload structure" });
     }
 
-    
-    
+    if (requesterUserId === targetUserId) {
+        return res.status(400).json({ message: "You cannot invite yourself" });
+    }
+
+    const requestData : AppNotification = {
+        userId: targetUserId,
+        type: 'partnerWannaPracticeNow',
+        title: 'Practice Session Invitation',
+        description: 'You have been invited to a practice session.',
+        read: false,
+        callerId: requesterUserId,
+    };
+
+    const response = await fetch(`http://localhost:8080/notifications`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestData),
+    });
+
+    if (response.ok) {
+        return res.status(201).json({ message: "Notification sent successfully" });
+    } else {
+        const errorData = await response.json();
+        return res.status(response.status).json({ message: errorData.message || "Failed to send notification" });
+    }
+});
+
+app.post("/api/call/accept", async (req: Request, res: Response) => {
+    const { requesterUserId, targetUserId } = req.body;
+
+    if (!isValidUserId(requesterUserId) || !isValidUserId(targetUserId)) {
+        return res.status(400).json({ message: "Invalid payload structure" });
+    }
+
+    const roomId = randomUUID();
+
+    const requestData = {
+        userId: requesterUserId,
+        callerId: targetUserId,
+        type: 'CallAccepted',
+        title: 'Call Accepted',
+        description: 'Your practice session call was accepted.',
+        read: false,
+        roomId: roomId,
+    };
+
+    const response = await fetch(`http://localhost:8080/notifications`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestData),
+    });
+
+    if (response.ok) {
+        return res.status(200).json({
+            message: "Call accepted successfully", 
+            roomId: roomId 
+        });
+    } else {
+        const errorData = await response.json();
+        return res.status(response.status).json({ message: errorData.message || "Failed to send notification" });
+    }
+});
+
+app.post("/api/call/decline", async (req: Request, res: Response) => {
+    const { requesterUserId, targetUserId } = req.body;
+
+    if (!isValidUserId(requesterUserId) || !isValidUserId(targetUserId)) {
+        return res.status(400).json({ message: "Invalid payload structure" });
+    }
+
+    const requestData = {
+        userId: requesterUserId,
+        callerId: targetUserId,
+        type: 'CallDeclined',
+        title: 'Call Declined',
+        description: 'Your practice session call was declined.',
+        read: false,
+    };
+
+    const response = await fetch(`http://localhost:8080/notifications`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestData),
+    });
+
+    if (response.ok) {
+        return res.status(200).json({ message: "Call declined successfully" });
+    } else {
+        const errorData = await response.json();
+        return res.status(response.status).json({ message: errorData.message || "Failed to send notification" });
+    }
 });
 
 io.use((socket, next) => {
-    const raw = socket.handshake.headers["x-user-id"];       // string | string[] | undefined
+    const raw = socket.handshake.headers["x-user-id"];
     const userId = Number(Array.isArray(raw) ? raw[0] : raw);
 
     if (!isValidUserId(userId)) {
-        return next(new Error("unauthorized"));               // client gets 'connect_error'
+        return next(new Error("unauthorized"));
     }
     socket.data.userId = userId;
     next();
 });
-
 
 io.on("connection", (socket: Socket) => {
     const userId: number = socket.data.userId;
@@ -78,7 +183,6 @@ io.on("connection", (socket: Socket) => {
     }
     onlineUsers.set(userId, socket.id);
 
-    console.log(`user ${userId} connected (socket ${socket.id})`);
     socket.emit("status", "waiting for match ...");
 
     const relay = (event: string, key: "Offer" | "Answer" | "Ice") => {
@@ -104,7 +208,6 @@ io.on("connection", (socket: Socket) => {
     });
 
     socket.on("disconnect", () => {
-        console.log(`user ${userId} disconnected`);
         if (onlineUsers.get(userId) === socket.id) {
             onlineUsers.delete(userId);
         }

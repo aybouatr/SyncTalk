@@ -4,8 +4,7 @@ import { connectToSignalingServer } from './webRtc-exchange';
 
 export async function FindMatchedPartnerToPractice(requestData: MatchRequestDTO): Promise<MatchResponseDTO> {
 
-    const socket = await connectToSignalingServer();
-    console.log('websocket connected ', socket);
+    connectToSignalingServer();
 
     const response = await fetchWithRefresh('/api/matches', {
         method: 'POST',

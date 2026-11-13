@@ -21,6 +21,19 @@ services:
     networks:
       - backend-network
 
+  image-worker:
+    build:
+      context: ../cloudflare/image-worker
+      dockerfile: Dockerfile
+      additional_contexts:
+        image-worker: ../cloudflare/image-worker
+    container_name: image-worker
+    ports:
+      - "8787:8787"
+    restart: always
+    networks:
+      - backend-network
+
   auth-service:
     build:
       context: ../../backend/Auth-Service

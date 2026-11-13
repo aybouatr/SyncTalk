@@ -230,7 +230,15 @@ function LanguagePill({ flag, label }: { flag: string; label: string }) {
 }
 
 
+const getImageUrl = (path?: string) => {
+    if (!path) return '/profile.png';
+    if (path.startsWith('http') || path.startsWith('blob')) return path;
+    return path.startsWith('/') ? path : `/${path}`;
+};
+
 function PartnerCard({ partner, languages }: PartnerCardProps) {
+
+    console.log(' Partner profile image: ', partner.pathToProfileImage);
 
     return (
         <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
@@ -239,9 +247,12 @@ function PartnerCard({ partner, languages }: PartnerCardProps) {
                     <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-indigo-50 text-indigo-700">
                         {partner.pathToProfileImage ? (
                             <img
-                                src={partner.pathToProfileImage}
+                                src={getImageUrl(partner.pathToProfileImage)}
                                 alt={`${partner.userName}'s profile`}
                                 className="size-full object-cover"
+                                onError={(e) => {
+                                    e.currentTarget.style.display = 'none';
+                                }}
                             />
                         ) : (
                             <UserRound size={28} aria-hidden="true" />

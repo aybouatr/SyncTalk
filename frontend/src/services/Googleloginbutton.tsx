@@ -4,13 +4,28 @@ import { useNavigate } from "react-router-dom";
 import AlertMessage from "../components/Register/AlertMessage";
 import type { AlertState, AuthTokens } from "../types/auth";
 import { setTokens } from "./authStorage";
+import { checkEmail } from "../services/check-email";
+import { useRegisterData } from "../hooks/useRegisterData";
+// import { readGoogleProfile } from "./googleProfile";
 
-// The path starts with "/", so it works from every page of the app
+type GoogleProfile = { email?: string; given_name?: string; family_name?: string };
+
 const LOGIN_URL = "/api/auth/LoginWithGoogle";
-const HOME_ROUTE = "/"; // where the user goes after a successful login
+const HOME_ROUTE = "/";
+const NEXT_ROUTE = "/completeprofile"; // same step the Google sign-up button uses
 
-// Save the tokens in the SAME way your email login does.
-// localStorage is only my guess, so replace this with your real code.
+
+function readGoogleProfile(idToken: string): GoogleProfile | null {
+  try {
+    const payload = idToken.split(".")[1];
+    const binary = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes)) as GoogleProfile;
+  } catch {
+    return null;
+  }
+}
+
 type GoogleLoginResult = AuthTokens & {
   isNewUser?: boolean;
   requiresAccountLink?: boolean;
@@ -19,11 +34,10 @@ type GoogleLoginResult = AuthTokens & {
 
 export default function GoogleLoginButton() {
   const navigate = useNavigate();
+  const { updateData } = useRegisterData();
   const [notice, setNotice] = useState<AlertState>(null);
   const busy = notice?.kind === "loading";
 
-  // Google's button needs a width in pixels (200 to 400), so we measure the card
-  // and make the button as wide as the inputs below it.
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(320);
 
@@ -41,7 +55,8 @@ export default function GoogleLoginButton() {
   }, []);
 
   async function handleSuccess(response: CredentialResponse) {
-    if (!response.credential) {
+    const credential = response.credential;
+    if (!credential) {
       setNotice({ kind: "warning", text: "Google did not send a login token. Please try again." });
       return;
     }
@@ -49,32 +64,55 @@ export default function GoogleLoginButton() {
     setNotice({ kind: "loading", text: "Signing you in..." });
 
     try {
-      // response.credential is a signed token (JWT). Only the backend can trust it,
-      // so we send it as it is and the server verifies it with Google.
+      const profile = readGoogleProfile(credential);
+      if (!profile?.email) {
+        throw new Error("We could not read your Google account. Please try again.");
+      }
+      const email = profile.email.toLowerCase();
+
+      // Does this user already exist?
+      const exists = await checkEmail(email);
+
+      // New user: do the SAME thing as the Google sign-up button,
+      // save the Google data and go to the next registration step.
+      if (!exists) {
+        updateData({
+          email,
+          password: "", // a Google user has no password
+          firstName: profile.given_name ?? "",
+          lastName: profile.family_name ?? "",
+          authProvider: "google",
+          googleIdToken: credential,
+        });
+        setNotice(null);
+        navigate(NEXT_ROUTE);
+        return;
+      }
+
+      // Existing user: normal Google login
       const res = await fetch(LOGIN_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: response.credential }),
+        body: JSON.stringify({ token: credential }),
       });
 
       if (!res.ok) {
         throw new Error(
           res.status === 401 || res.status === 404
-            ? "We could not log you in with this Google account. If you have no account yet, please sign up first."
+            ? "We could not log you in with this Google account."
             : `Server error ${res.status}`
         );
       }
 
       const result: GoogleLoginResult = await res.json();
-      if (result.isNewUser || result.requiresAccountLink || !result.accessToken || !result.refreshToken) {
-        throw new Error(
-          result.requiresAccountLink
-            ? "This email already has an account. Log in with your password first, then link Google."
-            : "This Google account is not registered yet. Please sign up first."
-        );
+      if (result.requiresAccountLink) {
+        throw new Error("This email already has an account. Log in with your password first, then link Google.");
+      }
+      if (!result.accessToken || !result.refreshToken) {
+        throw new Error("Login failed. Please try again.");
       }
 
-      setTokens(result, result.email ?? "");
+      setTokens(result, result.email ?? email);
       setNotice({ kind: "success", text: "Welcome back!" });
       navigate(HOME_ROUTE);
     } catch (err) {
@@ -87,11 +125,7 @@ export default function GoogleLoginButton() {
 
   return (
     <div ref={wrapperRef} className="space-y-2">
-      <div
-        className={`flex justify-center transition ${
-          busy ? "pointer-events-none opacity-60" : ""
-        }`}
-      >
+      <div className={`flex justify-center transition ${busy ? "pointer-events-none opacity-60" : ""}`}>
         <GoogleLogin
           onSuccess={handleSuccess}
           onError={() =>
