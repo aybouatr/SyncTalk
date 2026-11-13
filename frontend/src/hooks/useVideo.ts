@@ -88,10 +88,25 @@ async function openCamera(): Promise<MediaStream | null> {
     }
 }
 
+<<<<<<< HEAD
 async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
     try {
         const blob = await stopRecordingLocalStream()
         if (!blob || blob.size === 0) throw new Error('No audio recorded')
+=======
+function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
+    return stopRecordingLocalStream()
+        .then((blob) => {
+            if (!blob || blob.size === 0) throw new Error('No audio recorded')
+            return uploadAudio(blob)
+        })
+        .then((aiFeedback) => {
+            queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
+            ui.onWaitingChange(false)
+            ui.openFeedback()
+        })
+        .catch((error) => console.error('AI feedback failed:', error))
+>>>>>>> 4aa558a (integrated ai-feedback)
 
         const aiFeedback = await uploadAudio(blob)
 

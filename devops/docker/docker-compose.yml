@@ -20,6 +20,7 @@ services:
         condition: service_started
       speech-feedback-api:
         condition: service_healthy
+<<<<<<< HEAD
       presence-service:
         condition: service_healthy
       notification-service:
@@ -39,6 +40,8 @@ services:
     ports:
       - "8787:8787"
     restart: always
+=======
+>>>>>>> 4aa558a (integrated ai-feedback)
     networks:
       - backend-network
 
@@ -154,6 +157,7 @@ services:
     networks:
       - backend-network
 
+<<<<<<< HEAD
   presence-service:
     build:
       context: ../../backend/presence-service
@@ -184,6 +188,8 @@ services:
     networks:
       - backend-network
 
+=======
+>>>>>>> 4aa558a (integrated ai-feedback)
   speech-feedback-api:
     build: ../../backend/AIFeedbackService
     container_name: speech-feedback-api
