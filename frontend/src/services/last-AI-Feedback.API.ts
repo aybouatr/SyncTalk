@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { STALE_TIME } from '../utils/Stale-Time'
-import { getAccessToken } from "./authStorage";
 import {fetchUser} from "./student.Api";
 import type {userDTO} from "../types/userDTO";
+import { fetchWithRefresh } from "./fetchWithRefresh";
 
 export interface LastAiFeedback {
     transcript: string;
@@ -35,12 +35,8 @@ export interface LastAiFeedback {
 const fetchLastAiFeedback = async (): Promise<LastAiFeedback | null> => {
     const user: userDTO = await fetchUser();
     const studentId = user.id;
-    const res = await fetch(`/api/Feedback/${studentId}`, {
+    const res = await fetchWithRefresh(`/api/Feedback/${studentId}`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${getAccessToken()}`,
-        },
     });
 
     if (!res.ok) 

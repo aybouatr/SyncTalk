@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Navbar from "../../components/Navbar";
 // import type { UserProfile } from "../../types/user";
 import { useUserData } from "../../services/student.Api"; // use your real file path
 import changePassword from "../../services/ChangePassword";
@@ -114,7 +113,6 @@ function Profile() {
 
   return (
     <>
-      <Navbar />
       <main className="mx-auto max-w-6xl space-y-4 px-5 py-6 sm:px-8">
         {isLoading || isInterestsLoading && <p>Loading profile...</p>}
         {isError || isInterestsError && <p role="alert">Could not load your profile.</p>}

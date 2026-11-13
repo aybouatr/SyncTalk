@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { STALE_TIME } from '../utils/Stale-Time';
-// import { getAccessToken } from '../services/authStorage';
 
 type InterestDTO = {
     id: number;

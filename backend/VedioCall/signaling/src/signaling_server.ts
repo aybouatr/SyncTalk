@@ -40,13 +40,13 @@ app.post("/internal/match-created", (req: Request, res: Response) => {
 
     for (const sock of [sockA, sockB]) {
         sock.join(roomId);
-        sock.emit("match-found", { roomId, isInitiator: sock === sockA });
+        sock.emit("match-found", { partnerId: sock === sockA ? userBId : userAId, roomId, isInitiator: sock === sockA });
     }
 
     return res.status(201).json({ message: "Match processed successfully" });
 });
 
-app.post("/api/call", (req: Request, res: Response) => {
+app.post("/api/call/accept", (req: Request, res: Response) => {
     const { requesterUserId, targetUserId } = req.body;
 
     if (!isValidUserId(requesterUserId) || !isValidUserId(targetUserId)) {

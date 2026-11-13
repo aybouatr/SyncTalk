@@ -1,14 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { STALE_TIME } from '../utils/Stale-Time'
 import type { partnerDTO } from "../types/partnerDTO";
-import { getAccessToken } from "./authStorage";
+import { fetchWithRefresh } from "./fetchWithRefresh";
 
 const fetchRecentPartner = async (count: number = 1): Promise<partnerDTO[]> => {
-	const res = await fetch(`/api/GetRecentPartners?count=${count}`, {
+	const res = await fetchWithRefresh(`/api/GetRecentPartners?count=${count}`, {
     	method: 'GET',
-    	headers: {
-    	  'Authorization': `Bearer ${getAccessToken()}`,
-    	},
 	});
 	if (!res.ok) 
 		throw new Error('Failed to fetch recent partner');
@@ -32,11 +29,8 @@ export function useRecentPartner(count: number = 1) {
 
 const fetchPartnerPage = async (page: number = 1, pageSize: number = 4): Promise<partnerDTO[]> => {
 
-    const res = await fetch(`/api/GetRecentPartners?page=${page}&pageSize=${pageSize}`, {
+    const res = await fetchWithRefresh(`/api/GetRecentPartners?page=${page}&pageSize=${pageSize}`, {
 		method: 'GET',
-		headers: {
-			'Authorization': `Bearer ${getAccessToken()}`,
-		},
 	});
 
     if (!res.ok) { 
@@ -60,8 +54,29 @@ export function usePartnersByPages(partnersCount: number, page: number, pageSize
 	});
 }
 
+const fetchPartnerById = async (partnerId: number): Promise<partnerDTO> => {
+	const res = await fetchWithRefresh(`/api/GetPartnerById/${partnerId}`, {
+		method: 'GET',
+	});
+
+	if (!res.ok) {
+		throw new Error('Failed to fetch partner by ID');
+	}
+
+	const data = await res.json();
+	return data;
+};
+
+export function usePartnerById(partnerId: number) {
+	return useQuery<partnerDTO>({
+		queryKey: ['partner', partnerId],
+		queryFn: () => fetchPartnerById(partnerId),
+		staleTime: STALE_TIME,
+	});
+}
+
 const fetchPartnersCount = (): number => { // hardcoded for now, should be fetched from the backend
-	return 2;
+	return 200;
 }
 
 export function usePartnersCount() {

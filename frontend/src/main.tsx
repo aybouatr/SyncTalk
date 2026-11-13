@@ -8,7 +8,6 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import App from "./App";
-import AuthProvider from "./context/AuthProvider";
 import "./index.css";
 
 const googleClientId =
@@ -18,11 +17,9 @@ const googleClientId =
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
         <GoogleOAuthProvider clientId={googleClientId}>
           <App />
         </GoogleOAuthProvider>
-      </AuthProvider>
     </BrowserRouter>
   </StrictMode>
 );

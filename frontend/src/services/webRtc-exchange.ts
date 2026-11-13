@@ -72,17 +72,25 @@ function endCall(reason?: CallEndReason) {
         callHandlers.onCallEnded?.(reason);
 }
 
+// function getIceServers(): RTCIceServer[] {
+//     const servers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
+//     // const { VITE_TURN_URL, VITE_TURN_USERNAME, VITE_TURN_CREDENTIAL } = import.meta.env;
+//     // if (VITE_TURN_URL) {
+//     //     servers.push({
+//     //         urls: VITE_TURN_URL,
+//     //         username: VITE_TURN_USERNAME,
+//     //         credential: VITE_TURN_CREDENTIAL,
+//     //     });
+//     // }
+//     return servers;
+// }
+
 function getIceServers(): RTCIceServer[] {
-    const servers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
-    // const { VITE_TURN_URL, VITE_TURN_USERNAME, VITE_TURN_CREDENTIAL } = import.meta.env;
-    // if (VITE_TURN_URL) {
-    //     servers.push({
-    //         urls: VITE_TURN_URL,
-    //         username: VITE_TURN_USERNAME,
-    //         credential: VITE_TURN_CREDENTIAL,
-    //     });
-    // }
-    return servers;
+    return [{
+        urls: ["stun:10.32.90.133:3478", "turn:10.32.90.133:3478"],
+        username: "turnuser",
+        credential: "turnpassword",
+    }];
 }
 
 function failCall(error: unknown) {
@@ -134,13 +142,14 @@ async function answerOffer(s: Socket, offer: RTCSessionDescriptionInit) {
     }
 }
 
-async function startCall(s: Socket, { roomId: room, isInitiator }: MatchFound) {
+async function startCall(s: Socket, { roomId: room, isInitiator, partnerId }: MatchFound) {
     endCall();
 
     const peer = new RTCPeerConnection({ iceServers: getIceServers() });
     pc = peer;
     roomId = room;
     callHandlers.onMatchFound?.(room);
+    callHandlers.setPartnerId?.(partnerId); // Assuming partnerId is either 0 or 1 for demonstration
 
     peer.onicecandidate = (e) => {
         if (e.candidate) 

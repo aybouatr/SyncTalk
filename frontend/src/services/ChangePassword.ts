@@ -1,14 +1,11 @@
-import { getAccessToken } from "./authStorage";
+import { fetchWithRefresh } from "./fetchWithRefresh";
 
 async function ChangePassword(oldPassword: string, newPassword: string): Promise<void> {
-  // const accessToken = "mock-userprofile-token-123";
-  const accessToken = getAccessToken();
 
-  const response = await fetch("/api/auth/password", {
-    method: "PATCH", // Changed to PUT
+  const response = await fetchWithRefresh("/api/auth/password", {
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${accessToken}`
     },
     body: JSON.stringify({ oldPassword, newPassword })
   });

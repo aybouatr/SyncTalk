@@ -66,6 +66,8 @@ const nextActions = [
 
 
 function HeroSectionCards({user} : HeroSectionCardsProps) {
+    const totalHours = Math.floor(user.numberofhours / 60);
+    const totalMinutes = Math.floor(user.numberofhours % 60);
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex items-center gap-6 rounded-2xl border border-slate-200/80 bg-white px-6 py-6 shadow-sm">
@@ -84,7 +86,7 @@ function HeroSectionCards({user} : HeroSectionCardsProps) {
                 </div>
                 <div>
                     <p className="text-sm text-slate-600">Total speaking time</p>
-                    <p className="mt-1 text-3xl font-semibold text-[#141c3a]">{user.numberofhours}</p>
+                    <p className="mt-1 text-3xl font-semibold text-[#141c3a]">{totalHours}h {totalMinutes}m</p>
                     <p className="mt-1 text-sm text-slate-600">in total</p>
                 </div>
             </div>

@@ -2,7 +2,6 @@ import HomeDashboardView from '../components/HomeDashboardView'
 import Loading from '../components/LoadingData'
 import { useRecentPartner } from '../services/user-partners.API'
 import { useUserData } from '../services/student.Api'
-import Navbar from '../components/Navbar'
 import { LoadingError } from '../components/LoadingError'
 
 
@@ -21,7 +20,6 @@ export default function Home() {
 
     return (
         <div className="min-h-screen bg-white text-slate-900">
-            <Navbar />
             <HomeDashboardView
                 user={user}
                 partner={partners?.[0]}
