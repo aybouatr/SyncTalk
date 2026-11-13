@@ -17,7 +17,7 @@ namespace DataAccesLayer
             DateMatched = dateMatched ?? DateTime.UtcNow;
         }
 
-        public MatchInteractionsDTO()
+        public MatchInteractionsDTO()  
         {
             Id = -1;
             StudentId = -1;

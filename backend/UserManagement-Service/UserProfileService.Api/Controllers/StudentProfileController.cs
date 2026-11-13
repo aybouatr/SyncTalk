@@ -8,6 +8,7 @@ using System.Security.Claims;
 
 namespace StudentProfileService.Api.Controllers;
 
+[Authorize]
 [Route("api/[controller]")]
 [ApiController]
 public class StudentController : ControllerBase

@@ -203,7 +203,7 @@ namespace DataAccesLayer
                             string query = @"
                         SELECT id, fr_pair1, fr_pair2, date_matched
                         FROM (
-                            SELECT DISTINCT ON (fr_pair2)
+                            SELECT DISTINCT ON (fr_pair2) 
                                 id,
                                 fr_pair1,
                                 fr_pair2,
@@ -228,12 +228,7 @@ namespace DataAccesLayer
                     long student1Id = reader.GetInt64(1);
                     long HostStudentId = reader.GetInt64(2);
                     DateTime dateMatched = reader.GetDateTime(3);
-                    if (HostStudentId != studentId)
-                    {
-                        long temp = HostStudentId;
-                        HostStudentId = student1Id;
-                        student1Id = temp;
-                    }
+               
 
                     MatchInteractionsDTO matchInteraction = new MatchInteractionsDTO(
                         matchId,
@@ -309,15 +304,9 @@ namespace DataAccesLayer
                 using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
 
                 connection.Open();
-
+ 
                string query = @"
-                            SELECT COUNT(DISTINCT
-                                CASE
-                                    WHEN fr_pair1 = @studentId THEN fr_pair2
-                                    ELSE fr_pair1
-                                END
-                            )
-                            FROM public.match_interactions
+                            SELECT COUNT(*) AS total_count FROM match_interactions
                             WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId;
                         ";
 
@@ -342,75 +331,78 @@ namespace DataAccesLayer
         }
 
          public static bool GetMatchInteractionsByStudentId(long studentId,int page,int pageSize,out List<MatchInteractionsDTO>? matchInteractions)
-    {
-        matchInteractions = new List<MatchInteractionsDTO>();
-
-        if (page < 1 || pageSize < 1)
-            return false;
-
-        try
         {
-            using var connection = new NpgsqlConnection(
-                SettingDataAccessConnectionString.ConnectionString);
+            matchInteractions = new List<MatchInteractionsDTO>();
 
-            connection.Open();
-
-            string query = @"
-                SELECT id, fr_pair1, fr_pair2, date_matched
-                FROM public.match_interactions
-                WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId
-                ORDER BY date_matched DESC, id DESC
-                LIMIT @pageSize OFFSET @offset;
-            ";
-
-            using var command = new NpgsqlCommand(query, connection);
-
-            long offset = ((long)page - 1) * pageSize;
-
-            command.Parameters.AddWithValue("@studentId", studentId);
-            command.Parameters.AddWithValue("@pageSize", pageSize);
-            command.Parameters.AddWithValue("@offset", offset);
-
-            using var reader = command.ExecuteReader();
-            if (!reader.HasRows)
-            {
+            if (page < 1 || pageSize < 1)
                 return false;
-            }
 
-            while (reader.Read())
+            try
             {
-                long matchId = reader.GetInt64(0);
-                long student1Id = reader.GetInt64(1);
-                long HostStudentId = reader.GetInt64(2);
-                DateTime dateMatched = reader.GetDateTime(3);
+                using var connection = new NpgsqlConnection(
+                    SettingDataAccessConnectionString.ConnectionString);
 
-                if (HostStudentId != studentId)
+                connection.Open();
+
+                string query = @"
+                    SELECT id, fr_pair1, fr_pair2, date_matched
+                    FROM (
+                        SELECT DISTINCT ON (fr_pair2)
+                            id,
+                            fr_pair1,
+                            fr_pair2,
+                            date_matched
+                        FROM public.match_interactions
+                        WHERE fr_pair1 = @studentId
+                        ORDER BY fr_pair2, date_matched DESC, id DESC
+                    ) AS unique_matches
+                    ORDER BY date_matched DESC, id DESC
+                    LIMIT @pageSize OFFSET @offset;
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                long offset = ((long)page - 1) * pageSize;
+
+                command.Parameters.AddWithValue("@studentId", studentId);
+                command.Parameters.AddWithValue("@pageSize", pageSize);
+                command.Parameters.AddWithValue("@offset", offset);
+
+                using var reader = command.ExecuteReader();
+                if (!reader.HasRows)
                 {
-                    long temp = HostStudentId;
-                    HostStudentId = student1Id;
-                    student1Id = temp;
+                    return false;
                 }
 
-                MatchInteractionsDTO matchInteraction =
-                    new MatchInteractionsDTO(
-                        matchId,
-                        student1Id,
-                        HostStudentId,
-                        dateMatched);
+                while (reader.Read())
+                {
+                    long matchId = reader.GetInt64(0);
+                    long student1Id = reader.GetInt64(1);
+                    long HostStudentId = reader.GetInt64(2);
+                    DateTime dateMatched = reader.GetDateTime(3);
 
-                matchInteractions.Add(matchInteraction);
+
+
+                    MatchInteractionsDTO matchInteraction =
+                        new MatchInteractionsDTO(
+                            matchId,
+                            student1Id,
+                            HostStudentId,
+                            dateMatched);
+
+                    matchInteractions.Add(matchInteraction);
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error retrieving match interactions: {ex.Message}");
             }
 
-            return true;
+            return false;
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine(
-                $"Error retrieving match interactions: {ex.Message}");
-        }
-
-        return false;
-    }
     
     }
 }

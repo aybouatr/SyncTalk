@@ -18,6 +18,8 @@ namespace BusinessLogicLayer
     {
 
         public string? userName { get; set; }
+
+        public long? userId { get; set; }
         
         public string? nativeLanguage { get; set; }
 
@@ -39,19 +41,23 @@ namespace BusinessLogicLayer
 
         public StudentPartnerDTO(
              string? userName,
+             long? userId,
              string? nativeLanguage,
              string? targetLanguage,
              string? languageLevel,
+             bool is_online,
              string? nationnality,
              int mutualRating,
              string? preferredTopicsToDiscuss,
              long interest)
         {
             this.userName = userName;
+            this.userId = userId;
             this.nativeLanguage = nativeLanguage;
             this.targetLanguage = targetLanguage;
             this.Nationnality = nationnality;
             this.languageLevel = languageLevel;
+            this.is_online = is_online;
             this.mutualRating = mutualRating;
             this.preferredTopicsToDiscuss = preferredTopicsToDiscuss;
             this.interest = interest;

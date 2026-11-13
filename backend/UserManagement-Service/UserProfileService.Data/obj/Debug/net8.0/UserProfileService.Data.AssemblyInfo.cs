@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("UserProfileService.Data")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c951174be132ab63d42eb615a79fdbb9bee6b319")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7653523f969e906c95ec549a7e3b4032e4976a52")]
 [assembly: System.Reflection.AssemblyProductAttribute("UserProfileService.Data")]
 [assembly: System.Reflection.AssemblyTitleAttribute("UserProfileService.Data")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

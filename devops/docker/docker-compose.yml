@@ -104,6 +104,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ../../backend/UserManagement-Service/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - ../../backend/UserManagement-Service/database/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+      - ../../backend/UserManagement-Service/database/migrations/001_notification_created_at.sql:/docker-entrypoint-initdb.d/zz-notification-created-at.sql:ro
       - ../../backend/Auth-Service/database/init-auth.sql:/docker-entrypoint-initdb.d/00-init-auth.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d userprofiledb"]

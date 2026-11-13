@@ -9,12 +9,12 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace NationalityController.Api.Controllers
 {
-    // [Authorize]
+    [Authorize]
     [Route("api")]
     [ApiController]
     public class MatchInteractionsController : ControllerBase
     {
-        // [Authorize(Roles = "Student")]
+        [Authorize(Roles = "Student")]
         [HttpGet("GetRecentPartners")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -59,8 +59,8 @@ namespace NationalityController.Api.Controllers
             {
                 return Unauthorized("Student ID header is missing or invalid.");
             }
-
-            if (currentStudentId != studentId)
+  
+            if (currentStudentId != studentId) 
             {
                 PartnerStudentId = studentId; 
                 studentId = currentStudentId;

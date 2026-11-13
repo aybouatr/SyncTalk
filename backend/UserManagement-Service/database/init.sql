@@ -81,6 +81,23 @@ CREATE TABLE "student"(
 ALTER TABLE "student"
     ADD PRIMARY KEY("id");
 
+CREATE TABLE "notification"(
+    "id" BIGINT GENERATED ALWAYS AS IDENTITY,
+    "userid" BIGINT NOT NULL,
+    "type" TEXT NOT NULL,
+    "title" VARCHAR(255) NOT NULL,
+    "description" TEXT NOT NULL,
+    "read" BOOLEAN NOT NULL DEFAULT FALSE,
+    "callerId" BIGINT,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE "notification"
+    ADD PRIMARY KEY("id");
+
+CREATE INDEX notification_userid_created_at_id_idx
+    ON "notification" ("userid", "created_at" DESC, "id" DESC);
+
 CREATE TABLE "feedbackforstudent"(
     "id" SERIAL PRIMARY KEY,
     "student_id" INTEGER NOT NULL UNIQUE,
@@ -97,15 +114,7 @@ CREATE TABLE "match_interactions"(
 ALTER TABLE "match_interactions"
     ADD PRIMARY KEY("id");
 
-CREATE TABLE "ai_suggestion_subject"(
-    "id" BIGINT GENERATED ALWAYS AS IDENTITY,
-    "fr_match_interactions" BIGINT NOT NULL,
-    "suggested_subject" TEXT NOT NULL,
-    "interactiondate" DATE
-);
 
-ALTER TABLE "ai_suggestion_subject"
-    ADD PRIMARY KEY("id");
 
 ALTER TABLE "person"
     ADD CONSTRAINT "person_fr_nationality_foreign"
@@ -130,6 +139,16 @@ ALTER TABLE "student"
     FOREIGN KEY("FK_info_Target_languge")
     REFERENCES "info_Target_languge"("id");
 
+ALTER TABLE "notification"
+    ADD CONSTRAINT "notification_userid_foreign"
+    FOREIGN KEY("userid")
+    REFERENCES "student"("id");
+
+ALTER TABLE "notification"
+    ADD CONSTRAINT "notification_caller_id_foreign"
+    FOREIGN KEY("callerId")
+    REFERENCES "student"("id");
+
 
 ALTER TABLE "info_Target_languge"
     ADD CONSTRAINT "info_target_languge_fk_languge_foreign"
@@ -153,9 +172,3 @@ ALTER TABLE "match_interactions"
     ADD CONSTRAINT "match_interactions_fr_pair2_foreign"
     FOREIGN KEY("fr_pair2")
     REFERENCES "student"("id");
-
-
-ALTER TABLE "ai_suggestion_subject"
-    ADD CONSTRAINT "ai_suggestion_subject_fr_match_interactions_foreign"
-    FOREIGN KEY("fr_match_interactions")
-    REFERENCES "match_interactions"("id");

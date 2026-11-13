@@ -309,8 +309,6 @@ BEGIN
 END $$;
 
 -- The application reads and writes this column for AI suggestion subjects.
-ALTER TABLE ai_suggestion_subject
-    ADD COLUMN IF NOT EXISTS interactiondate DATE;
 
 WITH desired_suggestions (first_student_id, second_student_id, subject) AS (
     VALUES
@@ -324,13 +322,3 @@ WITH desired_suggestions (first_student_id, second_student_id, subject) AS (
         ON mi.fr_pair1 = desired.first_student_id
        AND mi.fr_pair2 = desired.second_student_id
 )
-INSERT INTO ai_suggestion_subject
-    (fr_match_interactions, suggested_subject, interactiondate)
-SELECT matching.id, matching.subject, CURRENT_DATE
-FROM matching_interactions matching
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM ai_suggestion_subject existing
-    WHERE existing.fr_match_interactions = matching.id
-      AND existing.suggested_subject = matching.subject
-);

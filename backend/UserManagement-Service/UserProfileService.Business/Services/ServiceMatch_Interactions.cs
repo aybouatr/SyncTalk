@@ -3,24 +3,30 @@ using DataAccesLayer;
 using System.Collections.Generic;
 
 
+
 namespace BusinessLogicLayer
 {
     public class ServiceMatch_Interactions
     {
 
-
         private static StudentPartnerDTO SerializeToStudentPartner(StudentResponseDTO studentResponse)
         { 
-            return new StudentPartnerDTO(
+
+
+           StudentPartnerDTO partner  = new StudentPartnerDTO(
                 studentResponse.FirstName + " " + studentResponse.LastName,
+                studentResponse.Id,
                 studentResponse.NativeLanguage,
                 studentResponse.TargetLanguage,
                 studentResponse.LevelTargetLanguage,
+                true,
                 studentResponse.Nationality,
-                5, // Placeholder for mutualRating
+                5, 
                 studentResponse.PreferredTopicsToDiscuss,
                 studentResponse.Interest
             );
+            // partner.is_online = true; // Set the is_online property to true
+            return partner;
         }
 
         public static bool FindAllPartnerMatchedByStudentId(long studentId, int NumberOfPartner, out MatchInteractionsResponseDTO? matchInteractionsResponse)
@@ -42,19 +48,19 @@ namespace BusinessLogicLayer
                 matchInteractionsResponse = new MatchInteractionsResponseDTO
                 {
                     Id = matchInteractionsList[0].Id,
-                    HostStudentId = matchInteractionsList[0].HostStudentId
+                    HostStudentId = matchInteractionsList[0].StudentId
                 };
 
                 foreach (var matchInteraction in matchInteractionsList)
                 {
-                    StudentResponseDTO? matchedStudent = StudentService.FindSTO(matchInteraction.StudentId);
+                    StudentResponseDTO? matchedStudent = StudentService.FindSTO(matchInteraction.PartnerStudentId);
                     if (matchedStudent != null)
                     {
                         matchInteractionsResponse.AllStudentMatched.Add(SerializeToStudentPartner(matchedStudent));
                     }
 
                 }
-
+ 
                 return true;
             }
             catch (Exception ex)
@@ -130,12 +136,12 @@ namespace BusinessLogicLayer
             matchInteractionsResponse = new MatchInteractionsResponseDTO
             {
                 Id = matchInteractionsList[0].Id,
-                HostStudentId = matchInteractionsList[0].PartnerStudentId
+                HostStudentId = matchInteractionsList[0].StudentId
             };
 
             foreach (var matchInteraction in matchInteractionsList)
             {
-                StudentResponseDTO? matchedStudent = StudentService.FindSTO(matchInteraction.StudentId);
+                StudentResponseDTO? matchedStudent = StudentService.FindSTO(matchInteraction.PartnerStudentId);
                 if (matchedStudent != null)
                 {
                     matchInteractionsResponse.AllStudentMatched.Add(SerializeToStudentPartner(matchedStudent));
@@ -145,7 +151,7 @@ namespace BusinessLogicLayer
             return true;
         }
 
-
+    
     }
 
 }
