@@ -200,13 +200,29 @@ namespace DataAccesLayer
                 using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
 
                 connection.Open();
-
-                string query = @"
-                    SELECT id, fr_pair1, fr_pair2, date_matched
-                    FROM public.match_interactions
-                    WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId
-                    ORDER BY date_matched DESC;
-                ";
+                    string query = @"
+                        SELECT id, fr_pair1, fr_pair2, date_matched
+                        FROM (
+                            SELECT DISTINCT ON (
+                                CASE
+                                    WHEN fr_pair1 = @studentId THEN fr_pair2
+                                    ELSE fr_pair1
+                                END
+                            )
+                                id, fr_pair1, fr_pair2, date_matched
+                            FROM public.match_interactions
+                            WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId
+                            ORDER BY
+                                CASE
+                                    WHEN fr_pair1 = @studentId THEN fr_pair2
+                                    ELSE fr_pair1
+                                END,
+                                date_matched DESC,
+                                id DESC
+                        ) AS unique_matches
+                        ORDER BY date_matched DESC, id DESC;
+                    ";
+                
 
                 using var command = new NpgsqlCommand(query, connection);
 
@@ -251,7 +267,47 @@ namespace DataAccesLayer
 
         public static bool IsExistingMatchInteractions(long studentId, long matchedStudentId)
         {
-            return GetIDByStudentIds(studentId, matchedStudentId, out long matchInteractionId);
+            
+            try
+            {
+                using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                        SELECT EXISTS (
+                            SELECT 1
+                            FROM public.match_interactions
+                            WHERE (
+                                (fr_pair1 = @studentId AND fr_pair2 = @matchedStudentId)
+                                OR
+                                (fr_pair1 = @matchedStudentId AND fr_pair2 = @studentId)
+                            )
+                            AND date_matched BETWEEN
+                                LOCALTIMESTAMP - INTERVAL '5 minutes'
+                                AND LOCALTIMESTAMP
+                        );
+                    ";
+            
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@studentId", studentId);
+                command.Parameters.AddWithValue("@matchedStudentId", matchedStudentId);
+
+                object? result = command.ExecuteScalar();
+
+                if (result != null && long.TryParse(result.ToString(), out long count))
+                {
+                    return count > 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error checking existing MatchInteractions: {ex.Message}");
+            }
+
+            return false;
         }
 
         public static bool CountAllMatchInteractionsByStudentId(long studentId, out long count)
@@ -264,11 +320,16 @@ namespace DataAccesLayer
 
                 connection.Open();
 
-                string query = @"
-                    SELECT COUNT(*)
-                    FROM public.match_interactions
-                    WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId;
-                ";
+               string query = @"
+                            SELECT COUNT(DISTINCT
+                                CASE
+                                    WHEN fr_pair1 = @studentId THEN fr_pair2
+                                    ELSE fr_pair1
+                                END
+                            )
+                            FROM public.match_interactions
+                            WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId;
+                        ";
 
                 using var command = new NpgsqlCommand(query, connection);
 

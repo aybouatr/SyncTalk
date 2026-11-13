@@ -92,6 +92,10 @@ namespace BusinessLogicLayer
                     return false;
                 }
 
+                if (MatchInteractions.IsExistingMatchInteractions(studentId, HostStudentId))
+                {
+                    return true; // Interaction already exists, no need to add again
+                }
 
                 return MatchInteractions.AddMatchInteractions(new MatchInteractionsDTO
                 {

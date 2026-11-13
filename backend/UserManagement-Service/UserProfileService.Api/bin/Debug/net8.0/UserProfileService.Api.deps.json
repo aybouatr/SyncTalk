@@ -209,7 +209,10 @@
           "UserProfileService.Data": "1.0.0"
         },
         "runtime": {
-          "UserProfileService.Business.dll": {}
+          "UserProfileService.Business.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       },
       "UserProfileService.Data/1.0.0": {
@@ -218,7 +221,10 @@
           "Npgsql": "10.0.3"
         },
         "runtime": {
-          "UserProfileService.Data.dll": {}
+          "UserProfileService.Data.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       }
     }

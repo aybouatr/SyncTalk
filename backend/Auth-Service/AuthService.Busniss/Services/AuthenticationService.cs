@@ -14,7 +14,7 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
 
-namespace AuthService.Busniss.Services
+namespace AuthService.Busniss.Services 
 {
     public class AuthenticationService
     {
@@ -315,7 +315,9 @@ namespace AuthService.Busniss.Services
             CancellationToken cancellationToken = default)
         {
             GoogleJsonWebSignature.Payload payload = await ValidateGoogleTokenAsync(request.Token, cancellationToken);
+
             // No Google password is requested or stored. This random password is never disclosed.
+            
             string unusablePassword = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
             string passwordHash = BCrypt.Net.BCrypt.HashPassword(unusablePassword);
 

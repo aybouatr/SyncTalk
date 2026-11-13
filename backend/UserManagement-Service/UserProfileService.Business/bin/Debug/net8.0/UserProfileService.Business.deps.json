@@ -60,7 +60,10 @@
           "Npgsql": "10.0.3"
         },
         "runtime": {
-          "UserProfileService.Data.dll": {}
+          "UserProfileService.Data.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       }
     }

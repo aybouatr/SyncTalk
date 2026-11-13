@@ -232,13 +232,6 @@ namespace AuthService.Api.Controllers
         }
 
 
-    private readonly ILogger<AuthController> _logger;
-
-    public AuthController(ILogger<AuthController> logger /*, other deps */)
-    {
-        _logger = logger;
-    }
-
     [Authorize]
     [DisableRateLimiting]
     [HttpGet("/internal/verify")]
@@ -252,20 +245,16 @@ namespace AuthService.Api.Controllers
 
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(role))
         {
-            _logger.LogWarning("Verify: missing email or role claim (sub={AuthUser})", auth_user);
             return Unauthorized();
         }
 
         long? studentId = await AuthenticationService.FindIDByEmailAsync(email, cancellationToken);
         if (studentId == null)
         {
-            _logger.LogWarning("Verify: no student found for sub={AuthUser}", auth_user);
             return Unauthorized();
         }
 
         string userId = studentId.Value.ToString();
-
-        _logger.LogWarning("GetRecentPartners: X-User-Id={UserId}", Request.Headers["X-User-Id"].ToString());
 
         Response.Headers["X-Auth-User-Id"] = auth_user ?? string.Empty;
         Response.Headers["X-User-Id"] = userId;
