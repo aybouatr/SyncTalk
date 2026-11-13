@@ -82,25 +82,21 @@ namespace BusinessLogicLayer
             }
         }
 
-        public static bool AddMatchInteraction(long studentId, long HostStudentId)
+        public static bool AddMatchInteraction(long studentId, long PartnerStudentId)
         {
             try
             {
-                if (!StudentService.IsExistingStudent(studentId) || !StudentService.IsExistingStudent(HostStudentId))
+                if (!StudentService.IsExistingStudent(studentId) || !StudentService.IsExistingStudent(PartnerStudentId))
                 {
-                    Console.WriteLine("Cannot add match interaction: studentId and HostStudentId are the same or one of them does not exist.");
+                    Console.WriteLine("Cannot add match interaction: studentId and PartnerStudentId are the same or one of them does not exist.");
                     return false;
                 }
 
-                if (MatchInteractions.IsExistingMatchInteractions(studentId, HostStudentId))
-                {
-                    return true; // Interaction already exists, no need to add again
-                }
-
+             
                 return MatchInteractions.AddMatchInteractions(new MatchInteractionsDTO
                 {
                     StudentId = studentId,
-                    HostStudentId = HostStudentId,
+                    PartnerStudentId = PartnerStudentId,
                     DateMatched = DateTime.UtcNow
                 });
 

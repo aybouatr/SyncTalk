@@ -51,10 +51,22 @@ namespace NationalityController.Api.Controllers
         [HttpPost("AddMatchInteraction")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public IActionResult AddMatchInteraction(long studentId, long HostStudentId)
+        public IActionResult AddMatchInteraction(long studentId, long PartnerStudentId)
         {
+
+            if (!Request.Headers.TryGetValue("X-User-Id", out var headerValue) ||  !long.TryParse(headerValue, out long currentStudentId) ||
+                currentStudentId <= 0)
+            {
+                return Unauthorized("Student ID header is missing or invalid.");
+            }
+
+            if (currentStudentId != studentId)
+            {
+                PartnerStudentId = studentId; 
+                studentId = currentStudentId;
+            }
            
-            if (ServiceMatch_Interactions.AddMatchInteraction(studentId, HostStudentId))
+            if (ServiceMatch_Interactions.AddMatchInteraction(studentId, PartnerStudentId)) 
             {
                 return Ok("Match interaction added successfully.");
             }

@@ -6,14 +6,14 @@ namespace DataAccesLayer
     {
         public long Id { get; set; }
         public long StudentId { get; set; }
-        public long HostStudentId { get; set; }
+        public long PartnerStudentId { get; set; }
         public DateTime DateMatched { get; set; }
 
-        public MatchInteractionsDTO(long id, long studentId, long hostStudentId, DateTime? dateMatched = null)
+        public MatchInteractionsDTO(long id, long studentId, long PartnerStudentId, DateTime? dateMatched = null)
         {
             Id = id;
             StudentId = studentId;
-            HostStudentId = hostStudentId;
+            this.PartnerStudentId = PartnerStudentId;
             DateMatched = dateMatched ?? DateTime.UtcNow;
         }
 
@@ -21,7 +21,7 @@ namespace DataAccesLayer
         {
             Id = -1;
             StudentId = -1;
-            HostStudentId = -1;
+            PartnerStudentId = -1;
             DateMatched = DateTime.UtcNow;
         }
     }

@@ -140,7 +140,7 @@ namespace DataAccesLayer
             }
         }
 
-        public static bool AddMatchInteractions(MatchInteractionsDTO matchInteraction)
+        public static bool AddMatchInteractions(MatchInteractionsDTO matchInteraction) 
         {
             try
             {
@@ -166,7 +166,7 @@ namespace DataAccesLayer
 
                 command.Parameters.AddWithValue(
                     "@matchedStudentId",
-                    matchInteraction.HostStudentId);
+                    matchInteraction.PartnerStudentId);
                 command.Parameters.AddWithValue(
                     "@dateMatched",
                     matchInteraction.DateMatched);
@@ -200,25 +200,17 @@ namespace DataAccesLayer
                 using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
 
                 connection.Open();
-                    string query = @"
+                            string query = @"
                         SELECT id, fr_pair1, fr_pair2, date_matched
                         FROM (
-                            SELECT DISTINCT ON (
-                                CASE
-                                    WHEN fr_pair1 = @studentId THEN fr_pair2
-                                    ELSE fr_pair1
-                                END
-                            )
-                                id, fr_pair1, fr_pair2, date_matched
+                            SELECT DISTINCT ON (fr_pair2)
+                                id,
+                                fr_pair1,
+                                fr_pair2,
+                                date_matched
                             FROM public.match_interactions
-                            WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId
-                            ORDER BY
-                                CASE
-                                    WHEN fr_pair1 = @studentId THEN fr_pair2
-                                    ELSE fr_pair1
-                                END,
-                                date_matched DESC,
-                                id DESC
+                            WHERE fr_pair1 = @studentId
+                            ORDER BY fr_pair2, date_matched DESC, id DESC
                         ) AS unique_matches
                         ORDER BY date_matched DESC, id DESC;
                     ";
