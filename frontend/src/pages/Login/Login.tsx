@@ -11,6 +11,7 @@ const inputClass =
   "w-full px-3.5 py-2.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600";
 
 function Login() {
+  const navigate = useNavigate();
   const {
     notice,
     showPassword,
@@ -23,7 +24,6 @@ function Login() {
     forgotPassword,
   } = useLoginActions();
 
-  const Nav = useNavigate();
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white font-sans text-slate-900 selection:bg-indigo-600 selection:text-white">
       <Navbar />
@@ -83,7 +83,7 @@ function Login() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => Nav("/register")}
+                  onClick={() => navigate("/register")}
                   className="flex-1 py-2.5 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-900 transition-all"
                 >
                   Sign Up
@@ -98,9 +98,9 @@ function Login() {
               </div>
 
               {/* Google sign in */}
-              <div className="mb-6">
-                <GoogleLoginButton/>
-              </div>
+                  <div className="mb-6">
+                  <GoogleLoginButton />
+                </div>
 
               {/* divider */}
               <div className="relative my-6">

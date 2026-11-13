@@ -155,7 +155,7 @@ export default function Interests() {
           <div
             role="group"
             aria-label="Interests"
-            className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+            className="grid grid-cols-1 gap-1 sm:grid-cols-2"
           >
             {interests.map((interest) => {
               const style = STYLE_BY_NAME[interest.name.toLowerCase()] ?? FALLBACK_STYLE;
