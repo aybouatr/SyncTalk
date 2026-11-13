@@ -55,6 +55,12 @@ Return the requested JSON only. First create the best transcript you can. Then p
 - grammar feedback based on the spoken utterance, with only meaningful corrections;
 - observable vocal delivery/tone, not a psychological or medical diagnosis.
 
+Detect the language the speaker uses from the audio; do not assume English. Write the transcript in the
+language(s) actually spoken, and write all user-facing feedback, summaries, explanations, corrections, and
+advice in the predominant spoken language. For code-switching, preserve each language in the transcript and
+use the predominant language for feedback. Keep the emotion "primary" value exactly as one of the schema's
+English enum labels.
+
 Be constructive and concise. Do not treat an accent or dialect variation as an error. Distinguish accent
 variation from genuine intelligibility or pronunciation concerns where possible. Do not invent phoneme-level
 precision or pronunciation mistakes. If audio quality or evidence is insufficient, say so in the relevant
