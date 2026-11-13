@@ -6,6 +6,7 @@ import EditProfileForm from "./EditProfileForm";
 import useInterests from "../../services/interestsQuery";
 // import {useNavigate} from "react-router-dom";
 import EditInterests from "./EditIntersting";
+import { getLanguageFlags } from "../../utils/language-flages";
 
 import {
   CardHeader,
@@ -17,6 +18,7 @@ import {
   card,
   formatDate,
 } from "./HelpersFunction";
+import useLanguages from "../../services/languages.API";
 
 type Tab = "overview" | "edit" | "password" | "interests";
 
@@ -45,6 +47,7 @@ function Profile() {
   // const navigate = useNavigate();
   const { data: user, isLoading, isError, refetch } = useUserData();
   const { data: allInterests = [], isLoading: isInterestsLoading, isError: isInterestsError } = useInterests();
+  const {data: languages, isLoading: isLoadingLanguages, isError: isErrorLanguages} = useLanguages();
 
   const [tab, setTab] = useState<Tab>("overview");
   const [notice, setNotice] = useState<string | null>(null);
@@ -114,8 +117,8 @@ function Profile() {
   return (
     <>
       <main className="mx-auto max-w-6xl space-y-4 px-5 py-6 sm:px-8">
-        {isLoading || isInterestsLoading && <p>Loading profile...</p>}
-        {isError || isInterestsError && <p role="alert">Could not load your profile.</p>}
+        {isLoading || isInterestsLoading || isLoadingLanguages && <p>Loading profile...</p>}
+        {isError || isInterestsError || isErrorLanguages && <p role="alert">Could not load your profile.</p>}
 
         {user && (
           <>
@@ -163,17 +166,32 @@ function Profile() {
               </div>
 
               <div className="grid divide-y divide-indigo-100 border-t border-indigo-100 bg-white/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                <Stat icon="globe" label="Native Language">
-                  {user.nativeLanguage ?? EMPTY}
-                </Stat>
-                <Stat icon="target" label="Target Language">
-                  {user.targetLanguage ?? EMPTY}
-                  {user.levelTargetLanguage && (
-                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                      {user.levelTargetLanguage}
-                    </span>
-                  )}
-                </Stat>
+                <div className="flex items-center gap-3 px-6 py-4">
+                  <span className="grid size-10 ...">
+                    {getLanguageFlags(user.nativeLanguage, languages)}
+                  </span>
+                  <div className="flex min-w-0 flex-col">
+                    <span className="text-xs text-slate-500">Native Language</span>
+                    <span className="text-base font-bold text-slate-900">{user.nativeLanguage}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 px-6 py-4">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-xl leading-none shadow-sm ring-1 ring-slate-100">
+                    {getLanguageFlags(user.targetLanguage, languages)}
+                  </span>
+                  <div className="flex min-w-0 flex-col">
+                    <span className="text-xs text-slate-500">Target Language</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-base font-bold text-slate-900">{user.targetLanguage}</span>
+                      {user.levelTargetLanguage && (
+                        <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                          {user.levelTargetLanguage}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
                 <Stat icon="layers" label="Topics">
                   {topics.length > 0 ? (
                     <ul className="flex flex-wrap gap-2">

@@ -62,6 +62,10 @@ const fetchPartnerById = async (partnerId: number): Promise<partnerDTO> => {
 		throw new Error('Failed to fetch partner by ID');
 	}
 
+	if (res.status === 204) {
+		throw new Error('Partner not found');
+	}
+
 	const data = await res.json();
 	return data;
 };
@@ -88,7 +92,6 @@ const fetchPartnersCount = async (): Promise<number> => {
 	}
 
 	const count = await res.json();
-	console.log('partners count is==========>>>>> >>>>> >>>>> :', count);
 	return count;
 }
 
@@ -98,4 +101,20 @@ export function usePartnersCount() {
 		queryFn: fetchPartnersCount,
 		staleTime: STALE_TIME,
 	});
+}
+
+export async function addNewPartner(partnerId: number): Promise<string> {
+    const params = new URLSearchParams({
+        PartnerStudentId: partnerId.toString(),
+    })
+
+    const response = await fetchWithRefresh(`/api/AddMatchInteraction?${params}`, {
+        method: 'POST',
+    })
+
+    if (!response.ok) {
+        throw new Error(`Add match interaction failed: ${response.status} ${await response.text()}`)
+    }
+
+    return response.text()
 }
