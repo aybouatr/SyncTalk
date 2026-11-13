@@ -4,7 +4,7 @@ A lightweight, asynchronous notification microservice built with **FastAPI** for
 
 The Notification Service receives notification requests from other backend services and forwards them to the **Presence Service**, which delivers notifications to connected users through WebSockets.
 
-The service is designed to be simple, with no database, message broker, or notification persistence.
+The service saves each notification to PostgreSQL before attempting live delivery through Presence.
 
 ## 1. Overview
 
@@ -12,8 +12,9 @@ The Notification Service is responsible for:
 
 - Receiving notification requests through an HTTP API.
 - Validating incoming notification data using Pydantic.
-- Forwarding valid notifications to the Presence Service using HTTPX.
-- Returning the delivery result provided by the Presence Service.
+- Saving notifications with a database-generated ID and `read = false`.
+- Forwarding saved notifications to the Presence Service using HTTPX.
+- Returning the saved ID and live delivery status.
 
 It does **not** manage WebSocket connections directly. That responsibility belongs to the Presence Service.
 
@@ -46,19 +47,21 @@ It does **not** manage WebSocket connections directly. That responsibility belon
 
 **If the user is online:** The Presence Service sends the notification to all their active WebSocket connections.
 
-**If the user is offline:** The Presence Service returns a delivery count of `0`, and the notification is discarded.
+**If the user is offline:** Presence returns a delivery count of `0`. The notification remains saved and unread.
+
+**If Presence fails:** The notification remains saved. The API returns HTTP `201` with its ID and `delivery_status = "failed"`. Connection errors, timeouts, unsuccessful HTTP responses, and invalid delivery responses do not undo the insert.
 
 ## 2. API Documentation
 
 ### POST `/notifications`
 
-Receives a notification and forwards it to the Presence Service.
+Saves a notification, then attempts to forward it to the Presence Service.
 
 **Request body:**
 
 ```json
 {
-  "user_id": "alice",
+  "user_id": 1,
   "type": "sessionReminder",
   "title": "Session reminder",
   "description": "Your session with Jane starts in 30 minutes.",
@@ -71,12 +74,14 @@ Receives a notification and forwards it to the Presence Service.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `user_id` | string | Yes | Identifier of the recipient |
+| `user_id` | integer | Yes | Positive recipient ID referencing `student.id` |
 | `type` | string | Yes | One of the three notification types listed below |
 | `title` | string | Yes | Short notification heading |
 | `description` | string | Yes | Notification message |
-| `created_at` | datetime | Yes | Creation timestamp supplied by the caller, serialized as an ISO 8601 string |
-| `read` | boolean | No | Read status; defaults to `false` when omitted |
+| `created_at` | datetime | Yes | Timezone-aware creation timestamp supplied by the caller as an ISO 8601 string |
+| `read` | boolean | No | Always saved and forwarded as `false` on creation |
+| `callerId` | integer or null | No | Optional caller ID referencing `student.id` |
+| `id` | integer or null | No | Ignored on creation; PostgreSQL generates the ID |
 
 The `type` field accepts only these exact, case-sensitive values:
 
@@ -86,16 +91,16 @@ The `type` field accepts only these exact, case-sensitive values:
 
 Missing required fields or an unsupported `type` result in an HTTP `422` validation response.
 
-Callers must send `title` and `description` in place of the old `text` field. The recipient ID remains a string, and the timestamp key is `created_at`.
+The saved notification is forwarded with its generated `id` and `read = false`. The numeric recipient ID is serialized as a string for Presence and in the creation response. Fetching notifications and marking them as read are not implemented yet.
 
-All validated notification fields are forwarded to the Presence Service, including `read` when it defaults to `false`. This service does not store notifications or provide an endpoint to mark them as read.
-
-**Successful response:**
+**Successful creation response (HTTP `201`):**
 
 ```json
 {
-  "user_id": "alice",
-  "sent_count": 2
+  "id": 42,
+  "user_id": "1",
+  "sent_count": 2,
+  "delivery_status": "sent"
 }
 ```
 
@@ -103,16 +108,28 @@ All validated notification fields are forwarded to the Presence Service, includi
 
 | Field | Description |
 |---|---|
-| `user_id` | Identifier of the recipient |
-| `sent_count` | Number of successful server-side WebSocket send operations reported by the Presence Service |
+| `id` | Database-generated ID of the saved notification |
+| `user_id` | Recipient ID serialized as a string |
+| `sent_count` | Successful WebSocket sends reported by Presence, or `null` when the count is unknown |
+| `delivery_status` | `sent` for a positive count, `not_sent` for zero, or `failed` when the delivery attempt could not be confirmed |
 
-A `sent_count` of `2` means the Presence Service sent the notification over two WebSocket connections.
+A successful WebSocket send does not mean the user has read the notification.
+For an offline user, creation still returns HTTP `201`, with `sent_count: 0`
+and `delivery_status: "not_sent"`.
 
-If the user is offline, the response is:
+If Presence fails, creation still returns HTTP `201`:
 
 ```json
 {
-  "user_id": "alice",
-  "sent_count": 0
+  "id": 42,
+  "user_id": "1",
+  "sent_count": null,
+  "delivery_status": "failed"
 }
 ```
+
+The record is already saved, so callers should not repeat the creation request
+solely because live delivery failed. A timeout can occur after Presence has
+sent a message, which is why the count is `null` rather than zero. No automatic
+delivery retry is implemented. Database insert errors still fail the request
+and prevent the Presence call.

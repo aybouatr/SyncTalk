@@ -11,8 +11,15 @@
 .netrc
 .npmrc
 .pypirc
+.git-credentials
+.docker/
+.kube/
+.azure/
+.config/gcloud/
 secrets/
 credentials/
+credentials.json
+secrets.json
 *service-account*.json
 *service_account*.json
 *.pem
@@ -23,6 +30,20 @@ credentials/
 *.jks
 id_rsa*
 id_ed25519*
+
+# Local agent configuration and database copies
+/.codex/
+/.agents/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.dump
+*.sql.gz
+*.sql.bak
 
 # Local development files
 __pycache__/

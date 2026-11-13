@@ -20,10 +20,12 @@ settings = Settings()
 
 
 async def send_to_presence(notification: Notification) -> dict:
+    payload = notification.model_dump(mode="json")
+    payload["user_id"] = str(notification.user_id)
     async with httpx.AsyncClient() as client:
         response = await client.post(
             f"{settings.PRESENCE_SERVICE_URL}/internal/notifications/send",
-            json=notification.model_dump(mode="json"),
+            json=payload,
             timeout=5.0,
         )
 

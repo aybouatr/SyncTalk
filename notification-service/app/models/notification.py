@@ -1,10 +1,11 @@
-from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel
+
+from pydantic import AwareDatetime, BaseModel, Field
 
 
 class Notification(BaseModel):
-    user_id: str
+    id: int | None = None
+    user_id: int = Field(gt=0)
     type: Literal[
         "partnerWannaSchedulePractice",
         "partnerWannaPracticeNow",
@@ -12,5 +13,6 @@ class Notification(BaseModel):
     ]
     title: str
     description: str
-    created_at: datetime
+    created_at: AwareDatetime
     read: bool = False
+    callerId: int | None = None
