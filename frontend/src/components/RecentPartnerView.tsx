@@ -30,6 +30,8 @@ import { useUserData } from '../services/student.Api'
 import { LoadingError } from './LoadingError'
 import type { userDTO } from '../types/userDTO'
 import type { LanguagesDTO } from '../types/languagesDTO'
+import { fetchWithRefresh } from '../services/fetchWithRefresh'
+import { CallingModal } from './CallingPartner'
 
 
 type PaginationProps = {
@@ -48,12 +50,15 @@ type FilterSelectProps = {
 }
 
 interface PartnerCardProps {
-    partner : partnerDTO
+    partner: partnerDTO
     languages: LanguagesDTO[] | null | undefined
+    onStartCall: (partner: partnerDTO) => void
 }
 
 interface PartnerCallButtonProps {
-    is_online: boolean,
+    partner: partnerDTO
+    is_online: boolean
+    onStartCall: (partner: partnerDTO) => void
 }
 
 interface MatchingPreferencesProps {
@@ -118,7 +123,7 @@ function FilterSelect({ icon: Icon, label, options = [], onChange }: FilterSelec
                     setSelected(e.target.value);
                     onChange?.(e.target.value);
                 }}
-                >
+            >
                 <option value=""> {label.toLowerCase() === 'level' ? 'Any' : 'All' } {label.toLowerCase()}</option>
                 {options.map((option) => {
                     const { value, label: text, flag } =
@@ -207,9 +212,10 @@ function NoPartnersYet() {
     );
 }
 
-function PartnerCallButton({ is_online }: PartnerCallButtonProps) {
+function PartnerCallButton({ partner, is_online, onStartCall }: PartnerCallButtonProps) {
     return (
         <button
+            onClick={() => onStartCall(partner)}
             type="button"
             disabled={!is_online}
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors duration-200 enabled:cursor-pointer enabled:hover:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none"
@@ -229,17 +235,13 @@ function LanguagePill({ flag, label }: { flag: string; label: string }) {
     );
 }
 
-
 const getImageUrl = (path?: string) => {
     if (!path) return '/profile.png';
     if (path.startsWith('http') || path.startsWith('blob')) return path;
     return path.startsWith('/') ? path : `/${path}`;
 };
 
-function PartnerCard({ partner, languages }: PartnerCardProps) {
-
-    console.log(' Partner profile image: ', partner.pathToProfileImage);
-
+function PartnerCard({ partner, languages, onStartCall }: PartnerCardProps) {
     return (
         <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
             <div className="flex items-start gap-3">
@@ -285,17 +287,17 @@ function PartnerCard({ partner, languages }: PartnerCardProps) {
                     </div>
                     <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
                         <span className="flex items-center gap-1.5">
-                        <Flag size={13} aria-hidden="true" />
-                        {partner.nationality}
-                    </span>
-                    {partner.mutualRating != null && (
-                        <span
-                            className="inline-flex items-center gap-1 font-medium text-amber-600"
-                            title="Mutual rating"
-                        >
-                            <Star size={13} className="fill-amber-400 text-amber-400" aria-hidden="true" />
-                            {partner.mutualRating.toFixed(1)}
+                            <Flag size={13} aria-hidden="true" />
+                            {partner.nationality}
                         </span>
+                        {partner.mutualRating != null && (
+                            <span
+                                className="inline-flex items-center gap-1 font-medium text-amber-600"
+                                title="Mutual rating"
+                            >
+                                <Star size={13} className="fill-amber-400 text-amber-400" aria-hidden="true" />
+                                {partner.mutualRating.toFixed(1)}
+                            </span>
                         )}
                     </div>
                 </div>
@@ -318,14 +320,14 @@ function PartnerCard({ partner, languages }: PartnerCardProps) {
             </p>
 
             <div className="mt-auto flex gap-3 pt-5">
-                <PartnerCallButton is_online={partner.is_online} />
+                <PartnerCallButton partner={partner} is_online={partner.is_online} onStartCall={onStartCall} />
                 <ScheduleSessionButton partner={partner} Icon={CalendarClock} children='Schedule' />
             </div>
         </article>
     );
 }
 
-function Pagination({ page, totalPages, onChange }: PaginationProps) {
+function Pagination({ page, totalPages, onChange}: PaginationProps) {
     if (totalPages <= 1) 
         return null
 
@@ -369,14 +371,13 @@ function Pagination({ page, totalPages, onChange }: PaginationProps) {
     );
 }
 
-function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesDTO[] | null | undefined; searchQuery: string }) {
-
+function PartnersSectionView({ languages, searchQuery, onStartCall }: { languages: LanguagesDTO[] | null | undefined; searchQuery: string; onStartCall: (partner: partnerDTO) => void }) {
     const [page, setPage] = useState(1);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
     const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(partnersCount ?? 0, page, PAGE_SIZE)
-    console.log('partners  is:', partners);
+
     const filteredPartners = partners?.filter((partner) => {
-    const query = searchQuery.toLowerCase();
+        const query = searchQuery.toLowerCase();
         return (
             partner.userName.toLowerCase().includes(query) ||
             partner.nativeLanguage.toLowerCase().includes(query) ||
@@ -408,7 +409,7 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {filteredPartners?.map((partner: partnerDTO) => (
-                    <PartnerCard key={partner.id} partner={partner} languages={languages} />
+                    <PartnerCard key={partner.id} partner={partner} languages={languages} onStartCall={onStartCall} />
                 ))}
             </div>
             
@@ -434,7 +435,6 @@ function PrefItem({ icon, label, value }: { icon: React.ReactNode; label: string
 function MatchingPreferences({ userData, languages }: MatchingPreferencesProps) {
     return (
         <article className="mb-10 flex w-full flex-col gap-6 rounded-2xl border border-indigo-100 bg-indigo-50/40 p-6 lg:flex-row lg:items-center lg:gap-0">
-
             <div className="flex items-center gap-5 lg:flex-1 lg:pr-6">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-100/70 text-indigo-600">
                     <TargetIcon />
@@ -482,10 +482,72 @@ function MatchingPreferences({ userData, languages }: MatchingPreferencesProps) 
     );
 }
 
+function CallFailedModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+    if (!isOpen) return null;
+
+    return (
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="call-failed-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#050548]/60 p-4 backdrop-blur-xs"
+        >
+            <div className="flex w-full max-w-sm flex-col items-center rounded-2xl border border-indigo-100 bg-white p-8 text-center shadow-2xl">
+                <h3
+                    id="call-failed-modal-title"
+                    className="font-display text-xl font-bold text-[#141c3a]"
+                >
+                    Call failed
+                </h3>
+                <p className="mt-1.5 text-sm text-[#5576b5]">
+                    The call could not be completed. Please try again later.
+                </p>
+
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="mt-7 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                >
+                    Close
+                </button>
+            </div>
+        </div>
+    );
+}
+
 export default function RecentPartnersView() {
-    const {data : languages = [], isLoading : languagesLoading, error: languagesError} = useLanguages();
+    const { data: languages = [], isLoading: languagesLoading, error: languagesError } = useLanguages();
     const { data: userData, isLoading: isLoadingUserData, error: userError } = useUserData();
+    const [callFailed, setCallFailed] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [callingPartner, setCallingPartner] = useState<partnerDTO | null>(null);
+
+    const invitePartnerToCall = async (partnerId: number, userId: number): Promise<{ roomId: string }> => {
+        const response = await fetchWithRefresh('/api/call/invite', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requesterUserId: userId, targetUserId: partnerId }),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Failed to invite partner to call');
+        }
+
+        return await response.json();
+    };
+
+    const handleStartCall = async (partner: partnerDTO) => {
+        if (!userData) return;
+        setCallingPartner(partner);
+        try {
+            await invitePartnerToCall(partner.id, userData.id);
+        } catch (error) {
+            console.error('Failed to send invite:', error);
+            setCallingPartner(null);
+            setCallFailed(true);
+        }
+    };
 
     if (languagesLoading || isLoadingUserData) {
         return (<Loading message="Loading user data..." />);
@@ -507,8 +569,15 @@ export default function RecentPartnersView() {
         <main className="mx-auto max-w-7xl px-5 sm:px-8">
             <HeroSection />
             <SearchBar languages={languages} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-            <PartnersSectionView languages={languages} searchQuery={searchQuery} />
+            <PartnersSectionView 
+                languages={languages} 
+                searchQuery={searchQuery}
+                onStartCall={handleStartCall}
+            />
             <MatchingPreferences userData={userData} languages={languages} />
+            <CallingModal partner={callingPartner} onCancel={() => setCallingPartner(null)}
+            />
+            <CallFailedModal isOpen={callFailed} onClose={() => setCallFailed(false)} />
         </main>
     );
 }

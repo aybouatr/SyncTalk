@@ -10,7 +10,7 @@ import { fetchWithRefresh } from '../services/fetchWithRefresh'
 import { useUserData } from '../services/student.Api'
 import Loading from './LoadingData'
 import { LoadingError } from './LoadingError'
-import { connectToSignalingServer } from '../services/webRtc-exchange'
+import { startDirectCall } from '../services/webRtc-exchange'
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -43,12 +43,20 @@ async function acceptCallNotification(requesterUserId: number, targetUserId: num
   return data.roomId;
 }
 
-function declineCallNotification(requesterUserId: number, targetUserId: number) {
-  return fetchWithRefresh('/api/call/decline', {
+async function declineCallNotification(requesterUserId: number, targetUserId: number) {
+  const response = await fetchWithRefresh('/api/call/decline', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ requesterUserId, targetUserId }),
   })
+
+  if (!response.ok) {
+    const errorData = await response.json()
+    throw new Error(errorData.message || 'Failed to decline call')
+  }
+
+  const data = await response.json();
+  return data.messages;
 }
 
 export default function Navbar() {
@@ -87,6 +95,17 @@ export default function Navbar() {
       if (newNotification.type === 'partnerWannaPracticeNow' && isFresh) {
         setIncomingCall(newNotification)
       }
+      else if (newNotification.type === 'CallAccepted' && isFresh) {
+        console.log('Call accepted:', newNotification)
+        const roomId = newNotification.roomId;
+        if (roomId) {
+          startDirectCall(roomId, newNotification.callerId!, true)
+        }
+      }
+      else if (newNotification.type === 'CallDeclined' && isFresh) {
+        console.log('Call declined:', newNotification)
+        setIncomingCall(null)
+      }
     })
   }, [])
 
@@ -101,7 +120,7 @@ export default function Navbar() {
   const unreadCount = notifications.filter((n) => !n.read).length
 
   const applyRead = useCallback((ids: number[]) => {
-    setNotifications((prev) =>
+      setNotifications((prev) =>
       prev.map((n) => (ids.includes(n.id) ? { ...n, read: true } : n))
     )
   }, [])
@@ -121,10 +140,12 @@ export default function Navbar() {
     setIncomingCall(null)
     try {
       const roomId = await acceptCallNotification(incomingCall.callerId!, incomingCall.userId)
-
-      connectToSignalingServer()
+      startDirectCall(roomId, incomingCall.callerId!, false)
     } catch (err) {
       console.error('Failed to accept call', err)
+    }
+    finally {
+      setIncomingCall(null)
     }
   }
 
@@ -132,7 +153,15 @@ export default function Navbar() {
     if (!incomingCall) return
     markAsRead(incomingCall.id)
     setIncomingCall(null)
-    const response = await declineCallNotification(incomingCall.callerId!, incomingCall.userId)
+    try {
+      const message = await declineCallNotification(incomingCall.callerId!, incomingCall.userId)
+      console.log('Call declined:', message)
+    } catch (err) {
+      console.error('Failed to decline call', err)
+    }
+    finally {
+      setIncomingCall(null)
+    }
   }
 
   if (isUserLoading) {

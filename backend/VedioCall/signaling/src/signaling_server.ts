@@ -10,6 +10,8 @@ const io = new Server(httpServer, {
     path: "/ws/signaling",
 });
 
+const NOTIFICATION_URL = "http://localhost:8080/notifications";
+
 type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined';
 
 type AppNotification = {
@@ -19,6 +21,7 @@ type AppNotification = {
   description: string
   read: boolean
   callerId?: number
+  roomId?: string
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -77,7 +80,7 @@ app.post("/api/call/invite", async (req: Request, res: Response) => {
         callerId: requesterUserId,
     };
 
-    const response = await fetch(`http://localhost:8080/notifications`, {
+    const response = await fetch(NOTIFICATION_URL, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -112,7 +115,7 @@ app.post("/api/call/accept", async (req: Request, res: Response) => {
         roomId: roomId,
     };
 
-    const response = await fetch(`http://localhost:8080/notifications`, {
+    const response = await fetch(NOTIFICATION_URL, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -145,9 +148,10 @@ app.post("/api/call/decline", async (req: Request, res: Response) => {
         title: 'Call Declined',
         description: 'Your practice session call was declined.',
         read: false,
+        roomId: null,
     };
 
-    const response = await fetch(`http://localhost:8080/notifications`, {
+    const response = await fetch(NOTIFICATION_URL, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -183,7 +187,11 @@ io.on("connection", (socket: Socket) => {
     }
     onlineUsers.set(userId, socket.id);
 
-    socket.emit("status", "waiting for match ...");
+    socket.on("join-direct-room", ({ roomId }: { roomId: string }) => {
+        if (isValidSessionId(roomId)) {
+            socket.join(roomId);
+        }
+    });
 
     const relay = (event: string, key: "Offer" | "Answer" | "Ice") => {
         socket.on(event, (data: { roomId: string } & Record<string, unknown>) => {

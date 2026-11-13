@@ -14,4 +14,5 @@ export type AppNotification = {
   read: boolean
   callerId?: number
   createdAt: string
+  roomId?: string
 }
