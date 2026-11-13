@@ -121,7 +121,7 @@ namespace BusinessLogicLayer
             count = 0;
             try
             {
-                if (!MatchInteractions.CountAllMatchInteractionsByStudentId(studentId, out count))
+                if (!MatchInteractions.CountAllPArtnerMatchedByStudentId(studentId, out count))
                 {
                     return false;
                 }

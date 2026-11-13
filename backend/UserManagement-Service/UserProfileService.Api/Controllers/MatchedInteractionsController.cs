@@ -51,7 +51,7 @@ namespace NationalityController.Api.Controllers
         [HttpPost("AddMatchInteraction")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public IActionResult AddMatchInteraction(long studentId, long PartnerStudentId)
+        public IActionResult AddMatchInteraction(long PartnerStudentId)
         {
 
             if (!Request.Headers.TryGetValue("X-User-Id", out var headerValue) ||  !long.TryParse(headerValue, out long currentStudentId) ||
@@ -59,14 +59,8 @@ namespace NationalityController.Api.Controllers
             {
                 return Unauthorized("Student ID header is missing or invalid.");
             }
-  
-            if (currentStudentId != studentId) 
-            {
-                PartnerStudentId = studentId; 
-                studentId = currentStudentId;
-            }
            
-            if (ServiceMatch_Interactions.AddMatchInteraction(studentId, PartnerStudentId)) 
+            if (ServiceMatch_Interactions.AddMatchInteraction(currentStudentId, PartnerStudentId)) 
             {
                 return Ok("Match interaction added successfully.");
             }
@@ -79,7 +73,7 @@ namespace NationalityController.Api.Controllers
         [HttpGet("GetRecentPartnersCount")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult CountAllPArtnerMatchedByStudentId()
         {
             if (!Request.Headers.TryGetValue("X-User-Id", out var studentIdHeader) || !long.TryParse(studentIdHeader, out long studentId))
@@ -91,12 +85,9 @@ namespace NationalityController.Api.Controllers
             if (!ServiceMatch_Interactions.CountAllPArtnerMatchedByStudentId(studentId, out count))
             {
                 return NoContent();
-            }
+            } 
             return Ok(count);
         }
-
-
-      
     }
 
 }

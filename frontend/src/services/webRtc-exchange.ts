@@ -149,7 +149,7 @@ async function startCall(s: Socket, { roomId: room, isInitiator, partnerId }: Ma
     pc = peer;
     roomId = room;
     callHandlers.onMatchFound?.(room);
-    callHandlers.setPartnerId?.(partnerId); // Assuming partnerId is either 0 or 1 for demonstration
+    callHandlers.setPartnerId?.(partnerId);
 
     peer.onicecandidate = (e) => {
         if (e.candidate) 

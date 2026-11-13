@@ -18,7 +18,6 @@ const fetchRecentPartner = async (count: number = 1): Promise<partnerDTO[]> => {
 	return data.allStudentMatched;
 };
 
-
 export function useRecentPartner(count: number = 1) {
   return useQuery({
     queryKey: ['recentPartners', count],
@@ -75,8 +74,22 @@ export function usePartnerById(partnerId: number) {
 	});
 }
 
-const fetchPartnersCount = (): number => { // hardcoded for now, should be fetched from the backend
-	return 2;
+const fetchPartnersCount = async (): Promise<number> => {
+	const res = await fetchWithRefresh('/api/GetRecentPartnersCount', {
+		method: 'GET',
+	});
+
+	if (!res.ok) {
+		throw new Error('Failed to fetch partners count');
+	}
+
+	if (res.status === 204) {
+		return 0;
+	}
+
+	const count = await res.json();
+	console.log('partners count is==========>>>>> >>>>> >>>>> :', count);
+	return count;
 }
 
 export function usePartnersCount() {
