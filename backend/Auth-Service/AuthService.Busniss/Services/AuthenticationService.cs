@@ -354,6 +354,7 @@ namespace AuthService.Busniss.Services
             CancellationToken cancellationToken = default)
         {
             GoogleJsonWebSignature.Payload payload = await ValidateGoogleTokenAsync(request.Token, cancellationToken);
+            
             AuthStudentDTO? linked = await AuthStudent.FindByGoogleSubjectAsync(payload.Subject, cancellationToken);
 
             if (linked != null)

@@ -330,6 +330,48 @@ namespace DataAccesLayer
             return false;
         }
 
+
+        public static bool CountAllPArtnerMatchedByStudentId(long studentId, out long count)
+        {
+            count = 0;
+
+           try
+            {
+                using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+ 
+                    string query = @"
+                    SELECT COUNT(DISTINCT
+                        CASE
+                            WHEN fr_pair1 = @studentId THEN fr_pair2
+                            ELSE fr_pair1
+                        END
+                    )
+                    FROM public.match_interactions
+                    WHERE fr_pair1 = @studentId OR fr_pair2 = @studentId;
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@studentId", studentId);
+
+                object? result = command.ExecuteScalar();
+
+                if (result != null && long.TryParse(result.ToString(), out long totalCount))
+                {
+                    count = totalCount;
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error counting MatchInteractions by Student ID: {ex.Message}");
+            }
+
+            return false;
+        }
+
          public static bool GetMatchInteractionsByStudentId(long studentId,int page,int pageSize,out List<MatchInteractionsDTO>? matchInteractions)
         {
             matchInteractions = new List<MatchInteractionsDTO>();

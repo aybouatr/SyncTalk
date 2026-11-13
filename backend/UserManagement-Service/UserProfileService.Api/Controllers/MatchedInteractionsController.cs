@@ -80,15 +80,15 @@ namespace NationalityController.Api.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult CountAllPartnerMatchedByStudentId()
+        public IActionResult CountAllPArtnerMatchedByStudentId()
         {
             if (!Request.Headers.TryGetValue("X-User-Id", out var studentIdHeader) || !long.TryParse(studentIdHeader, out long studentId))
             {
                 return Unauthorized("X-User-Id header is missing or invalid.");
             }
 
-            long count = ServiceMatch_Interactions.CountAllPartnerMatchedByStudentId(studentId);
-            if (count == 0)
+            long count = 0;
+            if (!ServiceMatch_Interactions.CountAllPArtnerMatchedByStudentId(studentId, out count))
             {
                 return NoContent();
             }

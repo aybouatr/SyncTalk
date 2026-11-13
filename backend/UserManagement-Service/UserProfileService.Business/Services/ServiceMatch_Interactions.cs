@@ -116,6 +116,25 @@ namespace BusinessLogicLayer
 
         }
 
+        public static bool CountAllPArtnerMatchedByStudentId(long studentId, out long count)
+        {
+            count = 0;
+            try
+            {
+                if (!MatchInteractions.CountAllMatchInteractionsByStudentId(studentId, out count))
+                {
+                    return false;
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in CountAllPartnerMatchedByStudentId: {ex.Message}");
+                return false;
+            }
+        }
+
        public static bool GetMatchInteractionsByStudentId(long studentId,int page,int pageSize,out MatchInteractionsResponseDTO? matchInteractionsResponse)
         {
             matchInteractionsResponse = null;
