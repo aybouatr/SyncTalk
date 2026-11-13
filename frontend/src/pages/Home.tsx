@@ -1,6 +1,6 @@
 import HomeDashboardView from '../components/HomeDashboardView'
 import Loading from '../components/LoadingData'
-import { useRecentPartner } from '../services/user-partners.API'
+import { useRecentPartner } from '../services/user-partners.API' 
 import { useUserData } from '../services/student.Api'
 import { LoadingError } from '../components/LoadingError'
 

@@ -54,7 +54,7 @@ export function usePartnersByPages(partnersCount: number, page: number, pageSize
 }
 
 const fetchPartnerById = async (partnerId: number): Promise<partnerDTO> => {
-	const res = await fetchWithRefresh(`/api/GetPartnerById/${partnerId}`, {
+	const res = await fetchWithRefresh(`/api/GetPartnerById?partnerId=${partnerId}`, {
 		method: 'GET',
 	});
 
@@ -67,7 +67,8 @@ const fetchPartnerById = async (partnerId: number): Promise<partnerDTO> => {
 	}
 
 	const data = await res.json();
-	return data;
+	console.log('Fetched partner data:', data.matchInteraction);
+	return data.matchInteraction as partnerDTO;
 };
 
 export function usePartnerById(partnerId: number) {
