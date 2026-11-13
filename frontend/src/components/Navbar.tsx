@@ -6,6 +6,7 @@ import type { AppNotification } from '../types/AppNotification'
 import { NotificationsDropdown } from './notificationList'
 import { IncomingCallCard } from './IncomingCallCard'
 import { subscribe } from '../services/presenceSocket'
+import { fetchWithRefresh } from '../services/fetchWithRefresh'
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -34,60 +35,64 @@ export default function Navbar() {
     )
   }, [])
 
-  // const applyUnread = useCallback((ids: number[]) => {
-  //   setNotifications((prev) =>
-  //     prev.map((n) => (ids.includes(n.id) ? { ...n, read: false } : n))
-  //   )
-  // }, [])
-
   const markAsRead = async (id: number) => {
-    applyRead([id]);
-    // try {
-    //   const res = await fetch(`/api/notifications/${id}/read`, { method: 'PATCH', credentials: 'include' })
-    //   if (!res.ok) throw new Error()
-    // } catch {
-    //   applyUnread([id])
-    // }
+    applyRead([id])
+    try {
+      await fetchWithRefresh(`/api/notifications/${id}/read`, { method: 'PATCH' })
+    } catch (err) {
+      console.error('Failed to mark notification as read', err)
+    }
   }
 
   const acceptCall = () => {
     if (!incomingCall) return
     markAsRead(incomingCall.id)
     setIncomingCall(null)
-    // later: POST /calls/:id/accept, then navigate to the call page
   }
 
   const declineCall = () => {
     if (!incomingCall) return
     markAsRead(incomingCall.id)
     setIncomingCall(null)
-    // later: POST /calls/:id/decline
   }
 
   useEffect(() => {
-    return subscribe('notifications', (msg) => {
-      switch (msg.type) {
-        case 'notifications:snapshot':
-          setNotifications(msg.notifications as AppNotification[])
-          break
-        case 'notifications:new': {
-          const n = msg.notification as AppNotification
-          setNotifications((prev) => [n, ...prev])
-          if (n.type === 'partnerWannaPracticeNow') setIncomingCall(n)
-          break
-        }
-        case 'notifications:read':
-          applyRead(msg.ids as number[])
-          break
-      }
-    })
-  }, [applyRead])
+    const fetchNotifications = async () =>  {
+      const response = await fetchWithRefresh('/api/notifications', { 
+			method: 'GET',
+       })
+
+	   if (!response.ok) {
+			throw new Error('Failed to fetch notifications')
+	   }
+	   if (response.status === 204) {
+			return
+	   }
+
+	   const data: AppNotification[] = await response.json();
+
+	   setNotifications(data);
+	   return ;
+    }
+
+	fetchNotifications();
+  }, [])
 
   useEffect(() => {
+    return subscribe('notification', (newNotification: AppNotification) => {
+      setNotifications((prev) => [newNotification, ...prev])
+	    const age = Date.now() - new Date(newNotification.createdAt).getTime()
+    	const isFresh = age < 60_000
+      if (newNotification.type === 'partnerWannaPracticeNow' && isFresh) {
+        setIncomingCall(newNotification)
+      }
+    })
+  }, [])
+
+  useEffect(() => {
+    console.log('notification effect entered')
     if (!isNotificationsOpen) return
-
     const handleClickOutside = () => setIsNotificationsOpen(false)
-
     document.addEventListener('click', handleClickOutside)
     return () => document.removeEventListener('click', handleClickOutside)
   }, [isNotificationsOpen])

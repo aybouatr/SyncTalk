@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import type { AppNotification } from '../types/AppNotification'
+import { formatTimeAgo } from '../utils/formatTimeAgo'
+
 
 export function NotificationsDropdown({
   notifications,
@@ -14,7 +16,7 @@ export function NotificationsDropdown({
 
   const handleClick = (n: AppNotification) => {
     onRead(n.id)
-
+    
     if (n.type === 'sessionReminder' || n.type === 'partnerWannaSchedulePractice') {
       onClose?.()
       navigate('/sessions')
@@ -56,7 +58,7 @@ export function NotificationsDropdown({
                   <p className="mt-1 text-xs text-slate-500">{n.description}</p>
                 </div>
               </div>
-              <span className="ml-2 shrink-0 text-xs text-slate-400">{n.time}</span>
+              <span className="ml-2 shrink-0 text-xs text-slate-400">{formatTimeAgo(n.createdAt)}</span>
             </div>
           </li>
         ))}

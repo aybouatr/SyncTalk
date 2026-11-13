@@ -2,15 +2,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { STALE_TIME } from "../utils/Stale-Time";
 import {type sessionsDTO, type sessionsStatsDTO } from "../types/sessionsDTO";
-import { getAccessToken } from "./authStorage";
+import { fetchWithRefresh } from "./fetchWithRefresh";
 
 
 const fetchSession = async (): Promise<sessionsDTO[]> => {
-    const response = await fetch("/api/appointments", {
+    const response = await fetchWithRefresh("/api/appointments", {
         method: "GET",
-        headers: {
-            "Authorization": `Bearer ${getAccessToken()}`,
-        },
     });
 
     if (!response.ok) {
@@ -31,11 +28,8 @@ export function useSession() {
 }
 
 const fetchSessionStats = async (): Promise<sessionsStatsDTO> => {
-    const response = await fetch("/api/appointments/stats", {
+    const response = await fetchWithRefresh("/api/appointments/stats", {
         method: "GET",
-        headers: {
-            "Authorization": `Bearer ${getAccessToken()}`,
-        },
     });
 
     if (!response.ok) {

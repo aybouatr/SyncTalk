@@ -275,9 +275,7 @@ namespace DataAccesLayer
                                 OR
                                 (fr_pair1 = @matchedStudentId AND fr_pair2 = @studentId)
                             )
-                            AND date_matched BETWEEN
-                                LOCALTIMESTAMP - INTERVAL '5 minutes'
-                                AND LOCALTIMESTAMP
+                            AND date_matched > now() - INTERVAL '2 minutes'
                         );
                     ";
             

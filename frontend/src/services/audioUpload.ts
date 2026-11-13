@@ -1,27 +1,27 @@
-import { getAccessToken } from './authStorage';
-import type { LastAiFeedback } from './last-AI-Feedback.API';
+import type { LastAiFeedback } from './last-AI-Feedback.API'
 
-export async function uploadAudio(audioBlob: Blob, studentId: number): Promise<LastAiFeedback> {
-    const formData = new FormData();
-    formData.append('audio', audioBlob, 'recording.webm');
+// export async function uploadAudio(audioBlob: Blob): Promise<LastAiFeedback | null> {
+//     const formData = new FormData()
+//     formData.append('audio', audioBlob, 'recording.webm')
 
-    const response = await fetch(`/api/v1/ai-feedback/${studentId}`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'Authorization': `Bearer ${getAccessToken()}`,
-        },
-    });
+//     const response = await apiFetch(`/api/v1/ai-feedback`, {
+//         method: 'POST',
+//         body: formData,
+//     })
 
-    if (!response.ok) { 
-        throw new Error(`Upload failed: ${response.status}`)
-    }
+//     if (!response.ok) {
+//         throw new Error(`Upload failed: ${response.status}`)
+//     }
 
-    const data = await response.json();
+//     return response.json() as Promise<LastAiFeedback>
+// }
 
-    return data;
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-    // si iliass ml ahssan tsayfet li l ai feedback lili
-    //  first and than tsayfto l service dyal ayoub bax yhto
-    //  f database bax ntaleo l user daghya 
+export async function uploadAudio(audioBlob: Blob): Promise<LastAiFeedback | null> {
+    void audioBlob
+
+    await sleep(3000)
+
+    return null
 }

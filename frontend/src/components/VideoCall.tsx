@@ -1,84 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
-import { PhoneOff, UserRound } from 'lucide-react'
-import { getAccessToken } from '../services/authStorage'
-import { FindMatchedPartnerToPractice } from '../services/matchedPartnerAPI'
-import { disconnectSignaling, setCallHandlers, setLocalMediaStream } from '../services/webRtc-exchange'
-import { startRecordingLocalStream, stopRecordingLocalStream } from '../services/webRtc-exchange'
-import type { CallEndReason } from '../types/webRtcTypes'
+import { Info, Lightbulb, PhoneOff, Shuffle, UserRound } from 'lucide-react'
+import { setCallHandlers } from '../services/webRtc-exchange'
+import {
+    createCallContext, start, leaveCall,
+    handleMatchFound, handleConnected, handleCallEnded,
+} from '../hooks/useVideo'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
-import { uploadAudio } from '../services/audioUpload'
+import { pickRandomTopic } from '../utils/topics'
 
 interface VideoCallProps {
     matchRequest: MatchRequestDTO,
     onClose: () => void
+    openFeedback: () => void
+    onWaitingChange: (waiting: boolean) => void
+    onPartnerSelected: (id: number) => void
 }
 
 interface VideoPanelProps {
     label: string,
     stream: MediaStream | null,
     placeholder: string,
-    isLocal?: boolean
+    isLocal?: boolean,
+    compact?: boolean,
+    className?: string
 }
 
-const CALL_DURATION_MS = 1 * 60 * 1000
-const TIMER_DIFFERENCE_MS = 15 * 1000
-const TIME_UP_MESSAGE = "Time's up! Thanks for practicing."
-
-const END_MESSAGES: Record<CallEndReason, string> = {
-    'peer-left': 'Your partner left the call.',
-    'signaling-lost': 'The connection to the server was lost.',
-    'connection-failed': 'Could not connect to your partner.',
-    'error': 'The call failed. Please try again.',
+interface ConfirmLeaveHintProps {
+    onClose: () => void;
+    onConfirmLeave: () => void;
 }
 
-function enableCameraAndMicrophone(): Promise<MediaStream> {
-    return navigator.mediaDevices.getUserMedia({ audio: true, video: true })
-}
 
-function stopStream(stream: MediaStream) {
-    stream.getTracks().forEach((track) => track.stop())
-}
-
-function sendMatchmakingRequest(path: string, method: string, body?: object) {
-    fetch(`/api/${path}`, {
-        method: `${method}`,
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${getAccessToken()}`,
-        },
-        body: body && JSON.stringify(body),
-    }).catch((error) => console.error('Matchmaking request failed:', error))
-}
-
-function VideoPanel({ label, stream, placeholder, isLocal = false }: VideoPanelProps) {
-    const videoRef = useRef<HTMLVideoElement>(null)
-
-    useEffect(() => {
-        if (videoRef.current) videoRef.current.srcObject = stream
-    }, [stream])
-
-    return (
-        <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-900">
-            <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted={isLocal}
-                aria-label={`${label} video`}
-                className={`size-full object-cover ${isLocal ? '-scale-x-100' : ''}`}
-            />
-            {!stream && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm text-slate-300">
-                    <UserRound size={32} aria-hidden="true" />
-                    {placeholder}
-                </div>
-            )}
-            <span className="absolute bottom-3 left-3 rounded-md bg-slate-950/70 px-2 py-1 text-xs font-medium text-white">
-                {label}
-            </span>
-        </div>
-    )
-}
+const CLARIFICATION_POINTS = [
+    "Complete the full 7 minutes to get your AI feedback.",
+    "If you leave early, you won't get the feedback.",
+    "Your partner also won't be saved as someone you can call directly.",
+]
 
 function CallCountdown({ endsAt }: { endsAt: number }) {
     const [now, setNow] = useState(() => Date.now())
@@ -94,155 +51,163 @@ function CallCountdown({ endsAt }: { endsAt: number }) {
     return (
         <span
             aria-label="Time left in the call"
-            className="rounded-lg bg-indigo-50 px-3 py-1 text-sm font-semibold tabular-nums text-indigo-700"
+            className="rounded-full bg-black/50 px-4 py-1.5 text-sm font-semibold tabular-nums text-white backdrop-blur"
         >
             {Math.floor(secondsLeft / 60)}:{seconds}
         </span>
     )
 }
 
-export default function VideoCall({ matchRequest, onClose }: VideoCallProps) {
+function VideoPanel({label, stream, placeholder, isLocal = false, compact = false, className = '', }: VideoPanelProps) {
+    const videoRef = useRef<HTMLVideoElement>(null)
+
+    useEffect(() => {
+        if (videoRef.current) videoRef.current.srcObject = stream
+    }, [stream])
+
+    return (
+        <div className={`overflow-hidden bg-slate-900 ${className}`}>
+            <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted={isLocal}
+                aria-label={`${label} video`}
+                className={`size-full object-cover ${isLocal ? '-scale-x-100' : ''}`}
+            />
+            {!stream && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm text-slate-300">
+                    <UserRound size={compact ? 24 : 48} aria-hidden="true" />
+                    {!compact && placeholder}
+                </div>
+            )}
+            <span className="absolute bottom-2 left-2 rounded-md bg-slate-950/70 px-2 py-1 text-xs font-medium text-white">
+                {label}
+            </span>
+        </div>
+    )
+}
+
+function ClarificationMessage() {
+    return (
+        <section>
+            <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <Info size={14} aria-hidden="true" />
+                Before you leave
+            </h3>
+
+            <p className="text-base font-semibold leading-snug text-black">
+                Stay for the whole call.
+            </p>
+
+            <ul className="mt-2 space-y-2 text-sm leading-relaxed text-black">
+                {CLARIFICATION_POINTS.map((point) => (
+                    <li key={point}>{point}</li>
+                ))}
+            </ul>
+        </section>
+    )
+}
+
+function SuggestedTopics() {
+    const [topic, setTopic] = useState(() => pickRandomTopic())
+
+    return (
+        <section className="rounded-xl bg-indigo-50 p-4 text-sm text-indigo-900">
+            <h3 className="mb-2 flex items-center gap-2 font-semibold">
+                <Lightbulb size={16} aria-hidden="true" />
+                Need something to talk about?
+            </h3>
+            <p aria-live="polite">{topic}</p>
+            <button
+                type="button"
+                onClick={() => setTopic(pickRandomTopic(topic))}
+                className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-indigo-100 px-3 py-1.5 text-xs font-medium text-indigo-800 transition-colors hover:bg-indigo-200"
+            >
+                <Shuffle size={14} aria-hidden="true" />
+                Another topic
+            </button>
+        </section>
+    )
+}
+
+function handleLeaveCall(onConfirmLeave: () => void, onClose: () => void, endMessage: string | null, isMatched?: boolean) {
+    if (endMessage || !isMatched) {
+        onClose()
+        return
+    }
+    onConfirmLeave();
+}
+
+function ConfirmLeaveHint({onClose, onConfirmLeave}: ConfirmLeaveHintProps) {
+    return (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-black/60 p-4">
+            <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="leave-title"
+                aria-describedby="leave-desc"
+                className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl"
+            >
+                <h3 id="leave-title" className="text-lg font-bold text-slate-900">
+                    Leave the call?
+                </h3>
+                <p id="leave-desc" className="mt-2 text-sm text-slate-700">
+                    If you leave now, you won't get your AI feedback and your partner won't be saved as someone you can call directly.
+                </p>
+
+                <div className="mt-5 flex justify-end gap-3">
+                    <button
+                        type="button"
+                        autoFocus
+                        onClick={onConfirmLeave}
+                        className="rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-200"
+                    >
+                        Stay
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                    >
+                        Leave
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default function VideoCall({ matchRequest, onClose, openFeedback, onWaitingChange, onPartnerSelected }: VideoCallProps) {
     const [localStream, setLocalStream] = useState<MediaStream | null>(null)
     const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null)
     const [endMessage, setEndMessage] = useState<string | null>(null)
     const [isMatched, setIsMatched] = useState(false)
     const [callEndsAt, setCallEndsAt] = useState<number | null>(null)
-    const deadline = useRef<number | null>(null)
-    const callTimer = useRef<number | undefined>(undefined)
-    const hasFinished = useRef(false)
-    const startPromise = useRef<Promise<void> | null>(null)
-    const mediaStream = useRef<MediaStream | null>(null)
-    const hasLeft = useRef(false)
-    const releaseMatch = useRef<(() => void) | null>(null)
-    const leaveTimer = useRef<number | undefined>(undefined)
+    const [confirmLeave, setConfirmLeave] = useState(false)
+    const [ctx] = useState(() =>
+        createCallContext(matchRequest, {
+            setLocalStream, setEndMessage, setIsMatched, setCallEndsAt, openFeedback,onWaitingChange, onClose,
+        }),
+    )
 
     useEffect(() => {
-        window.clearTimeout(leaveTimer.current)
-
-        const studentId = matchRequest.student_id
-
-        function stopLocalMedia() {
-            if (mediaStream.current) stopStream(mediaStream.current)
-            mediaStream.current = null
-            setLocalMediaStream(null)
-            setLocalStream(null)
-        }
-
-        function finishCall(message: string | null) {
-            if (hasFinished.current) return
-            hasFinished.current = true
-
-            window.clearTimeout(callTimer.current)
-
-            stopRecordingLocalStream().then((blob) => {
-                if (blob.size === 0) 
-                    return
-                if (blob.size > 0) 
-                    uploadAudio(blob, studentId).catch((error) => console.error('Audio upload failed:', error))
-
-                // const url = URL.createObjectURL(blob)
-                // const audio = new Audio(url)
-                // audio.onended = () => URL.revokeObjectURL(url)   // free the memory when done
-                // audio.play().catch((error) => console.error('Playback failed:', error))
-            })
-
-            if (message) setEndMessage(message)
-            stopLocalMedia()
-
-            if (releaseMatch.current) releaseMatch.current()
-            releaseMatch.current = null
-        }
-
-        function handleTimeUp() {
-            finishCall(TIME_UP_MESSAGE)
-            disconnectSignaling()
-        }
-
-        function handleMatchFound(sessionId: string) {
-            setIsMatched(true)
-            releaseMatch.current = () =>
-                sendMatchmakingRequest(`sessions/${sessionId}/end`, 'POST', { student_id: studentId })
-        }
-
-        function handleConnected() {
-            if (deadline.current !== null || hasFinished.current) 
-                return
-
-            deadline.current = Date.now() + CALL_DURATION_MS
-            setCallEndsAt(deadline.current)
-            callTimer.current = window.setTimeout(handleTimeUp, CALL_DURATION_MS)
-            startRecordingLocalStream(mediaStream.current);
-        }
-
-        function handleCallEnded(reason: CallEndReason) {
-            const isAlmostOver = deadline.current !== null
-                && deadline.current - Date.now() < TIMER_DIFFERENCE_MS
-
-            if (reason === 'peer-left' && isAlmostOver) {
-                finishCall(TIME_UP_MESSAGE)
-            } else {
-                finishCall(END_MESSAGES[reason] ?? 'The call ended unexpectedly.')
-            }
-        }
-
-        async function openCamera() {
-            try {
-                return await enableCameraAndMicrophone()
-            } catch (error) {
-                console.error('Could not open the camera and microphone:', error)
-                setEndMessage('Allow your camera and microphone to start a call.')
-                return null
-            }
-        }
-
-        async function findPartner() {
-            try {
-                releaseMatch.current = () => sendMatchmakingRequest(`matches/${studentId}`, 'DELETE')
-                await FindMatchedPartnerToPractice(matchRequest)
-            } catch (error) {
-                console.error('Could not find a partner:', error)
-                finishCall('Could not find a partner. Please try again.')
-            }
-        }
-
-        async function start() {
-            const stream = await openCamera()
-            if (!stream) 
-                return
-
-            if (hasLeft.current) {
-                stopStream(stream)
-                return
-            }
-
-            mediaStream.current = stream
-            setLocalMediaStream(stream)
-            setLocalStream(stream)
-
-            await findPartner()
-        }
-
-        async function leaveCall() {
-            hasLeft.current = true
-            await startPromise.current
-            finishCall(null)
-            disconnectSignaling()
-            setCallHandlers({})
-        }
+        window.clearTimeout(ctx.state.leaveTimer)
 
         setCallHandlers({
+            setPartnerId: (id) => onPartnerSelected(id),
             onRemoteStream: setRemoteStream,
-            onMatchFound: handleMatchFound,
-            onConnected: handleConnected,
-            onCallEnded: handleCallEnded,
+            onMatchFound: (sessionId) => handleMatchFound(ctx, sessionId),
+            onConnected: () => handleConnected(ctx),
+            onCallEnded: (reason) => handleCallEnded(ctx, reason),
         })
 
-        if (!startPromise.current) startPromise.current = start()
+        if (!ctx.state.startPromise) ctx.state.startPromise = start(ctx)
 
         return () => {
-            leaveTimer.current = window.setTimeout(leaveCall, 0)
+            ctx.state.leaveTimer = window.setTimeout(() => leaveCall(ctx), 0)
         }
-    }, [matchRequest])
+    }, [ctx])
 
     const status = endMessage
         ?? (callEndsAt ? 'Connected'
@@ -251,42 +216,58 @@ export default function VideoCall({ matchRequest, onClose }: VideoCallProps) {
             : 'Waiting for your camera and microphone...')
 
     return (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-4 backdrop-blur-sm">
-            <section
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="video-call-title"
-                className="max-h-[95vh] w-full max-w-[1600px] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-            >
-                <div className="flex items-center justify-between gap-4">
-                    <h2 id="video-call-title" className="text-xl font-bold text-slate-900">
-                        Practice session
-                    </h2>
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="video-call-title"
+            className="fixed inset-0 z-50 flex flex-col bg-slate-950 lg:flex-row"
+        >
+            
+            <main className="relative min-h-0 flex-1">
+                <VideoPanel
+                    label="Partner"
+                    stream={remoteStream}
+                    placeholder={status}
+                    className="absolute inset-0"
+                />
+
+                <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 bg-gradient-to-b from-black/60 to-transparent p-4">
+                    <div>
+                        <h2 id="video-call-title" className="text-lg font-bold text-white">
+                            Practice session
+                        </h2>
+                        <p role="status" className="text-sm text-slate-200">{status}</p>
+                    </div>
                     {callEndsAt && !endMessage && <CallCountdown endsAt={callEndsAt} />}
                 </div>
-                <p role="status" className="mt-1 text-sm text-slate-500">{status}</p>
 
-                <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <VideoPanel label="Partner" stream={remoteStream} placeholder={status} />
-                    <VideoPanel
-                        label="You"
-                        stream={localStream}
-                        placeholder={endMessage ? 'Your camera is off.' : 'Starting your camera...'}
-                        isLocal
-                    />
-                </div>
+                <VideoPanel
+                    label="You"
+                    stream={localStream}
+                    placeholder={endMessage ? 'Your camera is off.' : 'Starting your camera...'}
+                    isLocal
+                    className="absolute right-4 top-20 aspect-video w-44 rounded-xl shadow-lg ring-2 ring-white/20 sm:w-64 lg:w-80"
+                />
 
-                <div className="mt-5 flex justify-center">
+                <div className="absolute inset-x-0 bottom-4 flex justify-center">
                     <button
                         type="button"
-                        onClick={onClose}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                        onClick={() => handleLeaveCall(() => setConfirmLeave(true), onClose, endMessage, isMatched)}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition duration-200 hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                     >
                         <PhoneOff size={18} aria-hidden="true" />
                         {endMessage ? 'Close' : isMatched ? 'End call' : 'Cancel'}
                     </button>
                 </div>
-            </section>
+            </main>
+
+            <aside className="flex max-h-[40%] w-full shrink-0 flex-col gap-4 overflow-y-auto bg-white p-5 lg:max-h-none lg:w-80">
+                <ClarificationMessage />
+
+                <SuggestedTopics />
+            </aside>
+
+            {confirmLeave && <ConfirmLeaveHint onClose={onClose} onConfirmLeave={() => setConfirmLeave(false)}/>}
         </div>
     )
 }

@@ -96,7 +96,7 @@ namespace BusinessLogicLayer
                 response.numberofcallsIntiracte =
                     ServiceMatch_Interactions.CountAllPartnerMatchedByStudentId(id);
                 response.Numberofhours =
-                    response.numberofcallsIntiracte * 7m / 60m;
+                    response.numberofcallsIntiracte * 7m;
                 return response;
             }
             return null;
@@ -113,7 +113,7 @@ namespace BusinessLogicLayer
                 response.numberofcallsIntiracte =
                     ServiceMatch_Interactions.CountAllPartnerMatchedByStudentId(student.Id);
                 response.Numberofhours =
-                    response.numberofcallsIntiracte * 7m / 60m;
+                    response.numberofcallsIntiracte * 7m;
                 return response;
             }
             return null;

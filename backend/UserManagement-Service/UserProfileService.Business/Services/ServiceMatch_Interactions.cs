@@ -130,7 +130,7 @@ namespace BusinessLogicLayer
             matchInteractionsResponse = new MatchInteractionsResponseDTO
             {
                 Id = matchInteractionsList[0].Id,
-                HostStudentId = matchInteractionsList[0].HostStudentId
+                HostStudentId = matchInteractionsList[0].PartnerStudentId
             };
 
             foreach (var matchInteraction in matchInteractionsList)

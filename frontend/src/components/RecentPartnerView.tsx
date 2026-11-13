@@ -363,6 +363,7 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
     const [page, setPage] = useState(1);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
     const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(partnersCount ?? 0, page, PAGE_SIZE)
+    console.log('partners  is:', partners);
     const filteredPartners = partners?.filter((partner) => {
     const query = searchQuery.toLowerCase();
         return (
@@ -376,8 +377,7 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
     if (isLoadingPartnersCount || isLoadingPartnersProfile) {
         return <Loading message="Loading partners..." />
     }
-    console.log('partnersCount:', partnersCount);
-    console.log('partners:', partners);
+
     if (!partnersCount || partnersCount === 0 || !partners?.length ) {
         return <NoPartnersYet />
     }
@@ -474,11 +474,12 @@ function MatchingPreferences({ userData, languages }: MatchingPreferencesProps) 
 export default function RecentPartnersView() {
     const {data : languages = [], isLoading : languagesLoading, error: languagesError} = useLanguages();
     const { data: userData, isLoading: isLoadingUserData, error: userError } = useUserData();
+    const [searchQuery, setSearchQuery] = useState('');
 
     if (languagesLoading || isLoadingUserData) {
         return (<Loading message="Loading user data..." />);
     }
-    
+
     if (languagesError) {
         return (<LoadingError message="Failed to load languages" />);
     }
@@ -490,8 +491,6 @@ export default function RecentPartnersView() {
     if (!userData) {
         return (<LoadingError message="User data not found" />);
     }
-
-    const [searchQuery, setSearchQuery] = useState('');
 
     return (
         <main className="mx-auto max-w-7xl px-5 sm:px-8">

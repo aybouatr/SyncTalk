@@ -4,7 +4,7 @@ import { ArrowLeftRight, ArrowRight, MessageSquareText, TrendingUp, UserRound, V
 import HeroImage from '../../public/hero-image.png'
 import { NavLink } from 'react-router-dom'
 import AiFeedback from './ai-feedback'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { getLanguageFlags } from '../utils/language-flages'
 import Loading from './LoadingData'
 import useLanguages from '../services/languages.API'
@@ -12,6 +12,7 @@ import { LoadingError } from './LoadingError'
 import { useInterestNames } from '../services/interestsAPI'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import VideoCall from './VideoCall'
+import { fetchWithRefresh } from '../services/fetchWithRefresh'
 
 interface HomeDashboardViewProps {
     user: userDTO,
@@ -73,9 +74,64 @@ function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: L
     );
 }
 
+function WaitingUi() {
+    return (
+        <div className="fixed inset-0 z-[55] grid place-items-center bg-black/60 p-4">
+            <div
+                role="status"
+                aria-live="polite"
+                className="flex w-full max-w-sm flex-col items-center gap-5 rounded-2xl bg-white p-8 text-center shadow-2xl"
+            >
+                <span
+                    aria-hidden="true"
+                    className="size-14 animate-spin rounded-full border-4 border-green-100 border-t-green-600 motion-reduce:animate-none"
+                />
+                <div>
+                    <h3 className="text-lg font-bold text-green-700">
+                        Waiting for your AI feedback
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-600">
+                        This usually takes a few seconds.
+                    </p>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+async function addNewPartner(studentId: number, hostStudentId: number): Promise<string> {
+    const params = new URLSearchParams({
+        studentId: String(studentId),
+        HostStudentId: String(hostStudentId),
+    })
+
+    const response = await fetchWithRefresh(`/api/AddMatchInteraction?${params}`, {
+        method: 'POST',
+    })
+
+    if (!response.ok) {
+        throw new Error(`Add match interaction failed: ${response.status} ${await response.text()}`)
+    }
+
+    return response.text()
+}
+
 function FindPartnerButton({user}: {user: userDTO}) {
     const { interests, isLoading, error } = useInterestNames(user.interest);
+    const [partnerId, setPartnerId] = useState<number | null>(null);
     const [isCallOpen, setIsCallOpen] = useState(false);
+    const [isAifeedbackOpen, setIsAifeedbackOpen] = useState(false)
+    const [waitingForFeedback, setWaitingForFeedback] = useState(false)
+
+    useEffect(() => {
+        if (!isAifeedbackOpen || !partnerId) return
+
+        console.log('partner id is ==> ', partnerId);
+
+        addNewPartner(user.id, partnerId)
+            .then((message) => console.log('Add match interaction response:', message))
+            .catch((error) => console.error('Error adding match interaction:', error))
+    }, [isAifeedbackOpen, user.id, partnerId])
 
     if (isLoading) {
         return <Loading message='loading interests...'/>
@@ -104,7 +160,18 @@ function FindPartnerButton({user}: {user: userDTO}) {
                 Find a partner
                 <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
             </button>
-            {isCallOpen && <VideoCall matchRequest={requestData} onClose={() => setIsCallOpen(false)} />}
+            {
+                isCallOpen && 
+                <VideoCall 
+                matchRequest={requestData} 
+                onClose={() => setIsCallOpen(false)} 
+                onPartnerSelected={(id) => setPartnerId(id)}
+                openFeedback={() => setIsAifeedbackOpen(true)} 
+                onWaitingChange={setWaitingForFeedback} 
+                />
+            }
+            {waitingForFeedback && <WaitingUi />}
+            {isAifeedbackOpen && <AiFeedback onClose={() => setIsAifeedbackOpen(false)} />}
         </>
     )
 }
@@ -153,6 +220,9 @@ function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO |
     const partnerDescription = partner
         ? `${partner.nativeLanguage || 'Language'} native · Practicing ${partner.targetLanguage || 'a language'}`
         : 'Find a language partner to start practicing.'
+
+    const totalHours = Math.floor(numberofhours / 60);
+    const totalMinutes = Math.floor(numberofhours % 60);
 
     return (
         <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -211,7 +281,7 @@ function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO |
                         {numberofhours > 0 ? (
                             <>
                                 <p className="mt-1 text-2xl font-semibold text-indigo-700">
-                                    {numberofhours} <span className="text-sm font-medium text-slate-500">hours practiced</span>
+                                    {totalHours}h {totalMinutes}m <span className="text-sm font-medium text-slate-500">hours practiced</span>
                                 </p>
                                 <p className="text-sm text-slate-500">Keep up the great work!</p>
                             </>

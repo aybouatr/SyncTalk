@@ -23,6 +23,7 @@ import Explore from "./pages/LandingPage/Explore";
 import { PrivacyPolicy,TermsOfService } from "./pages/PrivacyPolicy/PrivacyPolicy";
 import Contact from "./pages/Contact/Contact";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
+import Navbar from "./components/Navbar";
 
 export const queryClient = new QueryClient();
 
@@ -57,6 +58,7 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+        <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/partners" element={<RecentPartners />} />
