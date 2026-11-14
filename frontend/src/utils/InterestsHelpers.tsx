@@ -5,7 +5,6 @@ export type InterestStyle = {
   softBg: string;
 };
 
-// Adjust this type to match what your useInterests hook returns.
 export type InterestItem = {
   id: number | string;
   name: string;
@@ -38,7 +37,6 @@ const FALLBACK_STYLE: InterestStyle = {
   softBg: "bg-slate-50",
 };
 
-// One place to decide which colors an interest gets.
 export function getInterestStyle(name: string): InterestStyle {
   return STYLE_BY_NAME[name.toLowerCase()] ?? FALLBACK_STYLE;
 }

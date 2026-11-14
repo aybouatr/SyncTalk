@@ -3,6 +3,7 @@ import EditInterests from "./EditIntersting";
 import { getLanguageFlags } from "../../utils/language-flages";
 import useProfile from "../../hooks/useProfilePassword";
 import { ALLOWED_TYPES, FLAG_BOX, TABS } from "../../utils/profileHelpers";
+import { ProfileAvatar } from "../../components/ProfileAvatar"; 
 import {
   CardHeader,
   EMPTY,
@@ -14,7 +15,6 @@ import {
   formatDate,
   Stat
 } from "./HelpersFunction";
-
 
 
 function Profile() {
@@ -66,14 +66,13 @@ const {
             <div className="flex flex-col items-center gap-6 p-6 sm:flex-row sm:p-8">
               <div className="flex shrink-0 flex-col items-center gap-2">
                 <div className="relative">
-                  <img
-                    src={preview || uploadedUrl || user.pathToProfileImage || "/profile.png"}
+                  <ProfileAvatar
+                    src={preview || uploadedUrl || user.pathToProfileImage}
                     alt={`${fullName}'s profile`}
                     className={`h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg ring-1 ring-indigo-200 ${
                       uploading ? "opacity-60" : ""
                     }`}
                   />
-
                   <input
                     ref={fileInputRef}
                     type="file"

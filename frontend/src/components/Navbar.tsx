@@ -12,6 +12,7 @@ import Loading from './LoadingData'
 import { LoadingError } from './LoadingError'
 import { startDirectCall } from '../services/webRtc-exchange'
 import { acceptCallNotification, declineCallNotification } from '../services/CallActions'
+import { ProfileAvatar } from './ProfileAvatar'
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -196,14 +197,15 @@ export default function Navbar() {
 
           <NavLink to="/profile" aria-label="Open profile" className="flex items-center gap-2">
             <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-50 text-xs font-semibold text-indigo-800">
-              <img
-                src={user?.pathToProfileImage || "/profile.png"}
+              <ProfileAvatar
+                src={user?.pathToProfileImage}
                 alt={user ? `${user.firstName ?? "User"}'s profile` : "Profile"}
                 className="size-full object-cover"
               />
             </span>
             <ChevronDown className="size-4 text-slate-500" />
           </NavLink>
+
         </div>
       </nav>
 

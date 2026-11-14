@@ -3,6 +3,7 @@ import type { AppNotification } from '../types/AppNotification'
 import { usePartnerById } from '../services/user-partners.API'
 import Loading from './LoadingData'
 import { LoadingError } from './LoadingError'
+import { ProfileAvatar } from './ProfileAvatar'
 
 interface IncomingCallCardProps {
   call: AppNotification
@@ -24,23 +25,12 @@ export function IncomingCallCard({ call, onAccept, onDecline }: IncomingCallCard
         aria-label={`${caller.userName} wants to practice now`}
         className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xl"
       >
+        <span className="absolute inset-0 animate-ping rounded-full bg-indigo-200 opacity-60 motion-reduce:animate-none" />
         <div className="relative mx-auto size-20">
-          <span className="absolute inset-0 animate-ping rounded-full bg-indigo-200 opacity-60 motion-reduce:animate-none" />
-          {caller.pathToProfileImage ? (
-            <img
-              src={caller.pathToProfileImage}
-              alt=""
-              className="relative size-20 rounded-full object-cover"
-            />
-          ) : (
-            <span className="relative grid size-20 place-items-center rounded-full bg-indigo-50 text-xl font-semibold text-indigo-800">
-              {caller.userName.slice(0, 2).toUpperCase()}
-            </span>
-          )}
-          <span
-            className={`absolute bottom-0.5 right-0.5 size-4 rounded-full ring-2 ring-white ${
-              caller.is_online ? 'bg-emerald-500' : 'bg-slate-300'
-            }`}
+          <ProfileAvatar
+            src={caller.pathToProfileImage}
+            alt={`${caller.userName}'s profile`}
+            className="relative size-20 rounded-full object-cover"
           />
         </div>
 
