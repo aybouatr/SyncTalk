@@ -37,7 +37,6 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       const res = await SendEmail({ email: email.trim() });
-      console.log("===============> res:", res.status);
       if (!res.ok) return setError("Something went wrong. Try again.");
       setStep(2);
     } catch {
