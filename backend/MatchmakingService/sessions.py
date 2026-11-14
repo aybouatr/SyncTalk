@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from threading import Lock
 from typing import Protocol
 from uuid import UUID, uuid4
 
@@ -9,6 +10,7 @@ from matching import QueuedStudent, find_match
 class MatchSession:
     session_id: UUID
     student_ids_: tuple[int, int]
+    notification_lock: Lock = field(default_factory=Lock, compare=False, repr=False)
 
     def to_dict(self) -> dict:
         return {
