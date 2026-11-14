@@ -2,6 +2,7 @@
 import json
 import os
 from http.client import HTTPException
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from sessions import MatchSession
@@ -14,6 +15,10 @@ class SignalingError(Exception):
     pass
 
 
+class SignalingOffline(SignalingError):
+    """Signaling rejected the match before either student joined a room."""
+
+
 def notify_match(session: MatchSession) -> None:
     request = Request(
         f"{SIGNALING_URL}/internal/match-created",
@@ -24,5 +29,11 @@ def notify_match(session: MatchSession) -> None:
     try:
         with urlopen(request, timeout=TIMEOUT_SECONDS):
             pass
+    except HTTPError as error:
+        status = error.code
+        error.close()
+        if status == 409:
+            raise SignalingOffline("One or both students are offline") from error
+        raise SignalingError(f"Signaling returned HTTP {status}") from error
     except (OSError, HTTPException) as error:
         raise SignalingError(str(error)) from error
