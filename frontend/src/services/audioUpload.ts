@@ -1,27 +1,24 @@
 import type { LastAiFeedback } from './last-AI-Feedback.API'
+import { fetchWithRefresh } from './fetchWithRefresh'
 
-// export async function uploadAudio(audioBlob: Blob): Promise<LastAiFeedback | null> {
-//     const formData = new FormData()
-//     formData.append('audio', audioBlob, 'recording.webm')
+export async function uploadAudio(audioBlob: Blob): Promise<LastAiFeedback> {
+    const mimeType = audioBlob.type.split(';')[0]
+    const filename = mimeType === 'audio/mp4' ? 'recording.mp4' : 'recording.webm'
+    const formData = new FormData()
+    // Keep the recorded bytes; omit codec parameters from the uploaded MIME type.
+    formData.append('audio', audioBlob.slice(0, audioBlob.size, mimeType), filename)
 
-//     const response = await apiFetch(`/api/v1/ai-feedback`, {
-//         method: 'POST',
-//         body: formData,
-//     })
+    const response = await fetchWithRefresh('/api/v1/ai-feedback', {
+        method: 'POST',
+        body: formData,
+    })
 
-//     if (!response.ok) {
-//         throw new Error(`Upload failed: ${response.status}`)
-//     }
+    if (!response.ok) {
+        const error = await response.json().catch(() => null)
+        throw new Error(
+            typeof error?.detail === 'string' ? error.detail : `Audio upload failed: ${response.status}`
+        )
+    }
 
-//     return response.json() as Promise<LastAiFeedback>
-// }
-
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-
-export async function uploadAudio(audioBlob: Blob): Promise<LastAiFeedback | null> {
-    void audioBlob
-
-    await sleep(3000)
-
-    return null
+    return response.json() as Promise<LastAiFeedback>
 }

@@ -18,6 +18,8 @@ services:
         condition: service_started
       matching-service:
         condition: service_started
+      speech-feedback-api:
+        condition: service_healthy
       presence-service:
         condition: service_healthy
       notification-service:
@@ -184,19 +186,21 @@ services:
     networks:
       - backend-network
 
-  # speech-feedback-api:
-  #   build: ../../backend/AIFeedbackService
-  #   container_name: speech-feedback-api
-  #   env_file:
-  #     - .env
-  #   ports:
-  #     - "8010:8010"
-  #   healthcheck:
-  #     test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8010/health')"]
-  #     interval: 30s
-  #     timeout: 5s
-  #     retries: 3
-  #     start_period: 10s
+  speech-feedback-api:
+    build: ../../backend/AIFeedbackService
+    container_name: speech-feedback-api
+    env_file:
+      - ../../backend/AIFeedbackService/.env
+    ports:
+      - "127.0.0.1:8010:8010"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8010/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - backend-network
 
 networks:
   backend-network:

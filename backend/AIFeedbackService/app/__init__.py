@@ -1,1 +1,0 @@
-"""Speech feedback application package."""
