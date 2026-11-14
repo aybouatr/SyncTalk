@@ -87,7 +87,7 @@ function endCall(reason?: CallEndReason) {
 
 function getIceServers(): RTCIceServer[] {
     return [{
-        urls: ["stun:10.32.90.133:3478", "turn:10.32.90.133:3478"],
+        urls: ["stun:10.13.3.2:3478", "turn:10.13.3.2:3478"],
         username: "turnuser",
         credential: "turnpassword",
     }];
