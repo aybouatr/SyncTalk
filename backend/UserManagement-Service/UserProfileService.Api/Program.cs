@@ -6,10 +6,17 @@ using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var profileConnection = builder.Configuration.GetConnectionString("DefaultConnection");
+var profileConnection = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "ConnectionStrings:DefaultConnection is not configured.");
 
-if (!string.IsNullOrWhiteSpace(profileConnection))
-    DataAccessLayerSetting.SettingDataAccessConnectionString.ConnectionString = profileConnection;
+if (string.IsNullOrWhiteSpace(profileConnection))
+{
+    throw new InvalidOperationException(
+        "ConnectionStrings:DefaultConnection cannot be empty.");
+}
+
+DataAccessLayerSetting.SettingDataAccessConnectionString.ConnectionString = profileConnection;
 
 builder.Services.AddControllers();
 builder.Services.AddAuthentication("Gateway")
@@ -129,6 +136,7 @@ app.UseAuthentication();
 // The private profile API receives these identity headers from the gateway,
 // which replaces them with claims verified by AuthService. Internal routes
 // authenticate only their explicitly configured service JWT scheme.
+
 app.Use(async (context, next) =>
 {
     if (!context.Request.Path.StartsWithSegments("/internal"))

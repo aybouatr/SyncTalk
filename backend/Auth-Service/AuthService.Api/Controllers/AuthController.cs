@@ -26,7 +26,7 @@ namespace AuthService.Api.Controllers
             {
                 RegistrationResponse registration = await AuthenticationService.RegisterAsync(request, cancellationToken);
 
-                return Created("/api/auth/login", registration);
+                return StatusCode(StatusCodes.Status201Created);
             }
             catch (RegistrationException error)
             {
@@ -34,6 +34,7 @@ namespace AuthService.Api.Controllers
             }
         }
 
+        
         [AllowAnonymous]
         [HttpPost("check-email")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
