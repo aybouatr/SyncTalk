@@ -44,6 +44,7 @@ namespace AuthService.Data.Entities
             CancellationToken cancellationToken = default, string? googleSubject = null)
         {
             NpgsqlConnection connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
+
             NpgsqlTransaction? transaction = null;
 
             try
@@ -52,8 +53,7 @@ namespace AuthService.Data.Entities
 
                 for (int attempt = 0; attempt < 3; attempt++)
                 {
-                    // Commit the pending identity before contacting the profile service.
-                    // The returned operation owns the connection and transaction for retries.
+                    
                     string insertSql = @"INSERT INTO auth_student (gmail, password_hash, registration_completed, google_subject)
                                          VALUES (@email, @passwordHash, FALSE, @googleSubject) ON CONFLICT DO NOTHING;";
 
@@ -63,6 +63,7 @@ namespace AuthService.Data.Entities
                         insert.Parameters.AddWithValue("passwordHash", passwordHash);
                         insert.Parameters.AddWithValue("googleSubject", NpgsqlTypes.NpgsqlDbType.Varchar,
                             (object?)googleSubject ?? DBNull.Value);
+                            
                         await insert.ExecuteNonQueryAsync(cancellationToken);
                     }
 
@@ -104,6 +105,7 @@ namespace AuthService.Data.Entities
 
                     // Retry if an administrative operation removed the account.
                     await transaction.DisposeAsync();
+
                     transaction = null;
                 }
 

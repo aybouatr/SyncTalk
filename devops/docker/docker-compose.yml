@@ -50,11 +50,10 @@ services:
     ports:
       - "5001:8080"
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: "8080"
       Jwt__PrivateKeyPath: /run/secrets/jwt_private_key
       Jwt__PublicKeyPath: /run/secrets/jwt_public_key
-      ConnectionStrings__AuthConnection: "Host=postgres;Port=5432;Database=auth_db;Username=postgres;Password=REDACTED_DB_PASSWORD"
       UserProfileService__BaseUrl: "http://user-profile-service:8080"
     secrets:
       - jwt_private_key
@@ -84,7 +83,7 @@ services:
     ports:
       - "5155:8080"
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: "8080"
       Jwt__PublicKeyPath: /run/secrets/jwt_public_key
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD"
@@ -125,7 +124,6 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ../../backend/UserManagement-Service/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - ../../backend/UserManagement-Service/database/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
-      - ../../backend/UserManagement-Service/database/migrations/001_notification_created_at.sql:/docker-entrypoint-initdb.d/zz-notification-created-at.sql:ro
       - ../../backend/Auth-Service/database/init-auth.sql:/docker-entrypoint-initdb.d/00-init-auth.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d userprofiledb"]
