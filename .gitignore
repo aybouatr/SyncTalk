@@ -1,3 +1,91 @@
 node_modules/
 dist/
 *.tsbuildinfo
+.venv/
+
+# Environment files
+.env
+.env.*
+*.env
+*.env.*
+.envrc
+!.env.example
+!.env.*.example
+
+# Credentials and private keys
+.aws/
+.ssh/
+.netrc
+.npmrc
+.pypirc
+.git-credentials
+.docker/
+.kube/
+.azure/
+.config/gcloud/
+secrets/
+secrets.*
+credentials/
+credentials.*
+credentials.json
+secrets.json
+*service-account*.json
+*service_account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa*
+id_ed25519*
+*.tfstate
+*.tfstate.*
+
+# Local data and logs
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.dump
+*.log
+logs/
+
+# Python environments and generated files
+venv/
+# Local agent configuration and database copies
+/.codex/
+/.agents/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.dump
+*.sql.gz
+*.sql.bak
+
+# Local development files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Local tools and operating system files
+.agents/
+.codex/
+.DS_Store
+Thumbs.db
+
+# JavaScript dependencies
+node_modules/
+*.log

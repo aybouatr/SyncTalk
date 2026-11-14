@@ -11,6 +11,7 @@ import { useUserData } from '../services/student.Api'
 import Loading from './LoadingData'
 import { LoadingError } from './LoadingError'
 import { startDirectCall } from '../services/webRtc-exchange'
+import { acceptCallNotification, declineCallNotification } from '../services/CallActions'
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -26,91 +27,56 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
       : 'border-transparent text-slate-500 hover:text-indigo-700'
   }`
 
-async function acceptCallNotification(requesterUserId: number, targetUserId: number) {
-  const response = await fetchWithRefresh('/api/call/accept', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ requesterUserId, targetUserId }),
-  })
-
-  if (!response.ok) {
-    const errorData = await response.json()
-    throw new Error(errorData.message || 'Failed to accept call')
-  }
-
-  const data = await response.json()
-
-  return data.roomId;
-}
-
-async function declineCallNotification(requesterUserId: number, targetUserId: number) {
-  const response = await fetchWithRefresh('/api/call/decline', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ requesterUserId, targetUserId }),
-  })
-
-  if (!response.ok) {
-    const errorData = await response.json()
-    throw new Error(errorData.message || 'Failed to decline call')
-  }
-
-  const data = await response.json();
-  return data.messages;
-}
-
 export default function Navbar() {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [incomingCall, setIncomingCall] = useState<AppNotification | null>(null)
-  const {data: user, isLoading: isUserLoading, error: userError} = useUserData();
+  // const [CallDeclined, setCallDeclined] = useState(false)
+  const { data: user, isLoading: isUserLoading, error: userError } = useUserData()
 
   useEffect(() => {
-    const fetchNotifications = async () =>  {
+    const fetchNotifications = async () => {
       const response = await fetchWithRefresh('/api/notifications', { 
-			method: 'GET',
-       })
+        method: 'GET',
+      })
 
-	   if (!response.ok) {
-			throw new Error('Failed to fetch notifications')
-	   }
-	   if (response.status === 204) {
-			return
-	   }
+      if (!response.ok) {
+        throw new Error('Failed to fetch notifications')
+      }
+      if (response.status === 204) {
+        return
+      }
 
-	   const data: AppNotification[] = await response.json();
-
-	   setNotifications(data);
-	   return ;
+      const data: AppNotification[] = await response.json()
+      setNotifications(data)
     }
 
-	  fetchNotifications();
+    fetchNotifications()
   }, [])
 
   useEffect(() => {
     return subscribe('notification', (newNotification: AppNotification) => {
       setNotifications((prev) => [newNotification, ...prev])
-	    const age = Date.now() - new Date(newNotification.createdAt).getTime()
-    	const isFresh = age < 60_000
+
+      const age = Date.now() - new Date(newNotification.created_at).getTime()
+      const isFresh = age < 60_000
+
       if (newNotification.type === 'partnerWannaPracticeNow' && isFresh) {
         setIncomingCall(newNotification)
-      }
-      else if (newNotification.type === 'CallAccepted' && isFresh) {
+      } else if (newNotification.type === 'CallAccepted' && isFresh) {
         console.log('Call accepted:', newNotification)
-        const roomId = newNotification.roomId;
+        const roomId = newNotification.roomId
         if (roomId) {
           startDirectCall(roomId, newNotification.callerId!, true)
         }
-      }
-      else if (newNotification.type === 'CallDeclined' && isFresh) {
+      } else if (newNotification.type === 'CallDeclined' && isFresh) {
         console.log('Call declined:', newNotification)
-        setIncomingCall(null)
+        // setCallDeclined(true)
       }
     })
   }, [])
 
   useEffect(() => {
-    console.log('notification effect entered')
     if (!isNotificationsOpen) return
     const handleClickOutside = () => setIsNotificationsOpen(false)
     document.addEventListener('click', handleClickOutside)
@@ -120,12 +86,13 @@ export default function Navbar() {
   const unreadCount = notifications.filter((n) => !n.read).length
 
   const applyRead = useCallback((ids: number[]) => {
-      setNotifications((prev) =>
-      prev.map((n) => (ids.includes(n.id) ? { ...n, read: true } : n))
+    setNotifications((prev) =>
+      prev.map((n) => (ids.includes(n.id!) ? { ...n, read: true } : n))
     )
   }, [])
 
-  const markAsRead = async (id: number) => {
+  const markAsRead = async (id: number | null) => {
+    if (!id) return
     applyRead([id])
     try {
       await fetchWithRefresh(`/api/notifications/${id}/read`, { method: 'PATCH' })
@@ -136,30 +103,28 @@ export default function Navbar() {
 
   const acceptCall = async () => {
     if (!incomingCall) return
-    markAsRead(incomingCall.id)
+    markAsRead(incomingCall.id!)
     setIncomingCall(null)
     try {
-      const roomId = await acceptCallNotification(incomingCall.callerId!, incomingCall.userId)
+      const roomId = await acceptCallNotification(incomingCall.callerId!, incomingCall.user_id)
       startDirectCall(roomId, incomingCall.callerId!, false)
     } catch (err) {
       console.error('Failed to accept call', err)
-    }
-    finally {
+    } finally {
       setIncomingCall(null)
     }
   }
 
   const declineCall = async () => {
     if (!incomingCall) return
-    markAsRead(incomingCall.id)
+    markAsRead(incomingCall.id!)
     setIncomingCall(null)
     try {
-      const message = await declineCallNotification(incomingCall.callerId!, incomingCall.userId)
+      const message = await declineCallNotification(incomingCall.callerId!, incomingCall.user_id)
       console.log('Call declined:', message)
     } catch (err) {
       console.error('Failed to decline call', err)
-    }
-    finally {
+    } finally {
       setIncomingCall(null)
     }
   }
@@ -239,7 +204,6 @@ export default function Navbar() {
             </span>
             <ChevronDown className="size-4 text-slate-500" />
           </NavLink>
-
         </div>
       </nav>
 

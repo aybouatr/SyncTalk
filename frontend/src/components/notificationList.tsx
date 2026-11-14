@@ -15,7 +15,7 @@ export function NotificationsDropdown({
   const navigate = useNavigate()
 
   const handleClick = (n: AppNotification) => {
-    onRead(n.id)
+    onRead(n.id!)
     
     if (n.type === 'sessionReminder' || n.type === 'partnerWannaSchedulePractice') {
       onClose?.()
@@ -58,7 +58,7 @@ export function NotificationsDropdown({
                   <p className="mt-1 text-xs text-slate-500">{n.description}</p>
                 </div>
               </div>
-              <span className="ml-2 shrink-0 text-xs text-slate-400">{formatTimeAgo(n.createdAt)}</span>
+              <span className="ml-2 shrink-0 text-xs text-slate-400">{formatTimeAgo(n.created_at)}</span>
             </div>
           </li>
         ))}

@@ -30,9 +30,8 @@ import { useUserData } from '../services/student.Api'
 import { LoadingError } from './LoadingError'
 import type { userDTO } from '../types/userDTO'
 import type { LanguagesDTO } from '../types/languagesDTO'
-import { fetchWithRefresh } from '../services/fetchWithRefresh'
 import { CallingModal } from './CallingPartner'
-
+import { invitePartnerToCall } from '../services/CallActions'
 
 type PaginationProps = {
     page: number
@@ -57,7 +56,6 @@ interface PartnerCardProps {
 
 interface PartnerCallButtonProps {
     partner: partnerDTO
-    is_online: boolean
     onStartCall: (partner: partnerDTO) => void
 }
 
@@ -212,12 +210,12 @@ function NoPartnersYet() {
     );
 }
 
-function PartnerCallButton({ partner, is_online, onStartCall }: PartnerCallButtonProps) {
+function PartnerCallButton({ partner, onStartCall }: PartnerCallButtonProps) {
     return (
         <button
             onClick={() => onStartCall(partner)}
             type="button"
-            disabled={!is_online}
+            disabled={!partner.is_online}
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors duration-200 enabled:cursor-pointer enabled:hover:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none"
         >
             <Video className="size-4" aria-hidden="true" />
@@ -320,7 +318,7 @@ function PartnerCard({ partner, languages, onStartCall }: PartnerCardProps) {
             </p>
 
             <div className="mt-auto flex gap-3 pt-5">
-                <PartnerCallButton partner={partner} is_online={partner.is_online} onStartCall={onStartCall} />
+                <PartnerCallButton partner={partner} onStartCall={onStartCall} />
                 <ScheduleSessionButton partner={partner} Icon={CalendarClock} children='Schedule' />
             </div>
         </article>
@@ -409,7 +407,7 @@ function PartnersSectionView({ languages, searchQuery, onStartCall }: { language
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {filteredPartners?.map((partner: partnerDTO) => (
-                    <PartnerCard key={partner.id} partner={partner} languages={languages} onStartCall={onStartCall} />
+                    <PartnerCard key={partner.userId} partner={partner} languages={languages} onStartCall={onStartCall} />
                 ))}
             </div>
             
@@ -522,26 +520,11 @@ export default function RecentPartnersView() {
     const [searchQuery, setSearchQuery] = useState('');
     const [callingPartner, setCallingPartner] = useState<partnerDTO | null>(null);
 
-    const invitePartnerToCall = async (partnerId: number, userId: number): Promise<{ roomId: string }> => {
-        const response = await fetchWithRefresh('/api/call/invite', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ requesterUserId: userId, targetUserId: partnerId }),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || 'Failed to invite partner to call');
-        }
-
-        return await response.json();
-    };
-
     const handleStartCall = async (partner: partnerDTO) => {
         if (!userData) return;
         setCallingPartner(partner);
         try {
-            await invitePartnerToCall(partner.id, userData.id);
+            await invitePartnerToCall(partner.userId, userData.id);
         } catch (error) {
             console.error('Failed to send invite:', error);
             setCallingPartner(null);

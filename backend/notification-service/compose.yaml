@@ -1,0 +1,18 @@
+services:
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    networks:
+      - default
+      - database
+
+networks:
+  database:
+    external: true
+    name: notification-database_default

@@ -5,14 +5,14 @@ export type NotificationType =
   | 'CallAccepted'
   | 'CallDeclined'
 
-export type AppNotification = {
-  id: number
-  userId: number
+export interface AppNotification {
+  id?: number
+  user_id: number
   type: NotificationType
   title: string
   description: string
+  created_at: string
   read: boolean
-  callerId?: number
-  createdAt: string
-  roomId?: string
+  callerId?: number | null
+  roomId?: string | null
 }

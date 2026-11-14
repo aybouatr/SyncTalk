@@ -1,5 +1,7 @@
 import {type  AuthTokens }  from "../types/auth";
-// import { connectToPresenceServer, disconnectFromPresenceServer } from "./presenceSocket";
+import { connectToPresenceServer, disconnectFromPresenceServer } from "./presenceSocket";
+import { fetchUser } from "./student.Api";
+// import type { userDTO } from "../types/userDTO";
 
 const listeners = new Set<() => void>();
 
@@ -23,11 +25,12 @@ export function updateTokens(newTokens: AuthTokens) {
   localStorage.setItem("refreshToken", newTokens.refreshToken);
 }
 
-export const setTokens = (t: AuthTokens, email: string) => {
+export const setTokens = async (t: AuthTokens, email: string) => {
   localStorage.setItem("accessToken", t.accessToken);
   localStorage.setItem("refreshToken", t.refreshToken);
   localStorage.setItem("authEmail", email);
-  // connectToPresenceServer();
+  const {id} = await fetchUser();
+  connectToPresenceServer(id);
   notify();
 };
 
@@ -35,6 +38,6 @@ export const clearTokens = () => {
   localStorage.removeItem("accessToken");
   localStorage.removeItem("refreshToken");
   localStorage.removeItem("authEmail");
-  // disconnectFromPresenceServer();
+  disconnectFromPresenceServer();
   notify();
 };

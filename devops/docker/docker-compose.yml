@@ -18,6 +18,12 @@ services:
         condition: service_started
       matching-service:
         condition: service_started
+      presence-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_started
+      signaling:
+        condition: service_started
     networks:
       - backend-network
 
@@ -144,6 +150,36 @@ services:
     container_name: signaling-server
     ports:
       - "8090:8080"
+    restart: unless-stopped
+    networks:
+      - backend-network
+
+  presence-service:
+    build:
+      context: ../../backend/presence-service
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - backend-network
+
+  notification-service:
+    build:
+      context: ../../backend/notification-service
+    environment:
+      PRESENCE_SERVICE_URL: http://presence-service:8000
+      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@postgres:5432/userprofiledb
+    ports:
+      - "127.0.0.1:8002:8001"
+    depends_on:
+      presence-service:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - backend-network
