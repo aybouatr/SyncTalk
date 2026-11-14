@@ -30,9 +30,8 @@ import { useUserData } from '../services/student.Api'
 import { LoadingError } from './LoadingError'
 import type { userDTO } from '../types/userDTO'
 import type { LanguagesDTO } from '../types/languagesDTO'
-import { fetchWithRefresh } from '../services/fetchWithRefresh'
 import { CallingModal } from './CallingPartner'
-
+import { invitePartnerToCall } from '../services/CallActions'
 
 type PaginationProps = {
     page: number
@@ -241,7 +240,6 @@ const getImageUrl = (path?: string) => {
 };
 
 function PartnerCard({ partner, languages, onStartCall }: PartnerCardProps) {
-    console.log('partner data is isisisisisiisisisiisisisiisis:', partner);
     return (
         <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
             <div className="flex items-start gap-3">
@@ -521,24 +519,6 @@ export default function RecentPartnersView() {
     const [callFailed, setCallFailed] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [callingPartner, setCallingPartner] = useState<partnerDTO | null>(null);
-
-    const invitePartnerToCall = async (partnerId: number, userId: number): Promise<{ roomId: string }> => {
-        const response = await fetchWithRefresh('/api/call/invite', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                requesterUserId: Number(userId),
-                targetUserId: Number(partnerId),
-            }),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || 'Failed to invite partner to call');
-        }
-
-        return await response.json();
-    };
 
     const handleStartCall = async (partner: partnerDTO) => {
         if (!userData) return;

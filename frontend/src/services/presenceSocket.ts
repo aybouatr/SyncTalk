@@ -1,4 +1,5 @@
 import type { AppNotification } from '../types/AppNotification'
+import { getAccessToken } from './authStorage'
 
 type Listener = (msg: AppNotification) => void
 
@@ -37,7 +38,6 @@ export function subscribe(channel: string, listener: Listener) {
   }
 }
 
-// Pass the userId into the connection function
 export function connectToPresenceServer(userId: string | number) {
   if (!userId) {
     console.error('Cannot connect to presence server: Missing userId')
@@ -52,11 +52,9 @@ export function connectToPresenceServer(userId: string | number) {
     reconnectTimer = null
   }
 
-  // const token = getAccessToken()
+  const token = getAccessToken()
   
-  // FIXED URL: Matches FastAPI's @router.websocket("/ws/{user_id}")
-  const wsUrl = `ws://localhost:8000/ws/${userId}` // Make sure port matches your FastAPI service port (e.g., 8000)
-  console.log('Attempting to connect to presence WebSocket at:', wsUrl)
+  const wsUrl = `ws://${window.location.host}/ws/presence?token=${token}`;
 
   const socket = new WebSocket(wsUrl)
   ws = socket
@@ -66,13 +64,13 @@ export function connectToPresenceServer(userId: string | number) {
   }
 
   socket.onmessage = (event) => {
-    console.log('📥 RAW WebSocket Message received from backend:', event.data)
+    console.log('RAW WebSocket Message received from backend:', event.data)
 
     let msg: AppNotification
     try {
       msg = JSON.parse(event.data)
     } catch (err) {
-      console.error('❌ Failed to parse WebSocket message as JSON:', err)
+      console.error('Failed to parse WebSocket message as JSON:', err)
       return
     }
 
@@ -83,13 +81,13 @@ export function connectToPresenceServer(userId: string | number) {
       try {
         l(msg)
       } catch (listenerErr) {
-        console.error('❌ Error in notification listener:', listenerErr)
+        console.error('Error in notification listener:', listenerErr)
       }
     })
   }
 
   socket.onclose = (event) => {
-    console.warn('⚠️ Presence WebSocket closed:', event.code, event.reason)
+    console.warn('Presence WebSocket closed:', event.code, event.reason)
     if (ws !== socket) return
     ws = null
     if (wantConnected) {
@@ -98,7 +96,7 @@ export function connectToPresenceServer(userId: string | number) {
   }
 
   socket.onerror = (e) => {
-    console.error('❌ Presence WebSocket error:', e)
+    console.error('Presence WebSocket error:', e)
   }
 }
 

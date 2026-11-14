@@ -19,11 +19,11 @@ async def send_notification(notification: Notification, request: Request):
     manager = request.app.state.presence_manager
 
     sent_count = await manager.send_to_user(
-        str(notification.user_id),
-        notification.model_dump(mode="json", by_alias=True),
+        notification.user_id,
+        notification.model_dump(mode="json")
     )
 
     return {
         "user_id": notification.user_id,
-        "sent_count": sent_count,
+        "sent_count": sent_count
     }

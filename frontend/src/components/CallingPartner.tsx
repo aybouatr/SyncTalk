@@ -39,7 +39,6 @@ export function CallingModal({ partner, onCancel }: CallingModalProps) {
                     </span>
                 </div>
 
-                {/* Partner Name & Status */}
                 <h3
                     id="calling-modal-title"
                     className="mt-5 font-display text-xl font-bold text-[#141c3a]"
@@ -50,14 +49,12 @@ export function CallingModal({ partner, onCancel }: CallingModalProps) {
                     Waiting for {partner.userName} to accept your practice invitation
                 </p>
 
-                {/* Animated Waiting Dots */}
                 <div className="mt-5 flex items-center gap-1.5" aria-hidden="true">
                     <span className="size-2 animate-bounce rounded-full bg-indigo-600 [animation-delay:-0.3s]" />
                     <span className="size-2 animate-bounce rounded-full bg-indigo-600 [animation-delay:-0.15s]" />
                     <span className="size-2 animate-bounce rounded-full bg-indigo-600" />
                 </div>
 
-                {/* Cancel Action */}
                 <button
                     type="button"
                     onClick={onCancel}

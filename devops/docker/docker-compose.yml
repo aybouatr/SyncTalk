@@ -18,6 +18,12 @@ services:
         condition: service_started
       matching-service:
         condition: service_started
+      presence-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_started
+      signaling:
+        condition: service_started
     networks:
       - backend-network
 
@@ -168,6 +174,7 @@ services:
       context: ../../backend/notification-service
     environment:
       PRESENCE_SERVICE_URL: http://presence-service:8000
+      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@postgres:5432/userprofiledb
     ports:
       - "127.0.0.1:8002:8001"
     depends_on:

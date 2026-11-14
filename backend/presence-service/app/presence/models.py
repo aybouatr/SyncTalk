@@ -1,24 +1,21 @@
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic.alias_generators import to_camel
+from pydantic import BaseModel
 
 
 class Notification(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
-    user_id: int
+    id: int | None = None
+    user_id: str
     type: Literal[
         "partnerWannaSchedulePractice",
         "partnerWannaPracticeNow",
         "sessionReminder",
         "CallAccepted",
-        "CallDeclined",
+        "CallDeclined"
     ]
     title: str
     description: str
+    created_at: datetime
     read: bool = False
-    caller_id: int | None = None
-    room_id: str | None = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    callerId: int | None = None
