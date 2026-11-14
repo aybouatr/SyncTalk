@@ -41,7 +41,7 @@ clean:
 	@docker rm -f $$(docker ps -a -q) || true
 #	@docker network rm $$(docker network ls -q) || true  
 	@docker rmi -f $$(docker images -a -q) || true
- 	@$(DOCKER_COMPOSE) down -v
+# 	@$(DOCKER_COMPOSE) down -v
 
 re: clean down build  up
 
