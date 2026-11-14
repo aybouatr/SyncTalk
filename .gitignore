@@ -89,3 +89,4 @@ Thumbs.db
 # JavaScript dependencies
 node_modules/
 *.log
+backend/AIFeedbackService/.env

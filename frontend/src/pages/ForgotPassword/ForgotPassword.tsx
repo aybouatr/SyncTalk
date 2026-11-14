@@ -1,9 +1,8 @@
-import { Fragment, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Fragment } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../../components/Navbar/LoginNavbar";
-import { SendEmail, ResetPassword } from "../../services/ForgotPassword";
+import useForgotPassword from "../../hooks/UseForgotPassword";
 
-const MIN_PASSWORD_LENGTH = 8;
 const STEPS = ["Email", "Confirm", "New Password"];
 
 const inputClass =
@@ -17,72 +16,29 @@ const buttonClass =
   "shadow-md shadow-indigo-200 transition hover:brightness-110 " +
   "disabled:cursor-not-allowed disabled:opacity-60";
 
+
 export default function ForgotPassword() {
-  const navigate = useNavigate();
+  const {
+    step,
+    email,
+    setEmail,
+    code,
+    setCode,
+    newPassword,
+    setNewPassword,
+    confirmPassword,
+    setConfirmPassword,
+    showPassword,
+    setShowPassword,
+    error,
+    loading,
+    handleSendCode,
+    handleConfirmCode,
+    handleReset,
+    handleChangeEmail,
+  } = useForgotPassword();
 
-  const [step, setStep] = useState(1);
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  async function handleSendCode(e: FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (!email.trim()) return setError("Enter your email address.");
-
-    setLoading(true);
-    try {
-      const res = await SendEmail({ email: email.trim() });
-      console.log("===============> res:", res.status);
-      if (!res.ok) return setError("Something went wrong. Try again.");
-      setStep(2);
-    } catch {
-      setError("Cannot reach the server. Check your connection.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleConfirmCode(e: FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (!code.trim()) return setError("Enter the code from your email.");
-    setStep(3); // the server checks the code together with the password
-  }
-
-  async function handleReset(e: FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (newPassword.length < MIN_PASSWORD_LENGTH)
-      return setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-    if (newPassword !== confirmPassword)
-      return setError("Passwords do not match.");
-
-    setLoading(true);
-    try {
-        const res = await ResetPassword({
-        email: email.trim(),
-        verivecationCode: code.trim(), // backend spelling, kept in one place
-        passWord: newPassword,
-      });
-      if (!res.ok) {
-        setStep(2); // most likely a wrong or expired code
-        return setError("The code is wrong or expired. Try again.");
-      }
-      navigate("/login", { replace: true });
-    } catch {
-      setError("Cannot reach the server. Check your connection.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // index 0 is step 1, index 1 is step 2, index 2 is step 3
-  const HEADINGS: [string, string][] = [
+    const HEADINGS: [string, string][] = [
     ["Forgot Your Password?", "Enter your email address and we'll send you a verification code."],
     ["Check Your Email", `We sent a code to ${email}. Enter it below.`],
     ["Create New Password", "Choose a strong password you have not used before."],
@@ -146,11 +102,7 @@ export default function ForgotPassword() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setStep(1);
-                    setCode("");
-                    setError("");
-                  }}
+                  onClick={handleChangeEmail}
                   className="block w-full text-center text-sm text-indigo-600 hover:underline"
                 >
                   Change email
