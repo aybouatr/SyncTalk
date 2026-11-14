@@ -16,7 +16,7 @@ using MimeKit;
 
 namespace AuthService.Busniss.Services 
 {
-    public class AuthenticationService
+    public class AuthenticationService 
     {
         public static async Task<RegistrationResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
         {
@@ -37,6 +37,7 @@ namespace AuthService.Busniss.Services
         private static async Task<RegistrationResponse> CompleteRegistrationAsync(PendingRegistration pending, RegisterRequest request)
         {
             string serviceToken = GenerateJwtToken(pending.Student, "UserProfileProvisioning", "profile:create");
+
             long profileId = await ProfileRegistrationClient.CreateAsync(request, serviceToken);
 
             try
@@ -207,6 +208,7 @@ namespace AuthService.Busniss.Services
 
             string accessToken = GenerateJwtToken(student);
             string refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+            
             bool saved = await RefreshToken.ReplaceAsync(student.Id, student.PasswordHash, HashToken(refreshToken),
                 DateTime.UtcNow.AddDays(AuthSettings.RefreshTokenDays), expectedTokenHash, cancellationToken);
 
@@ -260,6 +262,7 @@ namespace AuthService.Busniss.Services
                 }
 
                 DateTime now = DateTime.UtcNow;
+                
                 JwtSecurityToken token = new JwtSecurityToken(
                     issuer: AuthSettings.Issuer,
                     audience: audience,

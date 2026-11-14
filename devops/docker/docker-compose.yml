@@ -52,7 +52,6 @@ services:
       ASPNETCORE_HTTP_PORTS: "8080"
       Jwt__PrivateKeyPath: /run/secrets/jwt_private_key
       Jwt__PublicKeyPath: /run/secrets/jwt_public_key
-      ConnectionStrings__AuthConnection: "Host=postgres;Port=5432;Database=auth_db;Username=postgres;Password=REDACTED_DB_PASSWORD"
       UserProfileService__BaseUrl: "http://user-profile-service:8080"
     secrets:
       - jwt_private_key
