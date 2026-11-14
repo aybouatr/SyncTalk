@@ -15,10 +15,15 @@ export async function uploadAudio(audioBlob: Blob): Promise<LastAiFeedback> {
 
     if (!response.ok) {
         const error = await response.json().catch(() => null)
+        console.error('Audio upload failed:', response.status, error);
         throw new Error(
             typeof error?.detail === 'string' ? error.detail : `Audio upload failed: ${response.status}`
         )
     }
 
-    return response.json() as Promise<LastAiFeedback>
+    const feedback: LastAiFeedback = await response.json()
+
+    console.log('Audio upload successful, received feedback:', feedback)
+
+    return feedback;
 }
