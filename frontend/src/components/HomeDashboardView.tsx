@@ -12,8 +12,8 @@ import { LoadingError } from './LoadingError'
 import { useInterestNames } from '../services/interestsAPI'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import VideoCall from './VideoCall'
-import { fetchWithRefresh } from '../services/fetchWithRefresh'
 import { queryClient } from '../App'
+import { addNewPartner } from '../services/user-partners.API'
 
 interface HomeDashboardViewProps {
     user: userDTO,
@@ -100,22 +100,6 @@ function WaitingUi() {
     )
 }
 
-async function addNewPartner(partnerId: number): Promise<string> {
-    const params = new URLSearchParams({
-        PartnerStudentId: partnerId.toString(),
-    })
-
-    const response = await fetchWithRefresh(`/api/AddMatchInteraction?${params}`, {
-        method: 'POST',
-    })
-
-    if (!response.ok) {
-        throw new Error(`Add match interaction failed: ${response.status} ${await response.text()}`)
-    }
-
-    return response.text()
-}
-
 function FindPartnerButton({user}: {user: userDTO}) {
     const { interests, isLoading, error } = useInterestNames(user.interest);
     const [partnerId, setPartnerId] = useState<number | null>(null);
@@ -128,14 +112,15 @@ function FindPartnerButton({user}: {user: userDTO}) {
         if (!isAifeedbackOpen || !partnerId || !user) return
         addNewPartner(partnerId)
         .then(() => {
-            queryClient.invalidateQueries({ queryKey: ['partners'] })
+            queryClient.invalidateQueries({ queryKey: ['userProfile'] })
             queryClient.invalidateQueries({ queryKey: ['partnersCount'] })
+            queryClient.invalidateQueries({ queryKey: ['partners', 1], exact: true })
+            queryClient.invalidateQueries({ queryKey: ['recentPartners', 3], exact: true })
         })
         .catch((error) => console.error('Error adding match interaction:', error))
         .finally(() => setPartnerId(null))
 
     }, [isAifeedbackOpen, user, partnerId])
-
 
     if (isLoading) {
         return <Loading message='loading interests...'/>

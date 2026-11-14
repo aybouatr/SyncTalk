@@ -7,6 +7,10 @@ import { NotificationsDropdown } from './notificationList'
 import { IncomingCallCard } from './IncomingCallCard'
 import { subscribe } from '../services/presenceSocket'
 import { fetchWithRefresh } from '../services/fetchWithRefresh'
+import { useUserData } from '../services/student.Api'
+import Loading from './LoadingData'
+import { LoadingError } from './LoadingError'
+import { startDirectCall } from '../services/webRtc-exchange'
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -22,39 +26,44 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
       : 'border-transparent text-slate-500 hover:text-indigo-700'
   }`
 
+async function acceptCallNotification(requesterUserId: number, targetUserId: number) {
+  const response = await fetchWithRefresh('/api/call/accept', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requesterUserId, targetUserId }),
+  })
+
+  if (!response.ok) {
+    const errorData = await response.json()
+    throw new Error(errorData.message || 'Failed to accept call')
+  }
+
+  const data = await response.json()
+
+  return data.roomId;
+}
+
+async function declineCallNotification(requesterUserId: number, targetUserId: number) {
+  const response = await fetchWithRefresh('/api/call/decline', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requesterUserId, targetUserId }),
+  })
+
+  if (!response.ok) {
+    const errorData = await response.json()
+    throw new Error(errorData.message || 'Failed to decline call')
+  }
+
+  const data = await response.json();
+  return data.messages;
+}
+
 export default function Navbar() {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [incomingCall, setIncomingCall] = useState<AppNotification | null>(null)
-
-  const unreadCount = notifications.filter((n) => !n.read).length
-
-  const applyRead = useCallback((ids: number[]) => {
-    setNotifications((prev) =>
-      prev.map((n) => (ids.includes(n.id) ? { ...n, read: true } : n))
-    )
-  }, [])
-
-  const markAsRead = async (id: number) => {
-    applyRead([id])
-    try {
-      await fetchWithRefresh(`/api/notifications/${id}/read`, { method: 'PATCH' })
-    } catch (err) {
-      console.error('Failed to mark notification as read', err)
-    }
-  }
-
-  const acceptCall = () => {
-    if (!incomingCall) return
-    markAsRead(incomingCall.id)
-    setIncomingCall(null)
-  }
-
-  const declineCall = () => {
-    if (!incomingCall) return
-    markAsRead(incomingCall.id)
-    setIncomingCall(null)
-  }
+  const {data: user, isLoading: isUserLoading, error: userError} = useUserData();
 
   useEffect(() => {
     const fetchNotifications = async () =>  {
@@ -75,7 +84,7 @@ export default function Navbar() {
 	   return ;
     }
 
-	fetchNotifications();
+	  fetchNotifications();
   }, [])
 
   useEffect(() => {
@@ -85,6 +94,17 @@ export default function Navbar() {
     	const isFresh = age < 60_000
       if (newNotification.type === 'partnerWannaPracticeNow' && isFresh) {
         setIncomingCall(newNotification)
+      }
+      else if (newNotification.type === 'CallAccepted' && isFresh) {
+        console.log('Call accepted:', newNotification)
+        const roomId = newNotification.roomId;
+        if (roomId) {
+          startDirectCall(roomId, newNotification.callerId!, true)
+        }
+      }
+      else if (newNotification.type === 'CallDeclined' && isFresh) {
+        console.log('Call declined:', newNotification)
+        setIncomingCall(null)
       }
     })
   }, [])
@@ -96,6 +116,61 @@ export default function Navbar() {
     document.addEventListener('click', handleClickOutside)
     return () => document.removeEventListener('click', handleClickOutside)
   }, [isNotificationsOpen])
+
+  const unreadCount = notifications.filter((n) => !n.read).length
+
+  const applyRead = useCallback((ids: number[]) => {
+      setNotifications((prev) =>
+      prev.map((n) => (ids.includes(n.id) ? { ...n, read: true } : n))
+    )
+  }, [])
+
+  const markAsRead = async (id: number) => {
+    applyRead([id])
+    try {
+      await fetchWithRefresh(`/api/notifications/${id}/read`, { method: 'PATCH' })
+    } catch (err) {
+      console.error('Failed to mark notification as read', err)
+    }
+  }
+
+  const acceptCall = async () => {
+    if (!incomingCall) return
+    markAsRead(incomingCall.id)
+    setIncomingCall(null)
+    try {
+      const roomId = await acceptCallNotification(incomingCall.callerId!, incomingCall.userId)
+      startDirectCall(roomId, incomingCall.callerId!, false)
+    } catch (err) {
+      console.error('Failed to accept call', err)
+    }
+    finally {
+      setIncomingCall(null)
+    }
+  }
+
+  const declineCall = async () => {
+    if (!incomingCall) return
+    markAsRead(incomingCall.id)
+    setIncomingCall(null)
+    try {
+      const message = await declineCallNotification(incomingCall.callerId!, incomingCall.userId)
+      console.log('Call declined:', message)
+    } catch (err) {
+      console.error('Failed to decline call', err)
+    }
+    finally {
+      setIncomingCall(null)
+    }
+  }
+
+  if (isUserLoading) {
+    return <Loading message="Loading user data..." />
+  }
+
+  if (userError || !user) {
+    return <LoadingError message="Error loading user data." />
+  }
 
   return (
     <header className="relative bg-white">
@@ -155,11 +230,16 @@ export default function Navbar() {
           </button>
 
           <NavLink to="/profile" aria-label="Open profile" className="flex items-center gap-2">
-            <span className="grid size-10 place-items-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-800">
-              ST
+            <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-50 text-xs font-semibold text-indigo-800">
+              <img
+                src={user?.pathToProfileImage || "/profile.png"}
+                alt={user ? `${user.firstName ?? "User"}'s profile` : "Profile"}
+                className="size-full object-cover"
+              />
             </span>
             <ChevronDown className="size-4 text-slate-500" />
           </NavLink>
+
         </div>
       </nav>
 

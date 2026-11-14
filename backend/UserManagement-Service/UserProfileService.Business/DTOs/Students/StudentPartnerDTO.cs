@@ -31,6 +31,8 @@ namespace BusinessLogicLayer
 
         public string? Nationnality { get; set; } = "Unknown";
 
+        public string? pathToProfileImage { get; set; }
+
         public int mutualRating { get; set; }
 
         public string? preferredTopicsToDiscuss { get; set; }
@@ -47,6 +49,7 @@ namespace BusinessLogicLayer
              string? languageLevel,
              bool is_online,
              string? nationnality,
+             string? pathToProfileImage,
              int mutualRating,
              string? preferredTopicsToDiscuss,
              long interest)
@@ -56,6 +59,7 @@ namespace BusinessLogicLayer
             this.nativeLanguage = nativeLanguage;
             this.targetLanguage = targetLanguage;
             this.Nationnality = nationnality;
+            this.pathToProfileImage = pathToProfileImage;
             this.languageLevel = languageLevel;
             this.is_online = is_online;
             this.mutualRating = mutualRating;

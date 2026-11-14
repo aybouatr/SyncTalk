@@ -1,5 +1,5 @@
 // import { Eye, EyeOff, Zap } from "lucide-react";
-// import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 // import Navbar from "../../components/Navbar/LoginNavbar";
 // import WeeklyActivityChart from "../../components/Register/WeeklyActivityChart";
 // import AlertMessage from "../../components/Register/AlertMessage";
@@ -191,12 +191,14 @@
 // export default Register;
 
 import { Eye, EyeOff, Zap } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar/LoginNavbar";
 import WeeklyActivityChart from "../../components/Register/WeeklyActivityChart";
 import AlertMessage from "../../components/Register/AlertMessage";
-import GoogleRegisterButton from "../../services/Googleregisterbutton";
+// import GoogleRegisterButton from "../../services/Googleregisterbutton";
 import { useRegisterActions } from "../../hooks/useRegisterAction";
+// import GoogleRegisterButton from "../../services/Googleregisterbutton";
+import GoogleLoginButton from "../../services/Googleloginbutton";
 
 const labelClass = "block text-xs font-semibold text-slate-700 mb-1.5";
 const inputClass =
@@ -293,7 +295,7 @@ function Register() {
 
               {/* Google sign up */}
               <div className="mb-6">
-                <GoogleRegisterButton />
+                <GoogleLoginButton />
               </div>
 
               {/* divider */}

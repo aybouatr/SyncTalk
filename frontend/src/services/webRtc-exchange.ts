@@ -183,6 +183,25 @@ async function startCall(s: Socket, { roomId: room, isInitiator, partnerId }: Ma
     }
 }
 
+export async function startDirectCall(roomIdToJoin: string, partnerId: number, isInitiator: boolean) {
+    try {
+        const s = await connectToSignalingServer();
+
+        s.emit("join-direct-room", { roomId: roomIdToJoin });
+
+        await startCall(s, {
+            roomId: roomIdToJoin,
+            isInitiator: isInitiator,
+            partnerId: partnerId,
+        });
+
+        console.log(`Successfully joined direct call room: ${roomIdToJoin} (Initiator: ${isInitiator})`);
+    } catch (error) {
+        console.error("Failed to start direct call signaling:", error);
+        failCall(error);
+    }
+}
+
 function registerCallListeners(s: Socket) {
     s.on("match-found", (data: MatchFound) => {
         startCall(s, data);

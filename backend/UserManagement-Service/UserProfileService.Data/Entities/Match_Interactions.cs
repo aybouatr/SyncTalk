@@ -261,7 +261,7 @@ namespace DataAccesLayer
 
                 connection.Open();
                         string query = @"
-                            SELECT EXISTS (
+                            SELECT Count(*) FROM (
                                 SELECT 1
                                 FROM public.match_interactions
                                 WHERE
