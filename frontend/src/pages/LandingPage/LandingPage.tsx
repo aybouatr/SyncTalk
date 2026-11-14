@@ -8,7 +8,6 @@ import Faq from "./Faq";
 import ClallToAction from "./CallToAction";
 import Footer from "./Footer";
 import { LegalModal, type LegalPage } from "../PrivacyPolicy/PrivacyPolicy";
-// import Developer from "./developrs";
 
 function LandingPage() {
     const [legalPage, setLegalPage] = useState<LegalPage | null>(null);

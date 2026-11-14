@@ -1,13 +1,8 @@
-import { useRef, useState } from "react";
-import { useUserData } from "../../services/student.Api";
-import useInterests from "../../services/interestsQuery";
-import changePassword from "../../services/ChangePassword";
 import EditProfileForm from "./EditProfileForm";
 import EditInterests from "./EditIntersting";
 import { getLanguageFlags } from "../../utils/language-flages";
-import UploadImage from "../../services/image-upload.service";
-import { updateProfile } from "../../services/profile";
-
+import useProfile from "../../hooks/useProfilePassword";
+import { ALLOWED_TYPES, FLAG_BOX, TABS } from "../../utils/profileHelpers";
 import {
   CardHeader,
   EMPTY,
@@ -17,141 +12,38 @@ import {
   TOPIC_ICONS,
   card,
   formatDate,
+  Stat
 } from "./HelpersFunction";
-import useLanguages from "../../services/languages.API";
 
-type Tab = "overview" | "edit" | "password" | "interests";
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: "overview", label: "Overview", icon: "calendar" },
-  { id: "edit", label: "Edit Profile", icon: "pencil" },
-  { id: "password", label: "Change Password", icon: "lock" },
-  { id: "interests", label: "Interests", icon: "star" },
-];
-
-const MAX_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-
-const FLAG_BOX =
-  "grid size-10 shrink-0 place-items-center rounded-xl bg-white text-xl leading-none shadow-sm ring-1 ring-slate-100";
-
-function Stat({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-3 px-6 py-4">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm">
-        <Icon name={icon} className="h-5 w-5" />
-      </span>
-      <div>
-        <p className="text-xs text-slate-500">{label}</p>
-        <div className="flex items-center gap-2 text-base font-bold text-indigo-950">{children}</div>
-      </div>
-    </div>
-  );
-}
 
 function Profile() {
-  const { data: user, isLoading, isError, refetch } = useUserData();
-  const { data: allInterests = [], isLoading: isInterestsLoading, isError: isInterestsError } = useInterests();
-  const { data: languages, isLoading: isLoadingLanguages, isError: isErrorLanguages } = useLanguages();
-
-  const [tab, setTab] = useState<Tab>("overview");
-  const [notice, setNotice] = useState<string | null>(null);
-  const [passwords, setPasswords] = useState({ old: "", new: "", confirm: "" });
-  const [pwSaving, setPwSaving] = useState(false);
-  const [pwStatus, setPwStatus] = useState<{ type: "error" | "success"; message: string } | null>(null);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-
-  const goToTab = (next: Tab) => {
-    setTab(next);
-    setNotice(null);
-  };
-
-  function handleProfileSaved() {
-    refetch();
-    setTab("overview");
-    setNotice("Profile updated.");
-  }
-
-  async function handleUpdatePassword() {
-    setPwSaving(true);
-    setPwStatus(null);
-
-    try {
-      await changePassword(passwords.old, passwords.new);
-      setPasswords({ old: "", new: "", confirm: "" });
-      setPwStatus({ type: "success", message: "Password updated." });
-    } catch (err) {
-      setPwStatus({
-        type: "error",
-        message: err instanceof Error ? err.message : "Something went wrong.",
-      });
-    } finally {
-      setPwSaving(false);
-    }
-  }
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    setUploadError(null);
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setUploadError("Only JPEG, PNG and WebP images are allowed.");
-      return;
-    }
-    if (file.size > MAX_SIZE) {
-      setUploadError("Image must be smaller than 5 MB.");
-      return;
-    }
-
-    const localUrl = URL.createObjectURL(file);
-    setPreview(localUrl);
-    setUploading(true);
-
-    try {
-      const response = await UploadImage(file);
-      await updateProfile({ pathToProfileImage: response.url }, user?.id);
-      setUploadedUrl(response.url);
-      refetch();
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : "Upload failed. Please try again.");
-    } finally {
-      setPreview(null);
-      URL.revokeObjectURL(localUrl);
-      setUploading(false);
-    }
-  };
-
-  const topics = (user?.preferredTopicsToDiscuss ?? "")
-    .split(",")
-    .map((t) => t.trim())
-    .filter(Boolean);
-
-  const userInterests = allInterests.filter(
-    (i) => ((user?.interest ?? 0) & i.valueToExtractInterests) !== 0
-  );
-
-  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "New user";
-
-  const setPw = (key: keyof typeof passwords) => (value: string) =>
-    setPasswords((p) => ({ ...p, [key]: value }));
-
-  const passwordsMatch = passwords.new !== "" && passwords.new === passwords.confirm;
-  const pwRules = [
-    { label: "At least 8 characters", ok: passwords.new.length >= 8 },
-    { label: "Different from your old password", ok: passwords.new !== "" && passwords.new !== passwords.old },
-    { label: "Both new passwords match", ok: passwordsMatch },
-  ];
-  const canSubmitPassword = passwords.old !== "" && pwRules.every((r) => r.ok);
-
-  const loading = isLoading || isInterestsLoading || isLoadingLanguages;
-  const failed = isError || isInterestsError || isErrorLanguages;
+const {
+    user,
+    loading,
+    failed,
+    fullName,
+    preview,
+    uploadedUrl,
+    uploading,
+    uploadError,
+    fileInputRef,
+    handleFileChange,
+    goToTab,
+    tab,
+    notice,
+    languages,
+    topics,
+    userInterests,
+    handleProfileSaved,
+    passwords,
+    setPw,
+    pwRules,
+    pwStatus,
+    pwSaving,
+    canSubmitPassword,
+    handleUpdatePassword,
+  } = useProfile();
 
   return (
     <main className="mx-auto max-w-6xl space-y-4 px-5 py-6 sm:px-8">

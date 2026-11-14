@@ -4,7 +4,7 @@ import { SendEmail, ResetPassword } from "../services/ForgotPassword";
 
 const MIN_PASSWORD_LENGTH = 8; 
 
-export default function useForgotPassword() {
+export default function UseForgotPassword() {
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1);

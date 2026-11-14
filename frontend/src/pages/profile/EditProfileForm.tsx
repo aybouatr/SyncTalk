@@ -1,122 +1,25 @@
-import { useState } from "react";
-import type { UpdateProfileRequest } from "../../types/user"; 
-import { updateProfile } from "../../services/profile";
 import { CardHeader, Icon, card } from "./HelpersFunction";
 import TopicsPicker from "./TopicsPicker";
-import useNationalities from "../../services/country";
-import useLanguages from "../../services/languages.API";
-import type { userDTO } from "../../types/userDTO";
-
-const inputClass =
-  "w-full rounded-xl border border-indigo-100 px-4 py-2.5 font-normal text-slate-800 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200";
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="grid gap-1.5 text-sm font-semibold text-indigo-950">
-      {label}
-      {children}
-    </label>
-  );
-}
-
-type LanguageSelectProps = {
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
-  names: string[];
-  isLoading: boolean;
-  placeholder: string;
-};
-
-function LanguageSelect({ value, onChange, names, isLoading, placeholder }: LanguageSelectProps) {
-  return (
-    <select className={inputClass} value={value} onChange={onChange} disabled={isLoading}>
-      <option value="">{isLoading ? "Loading..." : placeholder}</option>
-
-      {/* Keep the saved value even if it is not in the list */}
-      {value && !names.includes(value) && <option value={value}>{value}</option>}
-
-      {names.map((name) => (
-        <option key={name} value={name}>
-          {name}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-6 border-t border-indigo-100 pt-5">
-      <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-indigo-400">
-        {title}
-      </h3>
-      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
-    </section>
-  );
-}
-
-const parseTopics = (value: string) =>
-  value.split(",").map((t) => t.trim()).filter(Boolean);
-
-const emptyToNull = (value: string) => (value.trim() === "" ? null : value.trim());
-
-export type Props = {
-  user: userDTO;
-  onSaved: () => void | Promise<void>;
-  onCancel: () => void;
-};
+import { Field, Section, type Props, inputClass } from "../../utils/EditInterstinghelper";
+import LanguageSelect from "../../utils/EditInterstinghelper"
+import useEditProfileForm from "../../hooks/UseEditProfileForm";
 
 export function EditProfileForm({ user, onSaved, onCancel }: Props) {
-  const [form, setForm] = useState({
-    firstName: user.firstName ?? "",
-    lastName: user.lastName ?? "",
-    dateOfBirth: user.dateOfBirth?.slice(0, 10) ?? "",
-    nationality: user.nationality ?? "",
-    phoneNumber: user.phoneNumber ?? "",
-    nativeLanguage: user.nativeLanguage ?? "",
-    targetLanguage: user.targetLanguage ?? "",
-    preferredTopicsToDiscuss: user.preferredTopicsToDiscuss ?? "",
-  });
-
-  const [topicsText, setTopicsText] = useState(user.preferredTopicsToDiscuss ?? "");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { data: nationalities = [], isLoading, isError } = useNationalities();
-  const { data: languages = [], isLoading: langLoading, isError: langError } = useLanguages();
-  const languageNames = languages.map((l) => l.language);
-
-  const setField =
-    (key: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setForm((f) => ({ ...f, [key]: e.target.value }));
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setError(null);
-
-    const cleanedTopics = Array.from(new Set(parseTopics(topicsText))).join(", ");
-
-    const payload: UpdateProfileRequest = {
-      firstName: emptyToNull(form.firstName),
-      lastName: emptyToNull(form.lastName),
-      dateOfBirth: emptyToNull(form.dateOfBirth),
-      nationality: emptyToNull(form.nationality),
-      phoneNumber: emptyToNull(form.phoneNumber),
-      nativeLanguage: emptyToNull(form.nativeLanguage),
-      targetLanguage: emptyToNull(form.targetLanguage),
-      preferredTopicsToDiscuss: cleanedTopics || null,
-    };
-
-    try {
-      await updateProfile(payload, user.id);
-      await onSaved();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setSaving(false);
-    }
-  }
+  const {
+    form,
+    topicsText,
+    setTopicsText,
+    saving,
+    error,
+    nationalities,
+    nationalitiesLoading,
+    nationalitiesError,
+    languageNames,
+    languagesLoading,
+    languagesError,
+    handleSubmit,
+    setField,
+  } = useEditProfileForm(user, onSaved);
 
   return (
     <form onSubmit={handleSubmit} className={`${card} p-5`}>
@@ -144,9 +47,11 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
             className={inputClass}
             value={form.nationality}
             onChange={setField("nationality")}
-            disabled={isLoading}
+            disabled={nationalitiesLoading}
           >
-            <option value="">{isLoading ? "Loading..." : "Select nationality"}</option>
+            <option value="">
+              {nationalitiesLoading ? "Loading..." : "Select nationality"}
+            </option>
 
             {/* Keep the user's current value, even if it is not in the list */}
             {form.nationality && !nationalities.some((n) => n.label === form.nationality) && (
@@ -159,7 +64,7 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
               </option>
             ))}
           </select>
-          {isError && (
+          {nationalitiesError && (
             <span className="text-xs font-normal text-red-600">Could not load nationalities.</span>
           )}
       </Field>
@@ -178,7 +83,7 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
             value={form.nativeLanguage}
             onChange={setField("nativeLanguage")}
             names={languageNames}
-            isLoading={langLoading}
+            isLoading={languagesLoading}
             placeholder="Select native language"
           />
         </Field>
@@ -187,11 +92,11 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
             value={form.targetLanguage}
             onChange={setField("targetLanguage")}
             names={languageNames}
-            isLoading={langLoading}
+            isLoading={languagesLoading}
             placeholder="Select target language"
           />
         </Field>
-        {langError && (
+        {languagesError && (
           <p className="text-xs text-red-600 sm:col-span-2">Could not load languages.</p>
         )}
       </Section>

@@ -38,8 +38,6 @@ const cards: BoxCardProps[] = [
     },
 ];
 
-
-
 export default function Explore()
 {
     return (
