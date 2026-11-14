@@ -88,18 +88,21 @@ async function openCamera(): Promise<MediaStream | null> {
     }
 }
 
-function stopRecordingAndUploadAudio(studentId: number, ui: CallContext['ui']) {
+function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
     return stopRecordingLocalStream()
         .then((blob) => {
             if (!blob || blob.size === 0) throw new Error('No audio recorded')
             return uploadAudio(blob)
         })
         .then((aiFeedback) => {
-            queryClient.setQueryData(['lastAiFeedback', studentId], aiFeedback)
+            queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
             ui.onWaitingChange(false)
             ui.openFeedback()
         })
-        .catch((error) => console.error('AI feedback failed:', error))
+        .catch((error) => {
+            ui.onWaitingChange(false)
+            console.error('AI feedback failed:', error)
+        })
 
         // const url = URL.createObjectURL(blob)
         // const audio = new Audio(url)
@@ -122,7 +125,7 @@ function finishCall(ctx: CallContext, message: string | null, completed: boolean
 
     if (completed) {
         ctx.ui.onWaitingChange(true)
-        stopRecordingAndUploadAudio(ctx.matchRequest.student_id, ctx.ui)
+        stopRecordingAndUploadAudio(ctx.ui)
         ctx.ui.onClose()
     } else {
         stopRecordingLocalStream()
