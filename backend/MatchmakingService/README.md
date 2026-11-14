@@ -26,16 +26,15 @@ docker run --rm -p 8001:8000 matchmaking-service
 
 API docs: http://localhost:8001/docs
 
-The repository's Compose file still uses an nginx placeholder for `matching-service`.
-The commands above run this service directly.
+The repository's main Compose file also builds and runs this service.
 
 ## API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/matches` | Join the queue and try to find a partner |
-| GET | `/matches/{student_id}` | Read waiting or matched status |
-| DELETE | `/matches/{student_id}` | Cancel a pending match |
+| GET | `/matches/{student_id}` | Read waiting, pending or matched status |
+| DELETE | `/matches/{student_id}` | Cancel a waiting queue entry |
 | GET | `/sessions/{session_id}` | Read a session |
 | POST | `/sessions/{session_id}/end` | End a session; body: `{"student_id":1}` |
 | GET | `/health` | Check that the process is running |
@@ -55,8 +54,21 @@ When POST `/matches` finds or reuses a match, the service posts
 Signaling uses the session ID as the room ID and sends it to both users in its
 `match-found` event. Pair order is not significant.
 
-If signaling cannot be reached or rejects the request, POST `/matches` returns 503.
-The session stays active, and repeating the POST sends the match again.
+If Signaling rejects the match with 409 (a participant is offline), POST `/matches`
+returns 409 and releases both participants. Both must submit a new match request
+once connected; neither is automatically requeued.
+
+For connection errors, timeouts or other upstream failures, POST `/matches` returns
+503. The reserved session reports `{"status":"pending"}` on GET. Retry POST with
+the same student profile to deliver the same session UUID; do not create a second
+pair while delivery is uncertain. After acknowledgement, status becomes `matched`
+and repeated POSTs no longer notify Signaling. Concurrent notifications for the
+same session are serialized.
+
+Retries after a lost acknowledgement may emit `match-found` more than once for the
+same room: Signaling and its clients still need to tolerate that. Pending sessions
+have no automatic expiry or retry worker yet. This change is limited to Matchmaking;
+the frontend must await its Signaling connection and handle `pending` status.
 
 Repeated requests preserve the queue timestamp or reuse the active session.
 Cancel before changing a waiting profile. Ending a session releases both users;
@@ -71,3 +83,7 @@ Use one worker and one replica: state is in memory and disappears on restart.
 Profiles and IDs are supplied by the caller; this prototype has no authentication,
 profile-service lookup, Redis, persistent match history or automatic session expiry.
 Ending a session does not update recent-partner history. WebRTC and signaling are separate services.
+
+## Regression checks
+
+With the service dependencies installed: `python -m unittest discover -s tests -v`.

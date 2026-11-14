@@ -1,120 +1,22 @@
-import { useState } from "react";
 import Navbar from "../../components/Navbar/LandingPageNavbar";
-import { useNavigate } from "react-router-dom";
-import { useRegisterData } from "../../hooks/useRegisterData";
-import useInterests from "../../services/interestsQuery";
-// import { fetchInterests } from "../../services/Interesting";
-
-type InterestStyle = {
-  titleColor: string;
-  activeBorder: string;
-  activeBg: string;
-  softBg: string;
-};
-
-const MAX_INTERESTS = 5; // the user can choose up to 5 interests
-// The database has no colors, so we keep the old design colors by interest name.
-// Every Tailwind class is written as a full string so it is not removed in production.
-const STYLE_BY_NAME: Record<string, InterestStyle> = {
-  "language exchange": { titleColor: "text-indigo-600", activeBorder: "border-indigo-500", activeBg: "bg-indigo-500", softBg: "bg-indigo-50" },
-  swimming: { titleColor: "text-sky-600", activeBorder: "border-sky-500", activeBg: "bg-sky-500", softBg: "bg-sky-50" },
-  football: { titleColor: "text-green-600", activeBorder: "border-green-500", activeBg: "bg-green-500", softBg: "bg-green-50" },
-  basketball: { titleColor: "text-orange-600", activeBorder: "border-orange-500", activeBg: "bg-orange-500", softBg: "bg-orange-50" },
-  tennis: { titleColor: "text-yellow-600", activeBorder: "border-yellow-500", activeBg: "bg-yellow-500", softBg: "bg-yellow-50" },
-  running: { titleColor: "text-rose-600", activeBorder: "border-rose-500", activeBg: "bg-rose-500", softBg: "bg-rose-50" },
-  cycling: { titleColor: "text-teal-600", activeBorder: "border-teal-500", activeBg: "bg-teal-500", softBg: "bg-teal-50" },
-  gym: { titleColor: "text-violet-600", activeBorder: "border-violet-500", activeBg: "bg-violet-500", softBg: "bg-violet-50" },
-  yoga: { titleColor: "text-purple-600", activeBorder: "border-purple-500", activeBg: "bg-purple-500", softBg: "bg-purple-50" },
-  padel: { titleColor: "text-lime-600", activeBorder: "border-lime-500", activeBg: "bg-lime-500", softBg: "bg-lime-50" },
-  hiking: { titleColor: "text-emerald-600", activeBorder: "border-emerald-500", activeBg: "bg-emerald-500", softBg: "bg-emerald-50" },
-};
-
-// Used when a new interest is added to the database and has no color here yet
-const FALLBACK_STYLE: InterestStyle = {
-  titleColor: "text-slate-600",
-  activeBorder: "border-slate-500",
-  activeBg: "bg-slate-500",
-  softBg: "bg-slate-50",
-};
-const FALLBACK_ICON = "🎯"; // used when the database icon is empty (for example Football)
-
-// Turns the saved total back into the list of extra numbers, for example 258 -> [2, 256]
-function splitTotal(total: number): number[] {
-  const values: number[] = [];
-  for (let bit = 0; bit < 31; bit++) {
-    const value = 1 << bit;
-    if ((total & value) !== 0) values.push(value);
-  }
-  return values;
-}
-
-function CheckIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M4 10.5l4 4 8-9" />
-    </svg>
-  );
-}
+import useInterestSelection from "../../hooks/UseInterestSelection";
+import InterestCard from "./../../components/InterestCard";
+import { MAX_INTERESTS } from "./../../utils/InterestsHelpers";
 
 export default function Interests() {
-  const navigate = useNavigate();
-  const { data, updateData } = useRegisterData();
   const {
-    data: interests = [],
-    isLoading: loading,
+    interests,
+    loading,
     isError,
     refetch,
-  } = useInterests();
-
-  // The extra numbers (valueToExtractInterests) of the chosen interests, at most MAX_INTERESTS.
-  // We restore them from the saved total, so the cards are selected again when the user comes back.
-  const [selected, setSelected] = useState<number[]>(() =>
-    splitTotal(data.interest ?? 0).slice(0, MAX_INTERESTS)
-  );
-
-  // The chosen interest objects. Saved numbers that are not in the list are ignored.
-  const selectedInterests = interests.filter((i) =>
-    selected.includes(i.valueToExtractInterests)
-  );
-  const atMax = selectedInterests.length >= MAX_INTERESTS;
-  const canContinue = selectedInterests.length >= 1;
-
-  // Sum of the extra numbers, for example Swimming 2 + Yoga 256 = 258
-  const interestTotal = selectedInterests.reduce(
-    (sum, i) => sum + i.valueToExtractInterests,
-    0
-  );
-
-  // Click a chosen card to unselect it. Click a new card to add it (until the maximum).
-  const toggleInterest = (value: number) => {
-    setSelected((prev) => {
-      if (prev.includes(value)) return prev.filter((x) => x !== value);
-      if (prev.length >= MAX_INTERESTS) return prev;
-      return [...prev, value];
-    });
-  };
-
-  function handleContinue() {
-    if (!canContinue) return;
-    updateData({ interest: interestTotal });
-    navigate("/topics");
-  }
-
-  function handleBack() {
-    // Keep the pick so it is still selected when coming back.
-    // We add up `selected` (not only the loaded cards), so a failed load cannot erase it.
-    updateData({ interest: selected.reduce((sum, v) => sum + v, 0) });
-    navigate("/setphonenumber");
-  }
+    selected,
+    selectedInterests,
+    atMax,
+    canContinue,
+    toggleInterest,
+    handleContinue,
+    handleBack,
+  } = useInterestSelection();
 
   return (
     <>
@@ -158,50 +60,18 @@ export default function Interests() {
             className="grid grid-cols-1 gap-1 sm:grid-cols-2"
           >
             {interests.map((interest) => {
-              const style = STYLE_BY_NAME[interest.name.toLowerCase()] ?? FALLBACK_STYLE;
               const isActive = selected.includes(interest.valueToExtractInterests);
               // After 5 choices, the other cards are disabled
               const isDisabled = !isActive && atMax;
 
               return (
-                <button
+                <InterestCard
                   key={interest.id}
-                  type="button"
-                  onClick={() => toggleInterest(interest.valueToExtractInterests)}
-                  aria-pressed={isActive}
-                  disabled={isDisabled}
-                  className={`relative flex items-center gap-4 rounded-2xl border-2 px-4 py-4 text-left transition motion-safe:active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${
-                    isActive
-                      ? `${style.activeBorder} ${style.softBg} shadow-md`
-                      : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-md"
-                  }`}
-                >
-                  <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${style.softBg}`}
-                    aria-hidden="true"
-                  >
-                    {interest.icon || FALLBACK_ICON}
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className={`block text-base font-semibold ${style.titleColor}`}>
-                      {interest.name}
-                    </span>
-                    <span className="mt-0.5 block text-sm leading-5 text-slate-600">
-                      {interest.description}
-                    </span>
-                  </span>
-
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${
-                      isActive
-                        ? `${style.activeBorder} ${style.activeBg} text-white`
-                        : "border-slate-300 bg-white"
-                    }`}
-                  >
-                    {isActive && <CheckIcon className="h-3.5 w-3.5" />}
-                  </span>
-                </button>
+                  interest={interest}
+                  isActive={isActive}
+                  isDisabled={isDisabled}
+                  onToggle={toggleInterest}
+                />
               );
             })}
           </div>

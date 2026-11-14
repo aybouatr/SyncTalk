@@ -88,26 +88,20 @@ async function openCamera(): Promise<MediaStream | null> {
     }
 }
 
-function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
-    return stopRecordingLocalStream()
-        .then((blob) => {
-            if (!blob || blob.size === 0) throw new Error('No audio recorded')
-            return uploadAudio(blob)
-        })
-        .then((aiFeedback) => {
-            queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
-            ui.onWaitingChange(false)
-            ui.openFeedback()
-        })
-        .catch((error) => {
-            ui.onWaitingChange(false)
-            console.error('AI feedback failed:', error)
-        })
+async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
+    try {
+        const blob = await stopRecordingLocalStream()
+        if (!blob || blob.size === 0) throw new Error('No audio recorded')
 
-        // const url = URL.createObjectURL(blob)
-        // const audio = new Audio(url)
-        // audio.onended = () => URL.revokeObjectURL(url)
-        // audio.play().catch((error) => console.error('Playback failed:', error))
+        const aiFeedback = await uploadAudio(blob)
+
+        queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
+        ui.onWaitingChange(false)
+        ui.openFeedback()
+    } catch (error) {
+        ui.onWaitingChange(false)
+        console.error('AI feedback failed:', error)
+    }
 }
 
 function stopLocalMedia(ctx: CallContext) {
