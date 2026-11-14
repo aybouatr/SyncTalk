@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj": {}
+    "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj": {}
   },
   "projects": {
-    "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj": {
+    "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
+        "projectUniqueName": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
         "projectName": "UserProfileService.Api",
-        "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
-        "packagesPath": "/home/aybouatr/.nuget/packages/",
-        "outputPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/",
+        "projectPath": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
+        "packagesPath": "/home/pc/.nuget/packages/",
+        "outputPath": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/aybouatr/.nuget/NuGet/NuGet.Config"
+          "/home/pc/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -26,11 +26,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {
-                "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj"
+              "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {
+                "projectPath": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj"
               },
-              "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
-                "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj"
+              "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
+                "projectPath": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj"
               }
             }
           }
@@ -39,11 +39,6 @@
           "warnAsError": [
             "NU1605"
           ]
-        },
-        "restoreAuditProperties": {
-          "enableAudit": "true",
-          "auditLevel": "low",
-          "auditMode": "direct"
         }
       },
       "frameworks": {
@@ -82,21 +77,21 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/snap/dotnet-sdk/256/sdk/8.0.407/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.134/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {
+    "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj",
+        "projectUniqueName": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj",
         "projectName": "UserProfileService.Business",
-        "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj",
-        "packagesPath": "/home/aybouatr/.nuget/packages/",
-        "outputPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/",
+        "projectPath": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj",
+        "packagesPath": "/home/pc/.nuget/packages/",
+        "outputPath": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/aybouatr/.nuget/NuGet/NuGet.Config"
+          "/home/pc/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -108,8 +103,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
-                "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj"
+              "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
+                "projectPath": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj"
               }
             }
           }
@@ -118,11 +113,6 @@
           "warnAsError": [
             "NU1605"
           ]
-        },
-        "restoreAuditProperties": {
-          "enableAudit": "true",
-          "auditLevel": "low",
-          "auditMode": "direct"
         }
       },
       "frameworks": {
@@ -144,21 +134,21 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/snap/dotnet-sdk/256/sdk/8.0.407/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.134/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
+    "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
+        "projectUniqueName": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
         "projectName": "UserProfileService.Data",
-        "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
-        "packagesPath": "/home/aybouatr/.nuget/packages/",
-        "outputPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/",
+        "projectPath": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
+        "packagesPath": "/home/pc/.nuget/packages/",
+        "outputPath": "/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/aybouatr/.nuget/NuGet/NuGet.Config"
+          "/home/pc/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -176,11 +166,6 @@
           "warnAsError": [
             "NU1605"
           ]
-        },
-        "restoreAuditProperties": {
-          "enableAudit": "true",
-          "auditLevel": "low",
-          "auditMode": "direct"
         }
       },
       "frameworks": {
@@ -212,7 +197,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/snap/dotnet-sdk/256/sdk/8.0.407/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.134/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
