@@ -18,10 +18,17 @@ dist/
 .netrc
 .npmrc
 .pypirc
+.git-credentials
+.docker/
+.kube/
+.azure/
+.config/gcloud/
 secrets/
 secrets.*
 credentials/
 credentials.*
+credentials.json
+secrets.json
 *service-account*.json
 *service_account*.json
 *.pem
@@ -48,6 +55,21 @@ logs/
 
 # Python environments and generated files
 venv/
+# Local agent configuration and database copies
+/.codex/
+/.agents/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.dump
+*.sql.gz
+*.sql.bak
+
+# Local development files
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -66,3 +88,4 @@ Thumbs.db
 
 # JavaScript dependencies
 node_modules/
+*.log
