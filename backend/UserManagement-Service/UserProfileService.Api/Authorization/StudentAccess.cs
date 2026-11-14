@@ -24,4 +24,5 @@ public static class StudentAccess
 
         return Student.BelongsToAccount(profileId, authStudentId);
     }
+
 }

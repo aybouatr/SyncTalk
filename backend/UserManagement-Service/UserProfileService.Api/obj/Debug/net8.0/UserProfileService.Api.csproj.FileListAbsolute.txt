@@ -190,7 +190,6 @@
 /home/pc/prooo/backend/UserManagement-Service/UserProfileService.Api/obj/Debug/net8.0/UserProfileService.Api.pdb
 /home/pc/prooo/backend/UserManagement-Service/UserProfileService.Api/obj/Debug/net8.0/UserProfileService.Api.genruntimeconfig.cache
 /home/pc/prooo/backend/UserManagement-Service/UserProfileService.Api/obj/Debug/net8.0/ref/UserProfileService.Api.dll
-/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/bin/Debug/net8.0/appsettings.Development.json
 /home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/bin/Debug/net8.0/appsettings.json
 /home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/bin/Debug/net8.0/UserProfileService.Api
 /home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/bin/Debug/net8.0/UserProfileService.Api.deps.json

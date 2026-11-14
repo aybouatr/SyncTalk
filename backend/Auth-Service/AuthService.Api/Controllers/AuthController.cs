@@ -34,6 +34,7 @@ namespace AuthService.Api.Controllers
             }
         }
 
+        
         [AllowAnonymous]
         [HttpPost("check-email")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

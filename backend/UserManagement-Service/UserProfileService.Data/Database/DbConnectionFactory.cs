@@ -6,10 +6,7 @@ namespace DataAccessLayerSetting
 {
     public static class SettingDataAccessConnectionString
     {
-        // for API 
-        public static string ConnectionString =
-            "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD";
-
+        public static string ConnectionString = string.Empty;
 
     }
 }
