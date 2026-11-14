@@ -43,6 +43,6 @@ clean:
 	@docker rmi -f $$(docker images -a -q) || true
 # 	@$(DOCKER_COMPOSE) down -v
 
-re: clean down build  up 
+re: clean down build  up
 
 .PHONY: help build up down dev dev-down restart logs ps shell clean

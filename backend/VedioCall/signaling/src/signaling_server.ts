@@ -10,7 +10,7 @@ const io = new Server(httpServer, {
     path: "/ws/signaling",
 });
 
-const NOTIFICATION_URL = "http://localhost:8080/notifications";
+const NOTIFICATION_URL = "http://notification-service:8001/notifications";
 
 type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined';
 
@@ -61,10 +61,16 @@ app.post("/internal/match-created", (req: Request, res: Response) => {
 });
 
 app.post("/api/call/invite", async (req: Request, res: Response) => {
-    const { requesterUserId, targetUserId } = req.body;
+    const { requesterUserId, targetUserId } = req.body ?? {};
 
-    if (!isValidUserId(requesterUserId) || !isValidUserId(targetUserId)) {
-        return res.status(400).json({ message: "Invalid payload structure" });
+    console.log("invite body:", req.body, "content-type:", req.headers["content-type"]);
+    console.log("types:", typeof requesterUserId, typeof targetUserId);
+
+    if (!isValidUserId(requesterUserId)) {
+        return res.status(400).json({ message: `bad requesterUserId: ${JSON.stringify(requesterUserId)}` });
+    }
+    if (!isValidUserId(targetUserId)) {
+        return res.status(400).json({ message: `bad targetUserId: ${JSON.stringify(targetUserId)}` });
     }
 
     if (requesterUserId === targetUserId) {

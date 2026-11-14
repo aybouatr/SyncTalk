@@ -1,5 +1,5 @@
 export interface partnerDTO {
-  id: number;
+  userId: number;
   userName: string;
   is_online: boolean;
   pathToProfileImage?: string;

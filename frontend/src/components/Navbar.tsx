@@ -12,6 +12,8 @@ import Loading from './LoadingData'
 import { LoadingError } from './LoadingError'
 import { startDirectCall } from '../services/webRtc-exchange'
 
+const RING_WINDOW_MS = 60_000
+
 const links = [
   { to: '/', label: 'Home', end: true },
   { to: '/sessions', label: 'Sessions' },
@@ -26,7 +28,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
       : 'border-transparent text-slate-500 hover:text-indigo-700'
   }`
 
-async function acceptCallNotification(requesterUserId: number, targetUserId: number) {
+async function acceptCallNotification(requesterUserId: number, targetUserId: number): Promise<string> {
   const response = await fetchWithRefresh('/api/call/accept', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -34,16 +36,15 @@ async function acceptCallNotification(requesterUserId: number, targetUserId: num
   })
 
   if (!response.ok) {
-    const errorData = await response.json()
-    throw new Error(errorData.message || 'Failed to accept call')
+    const errorData = await response.json().catch(() => ({}))
+    throw new Error(errorData.message || `Failed to accept call (${response.status})`)
   }
 
   const data = await response.json()
-
-  return data.roomId;
+  return data.roomId
 }
 
-async function declineCallNotification(requesterUserId: number, targetUserId: number) {
+async function declineCallNotification(requesterUserId: number, targetUserId: number): Promise<string> {
   const response = await fetchWithRefresh('/api/call/decline', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -51,66 +52,55 @@ async function declineCallNotification(requesterUserId: number, targetUserId: nu
   })
 
   if (!response.ok) {
-    const errorData = await response.json()
-    throw new Error(errorData.message || 'Failed to decline call')
+    const errorData = await response.json().catch(() => ({}))
+    throw new Error(errorData.message || `Failed to decline call (${response.status})`)
   }
 
-  const data = await response.json();
-  return data.messages;
+  const data = await response.json()
+  return data.message
 }
 
 export default function Navbar() {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [incomingCall, setIncomingCall] = useState<AppNotification | null>(null)
-  const {data: user, isLoading: isUserLoading, error: userError} = useUserData();
+  const { data: user, isLoading: isUserLoading, error: userError } = useUserData()
 
+  // Live notifications pushed by the presence service
   useEffect(() => {
-    const fetchNotifications = async () =>  {
-      const response = await fetchWithRefresh('/api/notifications', { 
-			method: 'GET',
-       })
+    return subscribe('notification', (incoming: AppNotification) => {
+      // pushed notifications have no stored id yet, so give them a temporary one
+      const newNotification: AppNotification = { ...incoming, id: incoming.id ?? Date.now() }
 
-	   if (!response.ok) {
-			throw new Error('Failed to fetch notifications')
-	   }
-	   if (response.status === 204) {
-			return
-	   }
-
-	   const data: AppNotification[] = await response.json();
-
-	   setNotifications(data);
-	   return ;
-    }
-
-	  fetchNotifications();
-  }, [])
-
-  useEffect(() => {
-    return subscribe('notification', (newNotification: AppNotification) => {
       setNotifications((prev) => [newNotification, ...prev])
-	    const age = Date.now() - new Date(newNotification.createdAt).getTime()
-    	const isFresh = age < 60_000
-      if (newNotification.type === 'partnerWannaPracticeNow' && isFresh) {
-        setIncomingCall(newNotification)
-      }
-      else if (newNotification.type === 'CallAccepted' && isFresh) {
-        console.log('Call accepted:', newNotification)
-        const roomId = newNotification.roomId;
-        if (roomId) {
-          startDirectCall(roomId, newNotification.callerId!, true)
-        }
-      }
-      else if (newNotification.type === 'CallDeclined' && isFresh) {
-        console.log('Call declined:', newNotification)
-        setIncomingCall(null)
+
+      // if createdAt is missing or invalid, treat the notification as fresh instead of hiding the call
+      const created = new Date(newNotification.createdAt).getTime()
+      const isFresh = Number.isNaN(created) || Date.now() - created < RING_WINDOW_MS
+
+      console.log('Received notification:', newNotification, 'Is fresh:', isFresh)
+
+      if (!isFresh) return
+
+      switch (newNotification.type) {
+        case 'partnerWannaPracticeNow':
+          setIncomingCall(newNotification)
+          break
+
+        case 'CallAccepted':
+          if (newNotification.roomId && newNotification.callerId) {
+            startDirectCall(newNotification.roomId, newNotification.callerId, true)
+          }
+          break
+
+        case 'CallDeclined':
+          setIncomingCall(null)
+          break
       }
     })
   }, [])
 
   useEffect(() => {
-    console.log('notification effect entered')
     if (!isNotificationsOpen) return
     const handleClickOutside = () => setIsNotificationsOpen(false)
     document.addEventListener('click', handleClickOutside)
@@ -120,7 +110,7 @@ export default function Navbar() {
   const unreadCount = notifications.filter((n) => !n.read).length
 
   const applyRead = useCallback((ids: number[]) => {
-      setNotifications((prev) =>
+    setNotifications((prev) =>
       prev.map((n) => (ids.includes(n.id) ? { ...n, read: true } : n))
     )
   }, [])
@@ -128,6 +118,7 @@ export default function Navbar() {
   const markAsRead = async (id: number) => {
     applyRead([id])
     try {
+      // no stored notifications yet, so this returns 404 for now (fetch doesn't throw on 404)
       await fetchWithRefresh(`/api/notifications/${id}/read`, { method: 'PATCH' })
     } catch (err) {
       console.error('Failed to mark notification as read', err)
@@ -135,32 +126,30 @@ export default function Navbar() {
   }
 
   const acceptCall = async () => {
-    if (!incomingCall) return
-    markAsRead(incomingCall.id)
+    if (!incomingCall?.callerId) return
+    const call = incomingCall
+    markAsRead(call.id)
     setIncomingCall(null)
+
     try {
-      const roomId = await acceptCallNotification(incomingCall.callerId!, incomingCall.userId)
-      startDirectCall(roomId, incomingCall.callerId!, false)
+      const roomId = await acceptCallNotification(call.callerId!, call.userId)
+      startDirectCall(roomId, call.callerId!, false)
     } catch (err) {
       console.error('Failed to accept call', err)
-    }
-    finally {
-      setIncomingCall(null)
     }
   }
 
   const declineCall = async () => {
-    if (!incomingCall) return
-    markAsRead(incomingCall.id)
+    if (!incomingCall?.callerId) return
+    const call = incomingCall
+    markAsRead(call.id)
     setIncomingCall(null)
+
     try {
-      const message = await declineCallNotification(incomingCall.callerId!, incomingCall.userId)
+      const message = await declineCallNotification(call.callerId!, call.userId)
       console.log('Call declined:', message)
     } catch (err) {
       console.error('Failed to decline call', err)
-    }
-    finally {
-      setIncomingCall(null)
     }
   }
 
@@ -232,14 +221,13 @@ export default function Navbar() {
           <NavLink to="/profile" aria-label="Open profile" className="flex items-center gap-2">
             <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-50 text-xs font-semibold text-indigo-800">
               <img
-                src={user?.pathToProfileImage || "/profile.png"}
-                alt={user ? `${user.firstName ?? "User"}'s profile` : "Profile"}
+                src={user.pathToProfileImage || '/profile.png'}
+                alt={`${user.firstName ?? 'User'}'s profile`}
                 className="size-full object-cover"
               />
             </span>
             <ChevronDown className="size-4 text-slate-500" />
           </NavLink>
-
         </div>
       </nav>
 

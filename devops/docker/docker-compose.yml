@@ -148,6 +148,35 @@ services:
     networks:
       - backend-network
 
+  presence-service:
+    build:
+      context: ../../backend/presence-service
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - backend-network
+
+  notification-service:
+    build:
+      context: ../../backend/notification-service
+    environment:
+      PRESENCE_SERVICE_URL: http://presence-service:8000
+    ports:
+      - "127.0.0.1:8002:8001"
+    depends_on:
+      presence-service:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - backend-network
+
   # speech-feedback-api:
   #   build: ../../backend/AIFeedbackService
   #   container_name: speech-feedback-api

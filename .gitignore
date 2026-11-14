@@ -1,3 +1,68 @@
 node_modules/
 dist/
 *.tsbuildinfo
+.venv/
+
+# Environment files
+.env
+.env.*
+*.env
+*.env.*
+.envrc
+!.env.example
+!.env.*.example
+
+# Credentials and private keys
+.aws/
+.ssh/
+.netrc
+.npmrc
+.pypirc
+secrets/
+secrets.*
+credentials/
+credentials.*
+*service-account*.json
+*service_account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa*
+id_ed25519*
+*.tfstate
+*.tfstate.*
+
+# Local data and logs
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.dump
+*.log
+logs/
+
+# Python environments and generated files
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Local tools and operating system files
+.agents/
+.codex/
+.DS_Store
+Thumbs.db
+
+# JavaScript dependencies
+node_modules/
