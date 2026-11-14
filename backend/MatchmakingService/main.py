@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from matching import QueuedStudent
 from sessions import MatchSession, MatchmakingService
+from signaling import SignalingError, notify_match
 from store import MemoryMatchStore
 
 StudentId = Annotated[int, Field(strict=True, gt=0)]
@@ -33,9 +34,7 @@ service = MatchmakingService(store)
 
 
 def match_response(session: MatchSession | None) -> dict:
-    if session is None:
-        return {"status": "waiting"}
-    return {"status": "matched", **session.to_dict()}
+    return {"status": "waiting" if session is None else "matched"}
 
 
 @app.get("/health")
@@ -53,9 +52,15 @@ def create_match(request: MatchRequest):
         raise HTTPException(422, str(error)) from error
     try:
         store.join(student)
-        return match_response(service.match_for(student.student_id))
+        session = service.match_for(student.student_id)
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
+    if session is not None:
+        try:
+            notify_match(session)
+        except SignalingError as error:
+            raise HTTPException(503, "Signaling service unavailable") from error
+    return match_response(session)
 
 
 @app.get("/matches/{student_id}")
