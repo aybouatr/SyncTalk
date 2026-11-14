@@ -58,18 +58,6 @@ upload, sends the original bytes and MIME type to Gemini, validates the result,
 and adds a UUID request ID plus processing duration. The upload and SDK client
 are closed after use.
 
-## Tests
-
-From `backend/AIFeedbackService`:
-
-```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest tests -q
-```
-
-Tests mock Gemini and cover multipart uploads, structured multilingual responses,
-health checks, and missing or rejected API keys without making paid API calls.
-
 ## Responses
 
 Successful requests retain the existing HTTP 200 JSON structure, including
