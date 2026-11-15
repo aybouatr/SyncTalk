@@ -3,11 +3,10 @@ import Navbar from "../../components/Navbar/LandingPageNavbar";
 import HeroSection from "./HeroSection";
 import Explore from "./Explore";
 import AudioCheck from "./AudioCheck";
-import Leaderboard from "./Leaderboard";
 import Faq from "./Faq";
-import ClallToAction from "./CallToAction";
 import Footer from "./Footer";
 import { LegalModal, type LegalPage } from "../PrivacyPolicy/PrivacyPolicy";
+import Guidance from "./Guidance";
 
 function LandingPage() {
     const [legalPage, setLegalPage] = useState<LegalPage | null>(null);
@@ -18,9 +17,8 @@ function LandingPage() {
             <HeroSection />
             <Explore />
             <AudioCheck />
-            <Leaderboard />
             <Faq />
-            <ClallToAction />
+            <Guidance />   
             <Footer onOpenLegal={setLegalPage} />
             {legalPage && <LegalModal page={legalPage} onClose={() => setLegalPage(null)} />}
         </>

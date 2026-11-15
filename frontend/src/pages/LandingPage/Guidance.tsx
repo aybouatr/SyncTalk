@@ -97,11 +97,11 @@ function StepCard({ num, title, description, image, layout, isLast }: Step & { i
   );
 }
 
-export default function CallToAction() {
+export default function Guidance() {
   const navigate = useNavigate();
 
   return (
-    <section id="how-it-works" className="bg-gray-50 px-4 py-20 scroll-mt-20">
+    <section id="guidance" className="bg-gray-50 px-4 py-2 scroll-mt-20 lg:px-16">
       <div className="mx-auto max-w-6xl text-center">
         <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600">
           How it works

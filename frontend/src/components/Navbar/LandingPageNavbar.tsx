@@ -25,8 +25,8 @@ function Navbar() {
           <nav className="hidden md:flex items-center space-x-8 text-xs font-semibold text-slate-600">
             <a href="#explore" className="hover:text-indigo-600 transition">Explore</a>
             <a href="#audiocheck" className="hover:text-indigo-600 transition">Audio Check</a>
-            <a href="#leaderboard" className="hover:text-indigo-600 transition">Leaderboard</a>
             <a href="#faq" className="hover:text-indigo-600 transition">FAQ</a>
+           <a href="#guidance" className="hover:text-indigo-600 transition">Guidance</a>
            </nav>
 
            <div className="flex items-center space-x-4">

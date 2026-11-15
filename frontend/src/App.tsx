@@ -21,7 +21,6 @@ import { getAccessToken, subscribeAuth } from "./services/authStorage";
 import Profile from "./pages/profile/profile";
 import Explore from "./pages/LandingPage/Explore";
 import { PrivacyPolicy,TermsOfService } from "./pages/PrivacyPolicy/PrivacyPolicy";
-import Contact from "./pages/Contact/Contact";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import Navbar from "./components/Navbar";
 import { connectToPresenceServer } from "./services/presenceSocket";
@@ -52,7 +51,6 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
-          <Route path="/contact" element={<Contact />} />
           <Route element={<RegisterProvider />}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
