@@ -1,4 +1,4 @@
-import type { SessionDataGet, StudentId } from '../utils/types';
+import type { SessionDataGet, StudentId, GatewayIdentity } from '../utils/types';
 
 export class ProfileLookupError extends Error {
     constructor(message: string, public readonly status: number = 502) { super(message); }
@@ -42,16 +42,27 @@ function normalizeProfile(value: unknown, id: StudentId): AppointmentPartner {
     };
 }
 
-export async function getPartnerProfile(partnerId: StudentId): Promise<AppointmentPartner> {
+export async function getPartnerProfile(
+    partnerId: StudentId, caller: GatewayIdentity
+): Promise<AppointmentPartner> {
     const serviceUrl = process.env.PROFILE_SERVICE_URL;
     if (!serviceUrl) throw new ProfileLookupError('Partner profile service is not configured', 503);
-    const secret = process.env.SCHEDULING_PROFILE_TOKEN;
-    if (!secret?.trim()) throw new ProfileLookupError('Scheduling profile access is not configured', 503);
     try {
-        const response = await fetch(new URL(`/internal/partners/${partnerId}`, serviceUrl), {
-            headers: { authorization: `Bearer ${secret}` },
+        const url = new URL('/api/GetPartnerById', serviceUrl);
+        url.searchParams.set('partnerId', String(partnerId));
+        const response = await fetch(url, {
+            headers: {
+                'x-user-id': String(caller.id),
+                'x-user-auth-id': caller.authId,
+                'x-user-email': caller.email,
+                'x-user-role': caller.role,
+            },
             signal: AbortSignal.timeout(3000), redirect: 'error',
         });
+        if (response.status === 204) throw new ProfileLookupError('Only previously matched partners can be scheduled', 403);
+        if (response.status === 401 || response.status === 403) {
+            throw new ProfileLookupError('Profile access denied', response.status);
+        }
         if (response.status === 404) throw new ProfileLookupError('Partner profile does not exist', 404);
         if (!response.ok) throw new ProfileLookupError('Partner profile service failed');
         return normalizeProfile(await response.json(), partnerId);
@@ -62,14 +73,14 @@ export async function getPartnerProfile(partnerId: StudentId): Promise<Appointme
 }
 
 export async function appointmentsWithPartners(
-    sessions: SessionDataGet[], caller: StudentId
+    sessions: SessionDataGet[], caller: GatewayIdentity
 ): Promise<(SessionDataGet & { partner: AppointmentPartner })[]> {
     const profiles = new Map<StudentId, AppointmentPartner>();
     for (const session of sessions) {
-        const partnerId = session.user_a === caller ? session.user_b : session.user_a;
-        if (!profiles.has(partnerId)) profiles.set(partnerId, await getPartnerProfile(partnerId));
+        const partnerId = session.user_a === caller.id ? session.user_b : session.user_a;
+        if (!profiles.has(partnerId)) profiles.set(partnerId, await getPartnerProfile(partnerId, caller));
     }
     return sessions.map(session => ({ ...session,
-        partner: profiles.get(session.user_a === caller ? session.user_b : session.user_a)!,
+        partner: profiles.get(session.user_a === caller.id ? session.user_b : session.user_a)!,
     }));
 }

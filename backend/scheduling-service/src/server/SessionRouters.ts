@@ -44,7 +44,7 @@ router.post('/', async (req: Request, res: Response) => {
         return Fail(res, 'start_at must be a valid future date', 400);
     }
     try {
-        await getPartnerProfile(body.user_b);
+        await getPartnerProfile(body.user_b, req.user!);
         const result = await createNewSession({ user_a: userId, user_b: body.user_b, start_at: startAt });
         return Success(res, 'Session created successfully.', result, 201);
     } catch (error) {
@@ -109,7 +109,7 @@ router.get('/', async (req : Request, res : Response) => {
 
         const sessions : SessionDataGet[] = await getAllSessionsBelongsToUserId(userId);
 
-        const data = await appointmentsWithPartners(sessions, userId);
+        const data = await appointmentsWithPartners(sessions, req.user!);
         return res.status(200).json({ success: true, message: 'Appointments retrieved successfully.', data });
     }
     catch (error) {

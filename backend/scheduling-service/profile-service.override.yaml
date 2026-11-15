@@ -1,5 +1,0 @@
-# Use together with develop's main devops/docker/docker-compose.yml.
-services:
-  user-profile-service:
-    environment:
-      SCHEDULING_PROFILE_TOKEN: ${SCHEDULING_PROFILE_TOKEN:?Set the same secret in Scheduling and Profile}
