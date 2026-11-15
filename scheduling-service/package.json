@@ -5,8 +5,9 @@
   "main": "index.js",
   "type": "module", 
   "scripts": {
-    "dev": "tsx src/db.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsx src/server/server.ts",
+    "start": "tsx src/server/server.ts",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "keywords": [],
   "author": "",
