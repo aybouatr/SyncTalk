@@ -1,7 +1,5 @@
 import {type  AuthTokens }  from "../types/auth";
-import { connectToPresenceServer, disconnectFromPresenceServer } from "./presenceSocket";
-import { fetchUser } from "./student.Api";
-// import type { userDTO } from "../types/userDTO";
+import { disconnectFromPresenceServer } from "./presenceSocket";
 
 const listeners = new Set<() => void>();
 
@@ -29,8 +27,6 @@ export const setTokens = async (t: AuthTokens, email: string) => {
   localStorage.setItem("accessToken", t.accessToken);
   localStorage.setItem("refreshToken", t.refreshToken);
   localStorage.setItem("authEmail", email);
-  const {id} = await fetchUser();
-  await connectToPresenceServer(id);
   notify();
 };
 

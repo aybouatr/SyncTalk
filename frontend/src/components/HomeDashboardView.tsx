@@ -152,7 +152,7 @@ function FindPartnerButton({user}: {user: userDTO}) {
             {
                 isCallOpen && 
                 <VideoCall 
-                matchRequest={requestData} 
+                matchRequest={requestData}
                 onClose={() => setIsCallOpen(false)} 
                 onPartnerSelected={(id) => setPartnerId(id)}
                 openFeedback={() => setIsAifeedbackOpen(true)} 
