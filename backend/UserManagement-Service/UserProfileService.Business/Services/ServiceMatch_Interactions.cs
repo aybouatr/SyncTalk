@@ -1,6 +1,7 @@
 using System;
 using DataAccesLayer;
 using System.Collections.Generic;
+using System.Net.Http.Json;
 
 
 
@@ -8,6 +9,27 @@ namespace BusinessLogicLayer
 {
     public class ServiceMatch_Interactions
     {
+        private static readonly HttpClient PresenceClient = new HttpClient();
+        private const string PresenceEndpoint = "http://presence-service:8000/internal/presence";
+
+        private static bool IsUserOnline(long userId)
+        {
+            try
+            {
+                PresenceResponse? response = PresenceClient
+                    .GetFromJsonAsync<PresenceResponse>(
+                        $"{PresenceEndpoint}/{userId}")
+                    .GetAwaiter()
+                    .GetResult();
+
+                return response?.Online ?? false;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Presence lookup failed for user {userId}: {ex.Message}");
+                return false;
+            }
+        }
 
         private static StudentPartnerDTO SerializeToStudentPartner(StudentResponseDTO studentResponse)
         {
@@ -19,15 +41,19 @@ namespace BusinessLogicLayer
                  studentResponse.NativeLanguage,
                  studentResponse.TargetLanguage,
                  studentResponse.LevelTargetLanguage,
-                 true,
+                 IsUserOnline(studentResponse.Id),
                  studentResponse.Nationality,
                     studentResponse.PathToProfileImage,
                  5,
                  studentResponse.PreferredTopicsToDiscuss,
                  studentResponse.Interest
              );
-            // partner.is_online = true; // Set the is_online property to true
             return partner;
+        }
+
+        private sealed class PresenceResponse
+        {
+            public bool Online { get; set; }
         }
 
         public static bool FindAllPartnerMatchedByStudentId(long studentId, int NumberOfPartner, out MatchInteractionsResponseDTO? matchInteractionsResponse)

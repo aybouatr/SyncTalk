@@ -62,3 +62,16 @@
 /home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/refint/UserProfileService.Data.dll
 /home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/UserProfileService.Data.pdb
 /home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/ref/UserProfileService.Data.dll
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/bin/Debug/net8.0/UserProfileService.Data.deps.json
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/bin/Debug/net8.0/UserProfileService.Data.dll
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/bin/Debug/net8.0/UserProfileService.Data.pdb
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/UserProfileService.Data.csproj.AssemblyReference.cache
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/UserProfileService.Data.GeneratedMSBuildEditorConfig.editorconfig
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/UserProfileService.Data.AssemblyInfoInputs.cache
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/UserProfileService.Data.AssemblyInfo.cs
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/UserProfileService.Data.csproj.CoreCompileInputs.cache
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/UserProfileService.Data.sourcelink.json
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/UserProfileService.Data.dll
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/refint/UserProfileService.Data.dll
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/UserProfileService.Data.pdb
+/home/pc/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/Debug/net8.0/ref/UserProfileService.Data.dll
