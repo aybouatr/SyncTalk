@@ -1,7 +1,8 @@
 import BoxCard, { type BoxCardProps } from "../../components/LandingPage/Card";
+// import Navbar from "../../components/Navbar/LandingPageNavbar";
 import AiFeedback from "./AiFeedbackLog";
 import { Compass, WandSparkles, MessagesSquare, Handshake } from "lucide-react";
-
+import Navbar from "../../components/Navbar/LandingPageNavbar";
 const cards: BoxCardProps[] = [
     {
         num: "01",
@@ -40,7 +41,8 @@ const cards: BoxCardProps[] = [
 export default function Explore()
 {
     return (
-        <>
+        <> 
+              <Navbar />
             <section id="explore" className="min-h-screen border-b border-slate-200 bg-white px-6 lg:px-16">
                 <div className="text-center py-20">
                     <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600 mt-4">Seamless Journey</p>
