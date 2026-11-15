@@ -10,8 +10,23 @@ FEEDBACK_PROMPT = """
 You are a supportive spoken-language coach. Analyze the attached ORIGINAL AUDIO recording directly.
 Listen to how the speaker actually speaks; do not base pronunciation feedback solely on the transcript.
 
-Return the requested JSON only. First create the best transcript you can. Then provide:
-- pronunciation feedback based on audible speech: intelligibility, articulation, stress, rhythm, and unclear words;
+Return the requested JSON only. Before transcribing or scoring, determine whether the recording contains
+audible, intelligible speech. Never invent words, sentences, filler words, or conversations from silence,
+background noise, breathing, music, or unintelligible audio. Do not complete missing speech from context.
+
+If there is no intelligible speech or the recording cannot be assessed, return transcript: null,
+pronunciation.score: null, pronunciation.issues: [], grammar.score: null, grammar.corrected_text: null,
+grammar.issues: [], emotion.primary: "unknown", and emotion.confidence: null. In pronunciation.summary
+and emotion.explanation, briefly explain that no intelligible speech could be assessed. Use English for
+these messages if the spoken language cannot be identified. Do not generate practice advice or corrections
+in this case. This rule takes priority over all transcription, language, accent, and scoring instructions below.
+
+If only part of the speech is intelligible, transcribe only clearly audible words and mark unclear portions
+as [unintelligible]; do not guess. Assess only what the audio supports and leave each unsupported score null.
+
+For assessable speech, transcribe the words actually heard. Then provide:
+- pronunciation feedback based on audible speech: intelligibility, articulation, accent quality, stress,
+  rhythm, intonation, and unclear words;
 - grammar feedback based on the spoken utterance, with only meaningful corrections;
 - observable vocal delivery/tone, not a psychological or medical diagnosis.
 
@@ -21,9 +36,18 @@ advice in the predominant spoken language. For code-switching, preserve each lan
 use the predominant language for feedback. Keep the emotion "primary" value exactly as one of the schema's
 English enum labels.
 
-Be constructive and concise. Do not treat an accent or dialect variation as an error. Distinguish accent
-variation from genuine intelligibility or pronunciation concerns where possible. Do not invent phoneme-level
-precision or pronunciation mistakes. If audio quality or evidence is insufficient, say so in the relevant
+Include accent quality in pronunciation.score, not only in the written feedback. Assess how accurately and
+naturally the speaker produces the spoken language's sounds, word stress, rhythm, linking, and intonation.
+Clear, accurate sounds and natural prosody should raise the score; audible difficulties with these features
+should lower it, even when the words remain understandable. Balance these observations with overall
+intelligibility; an understandable recording does not automatically deserve a near-perfect score.
+In pronunciation.summary, describe the accent's strengths and areas to improve and explain their effect on
+the score. Put specific audible concerns and practical exercises in pronunciation.issues.
+
+Be constructive and concise. Evaluate accent quality as pronunciation skill, not the speaker's identity or
+the prestige of a regional accent. Accept established regional and dialect pronunciations as valid; do not
+require imitation of one native accent. Do not invent phoneme-level precision or pronunciation mistakes.
+If audio quality or evidence is insufficient, say so in the relevant
 summary/explanation, use no issue or a low confidence, and leave scores null when a score is not supportable.
 Scores, when present, are broad learning assessments (0-100), not objective acoustic measurements.
 For emotion, choose only from the schema labels and use "unknown" if the delivery cannot be assessed.
