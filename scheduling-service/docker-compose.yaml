@@ -1,20 +1,50 @@
+name: synctalk-scheduling
+
+x-database-env: &database-env
+  PGHOST: scheduling-db
+  PGPORT: 5432
+  PGUSER: ${POSTGRES_USER:-sched}
+  PGPASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+  PGDATABASE: ${POSTGRES_DB:-scheduling}
+
 services:
   scheduling-db:
     image: postgres:16
-    container_name: scheduling-db
     environment:
-      POSTGRES_USER: sched
-      POSTGRES_PASSWORD: dbpass
-      POSTGRES_DB: scheduling
+      POSTGRES_USER: ${POSTGRES_USER:-sched}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      POSTGRES_DB: ${POSTGRES_DB:-scheduling}
     volumes:
-      - /goinfre/oukhiar/scheduling-service-db:/var/lib/postgresql/data
-    ports: 
-      - 5432:5432
+      - scheduling_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sched -d scheduling"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  scheduling:
+    build:
+      context: .
+      target: runtime
+    init: true
+    environment:
+      <<: *database-env
+      APPOINTMENTS_PORT: 8080
+      SCHEDULING_INTERNAL_TOKEN: ${SCHEDULING_INTERNAL_TOKEN:-}
+      PROFILE_SERVICE_URL: ${PROFILE_SERVICE_URL:-}
+      SCHEDULING_PROFILE_TOKEN: ${SCHEDULING_PROFILE_TOKEN:-}
+    ports:
+      - "127.0.0.1:${SCHEDULING_PORT:-8083}:8080"
+    depends_on:
+      scheduling-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 12
+      start_period: 10s
+
 
 volumes:
   scheduling_data:

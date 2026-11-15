@@ -1,68 +1,89 @@
-import { Pool } from 'pg'
+import { Pool, types as pgTypes } from 'pg'
 import fs from 'fs'
-import path from 'path'
+import { fileURLToPath } from 'node:url'
 import { UUID } from 'crypto';
-import { SessionDataInsert, SessionDataGet } from '../utils/types';
+import { SessionDataInsert, SessionDataGet, StudentId, SESSION_DURATION_MINUTES, SessionStats } from '../utils/types';
 import { 
     INSERT_NEW_SESSION ,
     SELECT_SESSION_BY_ID,
     SELECT_SESSIONS_BELONG_TO_USER_ID,
-    UPDATE_SESSION_STATUS
+    UPDATE_SESSION_STATUS,
+    SELECT_BOOKING_CONFLICT,
+    SELECT_SESSION_STATS,
+    COMPLETE_SESSION,
+    SELECT_COMPLETION_RETRY,
+    CANCEL_EXPIRED_PENDING
 } from './queries' 
 
 
 const pool = new Pool({
-    user: 'sched',
-    database: 'scheduling',
-    password: 'dbpass',
-    port: 5432,
-    host: 'localhost',
+    connectionString: process.env.DATABASE_URL,
+    // PostgreSQL returns BIGINT as text by default; expose numeric student IDs.
+    types: {
+        getTypeParser(oid: number) {
+            if (oid !== 20) return pgTypes.getTypeParser(oid);
+            return (value: string) => {
+                const number = Number(value);
+                if (!Number.isSafeInteger(number)) throw new Error('BIGINT exceeds JavaScript safe integer range');
+                return number;
+            };
+        },
+    },
     max: 20,
     idleTimeoutMillis: 10000,
     connectionTimeoutMillis: 2000,
 });
 
-async function runMigration() {
-    try {
-        const migrationPath = path.join(import.meta.dirname, '../migrations', 'init.sql');
-        const migratinQuery = fs.readFileSync(migrationPath, 'utf8');
+// A lost idle connection must not crash the server; readiness reports the outage.
+pool.on('error', error => console.error('Idle database connection failed:', error.message));
 
-        await pool.query(migratinQuery);
-        console.log('query executed seccussfull');
-
-    } catch(error) {
-        console.log('error: ', error);
-    } finally {
-        pool.end();
-        console.log('connection closed');
-    }
+export async function initializeDatabase(): Promise<void> {
+    const migrationPath = fileURLToPath(new URL('../../migrations/init.sql', import.meta.url));
+    const idMigrationPath = fileURLToPath(new URL('../../migrations/002_student_ids.sql', import.meta.url));
+    await pool.query(fs.readFileSync(migrationPath, 'utf8'));
+    await pool.query(fs.readFileSync(idMigrationPath, 'utf8'));
+    const durationPath = fileURLToPath(new URL('../../migrations/003_session_duration.sql', import.meta.url));
+    await pool.query(fs.readFileSync(durationPath, 'utf8'));
+    const statsPath = fileURLToPath(new URL('../../migrations/004_session_statistics.sql', import.meta.url));
+    await pool.query(fs.readFileSync(statsPath, 'utf8'));
 }
 
-export async function createNewSession(Session: SessionDataInsert): Promise<SessionDataGet> {
-    try {
-        const values = [
-            Session.user_a,
-            Session.user_b,
-            Session.start_at,
-            Session.status
-        ]
-        const result = await pool.query(INSERT_NEW_SESSION, values);
-        const newSession : SessionDataGet = result.rows[0];
-        
-        if (!newSession) {
-            throw new Error('Failed to insert session: No data returned from database.');
-        }
+export async function checkDatabase(): Promise<void> {
+    await pool.query('SELECT 1');
+}
 
-        console.log('Test session created successfully:', newSession.id);
-        return newSession;
-    } 
-    catch (error) {
-      console.error('Failed to insert session:', error);
-      throw error;
+export async function closeDatabase(): Promise<void> {
+    await pool.end();
+}
+
+export class BookingConflict extends Error {}
+
+export async function createNewSession(session: SessionDataInsert): Promise<SessionDataGet> {
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+        // All service instances lock the same students in a stable order.
+        // The second request checks for overlaps only after the first commits.
+        for (const studentId of [session.user_a, session.user_b].sort((a, b) => a - b)) {
+            await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [studentId]);
+        }
+        const values = [session.user_a, session.user_b, session.start_at];
+        const conflict = await client.query(SELECT_BOOKING_CONFLICT, [...values, SESSION_DURATION_MINUTES]);
+        if (conflict.rows.length) throw new BookingConflict('One or both students already have an appointment at this time');
+        const result = await client.query(INSERT_NEW_SESSION, values);
+        if (!result.rows[0]) throw new Error('Failed to insert appointment');
+        await client.query('COMMIT');
+        return result.rows[0];
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
     }
 }
 
 export async function getSessionById(sessionId : UUID): Promise<SessionDataGet | null> {
+    await cancelExpiredPending();
     try {
         const response = await pool.query(SELECT_SESSION_BY_ID, [sessionId]);
         console.log(`Session id ${sessionId}:`, JSON.stringify(response.rows));
@@ -80,7 +101,8 @@ export async function getSessionById(sessionId : UUID): Promise<SessionDataGet |
     }
 }
 
-export async function getAllSessionsBelongsToUserId(userId: UUID): Promise<SessionDataGet[]> {
+export async function getAllSessionsBelongsToUserId(userId: StudentId): Promise<SessionDataGet[]> {
+    await cancelExpiredPending();
     try {
         const response  = await pool.query(SELECT_SESSIONS_BELONG_TO_USER_ID, [userId]);
         console.log(`Sessions belongs_to ${userId}:`, JSON.stringify(response.rows));
@@ -92,70 +114,28 @@ export async function getAllSessionsBelongsToUserId(userId: UUID): Promise<Sessi
     }
 }
 
-export async function updateSessionStatus(status : string, sessionId : UUID): Promise<SessionDataGet> {
-    try {
-        const values = [sessionId, status]
-        const result = await pool.query(UPDATE_SESSION_STATUS, values);
-
-        const updatedSession : SessionDataGet = result.rows[0];
-        if (!updatedSession) {
-            throw new Error(`Session with ID ${sessionId} not found.`);
-        } 
-
-        console.log('status updated');
-        return updatedSession;
-    }
-    catch(error) {
-        console.error('failed to update status: ', error);
-        throw error;
-    }
+export async function updateSessionStatus(
+    status: string, sessionId: UUID, userId: StudentId
+): Promise<SessionDataGet | null> {
+    const result = await pool.query(UPDATE_SESSION_STATUS, [sessionId, status, userId]);
+    return result.rows[0] ?? null;
 }
 
-runMigration();
+export async function getSessionStats(userId: StudentId): Promise<SessionStats> {
+    await cancelExpiredPending();
+    const result = await pool.query<SessionStats>(SELECT_SESSION_STATS, [userId]);
+    return result.rows[0];
+}
 
+export async function completeSession(id: UUID, startedAt: Date, endedAt: Date): Promise<SessionDataGet | null> {
+    const values = [id, startedAt, endedAt];
+    const result = await pool.query(COMPLETE_SESSION, values);
+    if (result.rows[0]) return result.rows[0];
+    // Identical retries acknowledge the already-recorded result without adding time.
+    const retry = await pool.query(SELECT_COMPLETION_RETRY, values);
+    return retry.rows[0] ?? null;
+}
 
-
-
-
-
-
-
-// ---------------------------------------------------------------------------------------------------- tests------------|
-// runMigration();                                                                                                       |
-// createNewSession(NewSEssion);-----------------------------------------------------------------------------------------|  
-
-// async function generateFakeSessions() {
-
-//     const maxSessions = 10;
-
-//     for (let i = 0; i < maxSessions; i++) {
-//         const NewSEssion : NewSessionData = {
-//             user_a : randomUUID(),
-//             user_b : randomUUID(),
-//             start_at : new Date('2026-10-06T00:00:00Z'),
-//             status : 'pending'
-//         }
-
-//         await createNewSession(NewSEssion);
-//     }
-// }
-
-// async function getAllSessions()
-// {
-//     const query = `
-//         SELECT * FROM scheduled_sessions;
-//     `;
-
-//     try {
-//        const result = await pool.query(query);
-//        return result.rows;
-//     } catch (err) {
-//         console.error('error: ', err);
-//     }
-// }
-
-// (async () => {
-//     const rows = await getAllSessions();
-//     console.log('rows is:', rows);
-// })();
-
+export async function cancelExpiredPending(): Promise<void> {
+    await pool.query(CANCEL_EXPIRED_PENDING);
+}

@@ -1,45 +1,81 @@
 
 import { Request, Response, Router } from 'express';
-import { SessionDataInsert, SessionDataGet } from '../utils/types';
+import { SessionDataGet, SESSION_DURATION_MINUTES } from '../utils/types';
 import { UUID } from 'node:crypto';
 import { Success, Fail } from '../utils/resultStat';
 import {
     createNewSession,
+    BookingConflict,
     getSessionById,
     getAllSessionsBelongsToUserId,
-    updateSessionStatus
+    updateSessionStatus,
+    getSessionStats
 } from '../db/db';
+
+import { appointmentsWithPartners, ProfileLookupError } from '../services/partnerProfiles';
 
 const router = Router();
 
-// create new session 
-router.post('/', async (req : Request, res : Response) => {
-    try {
-        const session : SessionDataInsert = req.body;
-        const requested_id = req.user?.id;
-
-        if (requested_id != session.user_a) {
-            return Fail(res, 'User ID does not match session owner.', 400);
-        }
-
-        console.log(session);
-        const result : SessionDataGet = await createNewSession(session);
-        // const notifyResult = await fetch();  // send to notification service { waiting for notification service to be ready}
-        return Success(res, 'Session created successfully.', result, 201);
+// The requester comes from the verified gateway header, not the request body.
+router.post('/', async (req: Request, res: Response) => {
+    const userId = req.user?.id;
+    if (!userId) return Fail(res, 'Unauthorized', 401);
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return Fail(res, 'Expected a JSON object', 400);
     }
-    catch(error) {
+    if (body.user_a !== undefined && body.user_a !== userId) {
+        return Fail(res, 'Cannot create an appointment as another student', 403);
+    }
+    if (!Number.isSafeInteger(body.user_b) || body.user_b <= 0 || body.user_b === userId) {
+        return Fail(res, 'user_b must be a different positive numeric student ID', 400);
+    }
+    if (body.duration_minutes !== undefined && body.duration_minutes !== SESSION_DURATION_MINUTES) {
+        return Fail(res, 'Appointments last 30 minutes', 400);
+    }
+    // Require an unambiguous UTC timestamp; reject normalized dates such as Feb 30.
+    if (typeof body.start_at !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(body.start_at)) {
+        return Fail(res, 'start_at must be a UTC ISO timestamp ending in Z', 400);
+    }
+    const startAt = new Date(body.start_at);
+    if (!Number.isFinite(startAt.getTime()) || startAt.getTime() <= Date.now() ||
+        startAt.toISOString().slice(0, 19) !== body.start_at.slice(0, 19)) {
+        return Fail(res, 'start_at must be a valid future date', 400);
+    }
+    try {
+        const result = await createNewSession({ user_a: userId, user_b: body.user_b, start_at: startAt });
+        return Success(res, 'Session created successfully.', result, 201);
+    } catch (error) {
+        if (error instanceof BookingConflict) return Fail(res, error.message, 409);
         console.error('Error creating session:', error);
         return Fail(res, 'Internal server error occurred.', 500);
+    }
+});
+
+// Must precede /:sessionId so "stats" is not parsed as an appointment ID.
+router.get('/stats', async (req: Request, res: Response) => {
+    const userId = req.user?.id;
+    if (!userId) return Fail(res, 'Unauthorized', 401);
+    try {
+        const data = await getSessionStats(userId);
+        return res.status(200).json({ success: true,
+            message: 'Session statistics retrieved successfully.', data });
+    } catch (error) {
+        console.error('Failed to read session statistics:', error);
+        return Fail(res, 'Internal server error', 500);
     }
 });
 
 // get session by id
 router.get('/:sessionId', async (req : Request, res : Response) => {
     try {
-        const { id } = req.params;
+        const id = req.params.sessionId;
         const userId = req.user?.id;
 
-        if (typeof id !== 'string' || id.trim() === '') {
+        if (!userId) return Fail(res, 'Unauthorized', 401);
+        if (typeof id !== 'string' ||
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
             return Fail(res, 'invalid session id', 400);
         }
         
@@ -49,8 +85,8 @@ router.get('/:sessionId', async (req : Request, res : Response) => {
             return Fail(res, 'sessionId not found', 404);
         }
 
-        if (userId !== session.user_a && userId != session.user_b) {
-            return Fail(res, '', 401);
+        if (userId !== session.user_a && userId !== session.user_b) {
+            return Fail(res, 'User does not have access to this session', 403);
         }
 
         return Success(res, '', session, 200);
@@ -69,38 +105,45 @@ router.get('/', async (req : Request, res : Response) => {
             return Fail(res, '', 401);
         }
 
-        const sessions : SessionDataGet[] = await getAllSessionsBelongsToUserId(userId as UUID);
+        const sessions : SessionDataGet[] = await getAllSessionsBelongsToUserId(userId);
 
-        return Success(res, '', sessions, 200);
+        const data = await appointmentsWithPartners(sessions, userId);
+        return res.status(200).json({ success: true, message: 'Appointments retrieved successfully.', data });
     }
     catch (error) {
+        if (error instanceof ProfileLookupError) return Fail(res, error.message, error.status);
         return Fail(res, 'server error', 500);
     }
 });
 
-// update session status
-router.patch('/:sessionId/status', async (req : Request, res : Response) => {
+// The invited student confirms/declines; either participant may cancel.
+router.patch('/:sessionId/status', async (req: Request, res: Response) => {
+    const userId = req.user?.id;
+    if (!userId) return Fail(res, 'Unauthorized', 401);
+    const sessionId = req.params.sessionId;
+    if (typeof sessionId !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId)) {
+        return Fail(res, 'Invalid appointment ID', 400);
+    }
+    const status = req.body?.status;
+    if (!['confirmed', 'declined', 'cancelled'].includes(status)) {
+        return Fail(res, 'status must be confirmed, declined or cancelled', 400);
+    }
     try {
-        const userId = req.user?.id;
-        const sessionId = req.params.sessionId;
-        const { status } = req.body;
-        
-        const session : SessionDataGet | null = await getSessionById(sessionId as UUID);
-
-        if (!session) {
-            return Fail(res, 'Session not found', 404);
-        }
-
+        const session = await getSessionById(sessionId as UUID);
+        if (!session) return Fail(res, 'Session not found', 404);
         if (userId !== session.user_a && userId !== session.user_b) {
             return Fail(res, 'User does not have access to this session', 403);
         }
-
-        const result : SessionDataGet = await updateSessionStatus(status as string, sessionId as UUID);
-        return Success(res, 'data updated seccussfully', result, 200);
-    }
-    catch(error) {
-        console.error('error internal', error);
-        return Fail(res, 'internal server error', 500);
+        if (status !== 'cancelled' && userId !== session.user_b) {
+            return Fail(res, 'Only the invited student can confirm or decline', 403);
+        }
+        const result = await updateSessionStatus(status, sessionId as UUID, userId);
+        if (!result) return Fail(res, 'This status transition is no longer allowed', 409);
+        return Success(res, 'Session status updated successfully.', result, 200);
+    } catch (error) {
+        console.error('Failed to update session status:', error);
+        return Fail(res, 'Internal server error', 500);
     }
 });
 

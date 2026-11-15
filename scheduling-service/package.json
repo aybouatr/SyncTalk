@@ -1,26 +1,25 @@
 {
   "name": "scheduling-service",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "type": "module", 
+  "description": "Standalone appointment scheduling backend",
+  "type": "module",
   "scripts": {
     "dev": "tsx src/server/server.ts",
     "start": "tsx src/server/server.ts",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "express": "^5.2.1",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.4",
     "@types/pg": "^8.23.1",
-    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }

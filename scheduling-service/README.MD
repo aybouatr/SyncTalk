@@ -1,1 +1,72 @@
-# SCHEDULING SERVICE
+# Scheduling service
+
+Express + PostgreSQL backend for 30-minute appointments. Student IDs are numbers;
+appointment IDs are UUIDs.
+
+## Run
+
+Requires Docker and Docker Compose v2. From this directory:
+
+```bash
+cp .env.example .env
+# Edit .env with your configuration.
+docker compose up -d --build --wait
+```
+
+API: `http://localhost:8083`. Check: `curl http://localhost:8083/health`.
+
+```bash
+docker compose logs -f scheduling
+docker compose down            # Keep data.
+docker compose down --volumes  # Delete saved appointments.
+```
+
+## Configuration
+
+See `.env.example` for port and database settings. Keep `.env` private.
+
+- `PROFILE_SERVICE_URL`: reachable Profile service base URL.
+- `SCHEDULING_PROFILE_TOKEN`: same secret in Scheduling and Profile, for partner details.
+- `SCHEDULING_INTERNAL_TOKEN`: same secret in Scheduling and the call service, for completion reports.
+
+Nonempty appointment lists require Profile configuration. Completion reporting
+requires its internal token. Missing configuration returns 503.
+
+## API
+
+Public routes use the authenticated gateway's numeric `x-user-id` header.
+Standalone header-based requests are for local testing; the gateway must verify identity.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Database readiness |
+| POST | `/api/appointments` | Create a pending appointment |
+| GET | `/api/appointments` | List own appointments with partner profiles |
+| GET | `/api/appointments/:id` | Read one appointment, participants only |
+| PATCH | `/api/appointments/:id/status` | Confirm, decline, or cancel |
+| GET | `/api/appointments/stats` | Own appointment statistics |
+| POST | `/internal/appointments/:id/complete` | Record actual call start/end times |
+
+Creation body: `{"user_b":35,"start_at":"2030-01-20T18:00:00Z"}`.
+Status body: `{"status":"confirmed"}`. Only the invited student can confirm/decline;
+either participant can cancel. Unanswered pending appointments cancel when their
+start time passes. Expiry runs at startup, every 30 seconds, and before reads.
+Late confirmation is rejected. Confirmed appointments are not automatically cancelled.
+Overlapping bookings return 409; adjacent slots are allowed.
+
+Completion requires `Authorization: Bearer <SCHEDULING_INTERNAL_TOKEN>` and
+`{"started_at":"2026-11-15T01:00:00Z","ended_at":"2026-11-15T01:20:30Z"}`.
+Use actual past call times. Identical retries do not double-count minutes.
+
+## Integration notes
+
+Profile must deploy `InternalPartnersController.cs` from this branch and share a
+reachable network with Scheduling. On develop, `profile-service.override.yaml`
+forwards `SCHEDULING_PROFILE_TOKEN` to Profile when combined with the main Compose file.
+Online status and rating remain `null` until their sources are connected.
+
+Frontend, gateway routing, notifications, and call-completion reporting still need
+integration. Started/missed statuses are not automatically assigned. Speaking minutes
+use reported actual call duration, never scheduled duration.
+
+For local type checking: Node.js 22+, `npm ci`, then `npm run typecheck`.
