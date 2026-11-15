@@ -101,7 +101,7 @@ namespace NationalityController.Api.Controllers
             {
                 return Unauthorized("X-User-Id header is missing or invalid.");
             }
-           
+
             if (!ServiceMatch_Interactions.GetPartnerById(studentId,partnerId, out StudentPartnerDTO? matchInteraction))
             {
                 return NoContent();
@@ -109,6 +109,4 @@ namespace NationalityController.Api.Controllers
             return Ok(matchInteraction);
         }
     }
-
-
 }

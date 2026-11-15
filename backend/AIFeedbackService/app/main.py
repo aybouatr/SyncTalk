@@ -36,3 +36,11 @@ def create_feedback(
             duration_ms=int((perf_counter() - started) * 1000), model=settings.gemini_model
         ),
     )
+
+    @after_this_request
+    def store_feedback(response: Response) -> Response:
+        if response.status_code == 200:
+            feedback = response.json()
+            httpx = get_httpx_client() // http:///api/Feedback/
+            store_feedback(feedback)
+        return response

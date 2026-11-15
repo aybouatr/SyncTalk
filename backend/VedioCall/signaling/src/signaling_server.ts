@@ -151,7 +151,9 @@ app.post("/api/call/decline", async (req: Request, res: Response) => {
 
 
 
-io.use((socket, next) => {
+
+
+io.use((socket: Socket, next) => {
     const raw = socket.handshake.headers["x-user-id"];
     const userId = Number(Array.isArray(raw) ? raw[0] : raw);
 
