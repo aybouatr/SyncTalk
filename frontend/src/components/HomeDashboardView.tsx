@@ -1,6 +1,6 @@
 import type { userDTO } from '../types/userDTO'
 import type {partnerDTO} from '../types/partnerDTO'
-import { ArrowLeftRight, ArrowRight, MessageSquareText, TrendingUp, UserRound, Video } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, MessageSquareText, TrendingUp, Video } from 'lucide-react'
 import HeroImage from '../../public/hero-image.png'
 import { NavLink } from 'react-router-dom'
 import AiFeedback from './ai-feedback'
@@ -14,6 +14,7 @@ import type { MatchRequestDTO } from '../types/MatchReqRes'
 import VideoCall from './VideoCall'
 import { queryClient } from '../App'
 import { addNewPartner } from '../services/user-partners.API'
+import { ProfileAvatar } from './ProfileAvatar'
 
 interface HomeDashboardViewProps {
     user: userDTO,
@@ -152,7 +153,7 @@ function FindPartnerButton({user}: {user: userDTO}) {
             {
                 isCallOpen && 
                 <VideoCall 
-                matchRequest={requestData} 
+                matchRequest={requestData}
                 onClose={() => setIsCallOpen(false)} 
                 onPartnerSelected={(id) => setPartnerId(id)}
                 openFeedback={() => setIsAifeedbackOpen(true)} 
@@ -237,15 +238,11 @@ function QuickLinksContainer({ partner, numberofhours }: { partner: partnerDTO |
             <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:bg-slate-100">
                 <div className="flex items-start gap-3">
                     <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-indigo-50 text-indigo-700">
-                        {partner?.pathToProfileImage ? (
-                            <img
-                                src={partner.pathToProfileImage}
-                                alt={`${partnerName}'s profile`}
-                                className="size-full object-cover"
-                            />
-                        ) : (
-                            <UserRound size={20} aria-hidden="true" />
-                        )}
+                      <ProfileAvatar
+                        src={partner?.pathToProfileImage}
+                        alt={`${partnerName}'s profile`}
+                        className="size-full object-cover"
+                      />
                     </span>
                     <div>
                         <h3 className="text-sm font-semibold text-slate-900">{partnerName}</h3>

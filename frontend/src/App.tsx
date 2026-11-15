@@ -1,7 +1,7 @@
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
@@ -21,14 +21,28 @@ import { getAccessToken, subscribeAuth } from "./services/authStorage";
 import Profile from "./pages/profile/profile";
 import Explore from "./pages/LandingPage/Explore";
 import { PrivacyPolicy,TermsOfService } from "./pages/PrivacyPolicy/PrivacyPolicy";
-import Contact from "./pages/Contact/Contact";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import Navbar from "./components/Navbar";
+import { connectToPresenceServer } from "./services/presenceSocket";
 
 export const queryClient = new QueryClient();
 
 export default function App() {
   const accessToken = useSyncExternalStore(subscribeAuth, getAccessToken);
+
+  useEffect(() => {
+    if (accessToken) {
+      const initPresence = async () => {
+        try {
+          await connectToPresenceServer();
+        } catch (error) {
+          console.error("Failed to connect to presence server:", error);
+        }
+      };
+
+      initPresence();
+    }
+  }, [accessToken]);
 
   if (!accessToken) {
     return (
@@ -37,7 +51,6 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
-          <Route path="/contact" element={<Contact />} />
           <Route element={<RegisterProvider />}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />

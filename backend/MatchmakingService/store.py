@@ -12,6 +12,7 @@ class MemoryMatchStore:
         self.waiting = {student.student_id: student for student in students}
         self.active: dict[int, MatchSession] = {}
         self.sessions: dict[UUID, MatchSession] = {}
+        self.ready: set[UUID] = set()
         self.lock = Lock()
 
     def join(self, student: QueuedStudent) -> None:
@@ -65,6 +66,15 @@ class MemoryMatchStore:
         with self.lock:
             return self.sessions.get(session_id)
 
+    def is_ready(self, session_id: UUID) -> bool:
+        with self.lock:
+            return session_id in self.ready
+
+    def mark_ready(self, session_id: UUID) -> None:
+        with self.lock:
+            if session_id in self.sessions:
+                self.ready.add(session_id)
+
     def end_session(self, session_id: UUID, student_id: int) -> None:
         with self.lock:
             session = self.sessions.get(session_id)
@@ -75,3 +85,4 @@ class MemoryMatchStore:
             for participant in session.student_ids_:
                 del self.active[participant]
             del self.sessions[session_id]
+            self.ready.discard(session_id)

@@ -1,12 +1,10 @@
-import { useState } from "react";
 import {
   Calendar, Eye, EyeOff, Flag, Globe, Info, Laptop, Layers, Lock,
   MessageSquare, Pencil, Phone, Plane, Target, Trophy, User,
   type LucideIcon,
 } from "lucide-react";
-
-/* ---------- Shared values ---------- */
-export const EMPTY = "—"; // shown when the backend sends null
+import { useState } from "react";
+export const EMPTY = "—";
 export const card = "rounded-2xl border border-indigo-100 bg-white shadow-sm";
 export const TOPIC_OPTIONS = ["Technology", "Culture", "Travel", "Sports"];
 
@@ -22,7 +20,6 @@ export const formatDate = (value: string | null) =>
     ? new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
     : EMPTY;
 
-/* ---------- Icons ---------- */
 const ICONS: Record<string, LucideIcon> = {
   calendar: Calendar, user: User, globe: Globe, pencil: Pencil, lock: Lock,
   message: MessageSquare, eye: Eye, eyeOff: EyeOff, flag: Flag, phone: Phone,
@@ -42,7 +39,6 @@ function IconBox({ name }: { name: string }) {
   );
 }
 
-/* ---------- Components ---------- */
 export function StatCard({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
   return (
     <div className={`${card} flex items-center gap-4 p-4`}>
@@ -103,5 +99,31 @@ export function PasswordField({ label, value, onChange }: { label: string; value
         </button>
       </span>
     </label>
+  );
+}
+
+export type Tab = "overview" | "edit" | "password" | "interests";
+
+export const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: "overview", label: "Overview", icon: "calendar" },
+  { id: "edit", label: "Edit Profile", icon: "pencil" },
+  { id: "password", label: "Change Password", icon: "lock" },
+  { id: "interests", label: "Interests", icon: "star" },
+];
+
+export const FLAG_BOX =
+  "grid size-10 shrink-0 place-items-center rounded-xl bg-white text-xl leading-none shadow-sm ring-1 ring-slate-100";
+
+export function Stat({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 px-6 py-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm">
+        <Icon name={icon} className="h-5 w-5" />
+      </span>
+      <div>
+        <p className="text-xs text-slate-500">{label}</p>
+        <div className="flex items-center gap-2 text-base font-bold text-indigo-950">{children}</div>
+      </div>
+    </div>
   );
 }

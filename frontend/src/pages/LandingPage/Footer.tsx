@@ -4,7 +4,6 @@ import type { LegalPage } from "../PrivacyPolicy/PrivacyPolicy";
 const links = [
   { label: "Privacy Policy", page: "privacy" as const, href: "/privacy" },
   { label: "Terms of Service", page: "terms" as const, href: "/terms" },
-  { label: "Contact", href: "/contact" },
 ];
 
 export default function Footer({ onOpenLegal }: { onOpenLegal?: (page: LegalPage) => void }) {

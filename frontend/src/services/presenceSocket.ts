@@ -8,6 +8,7 @@ const RECONNECT_DELAY_MS = 5000
 let ws: WebSocket | null = null
 let wantConnected = false
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+let connectionPromise: Promise<void> | null = null
 
 const listeners = new Map<string, Set<Listener>>()
 
@@ -38,66 +39,80 @@ export function subscribe(channel: string, listener: Listener) {
   }
 }
 
-export function connectToPresenceServer(userId: string | number) {
-  if (!userId) {
-    console.error('Cannot connect to presence server: Missing userId')
-    return
+const createSocketUrl = (): string => {
+  const token = getAccessToken();
+  return `ws://${window.location.host}/ws/presence?token=${token}`;
+};
+
+const handleSocketMessage = (event: MessageEvent) => {
+  console.log('RAW WebSocket Message received from backend:', event.data);
+
+  let msg: AppNotification;
+  try {
+    msg = JSON.parse(event.data);
+  } catch (err) {
+    console.error('Failed to parse WebSocket message as JSON:', err);
+    return;
   }
 
-  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return
+  const channel = getChannelForMessage(msg);
+  console.log(`Routed message to channel [${channel}]`, msg);
 
-  wantConnected = true
-  if (reconnectTimer) {
-    clearTimeout(reconnectTimer)
-    reconnectTimer = null
-  }
-
-  const token = getAccessToken()
-  
-  const wsUrl = `ws://${window.location.host}/ws/presence?token=${token}`;
-
-  const socket = new WebSocket(wsUrl)
-  ws = socket
-
-  socket.onopen = () => {
-    console.log('✅ Presence WebSocket connected successfully!')
-  }
-
-  socket.onmessage = (event) => {
-    console.log('RAW WebSocket Message received from backend:', event.data)
-
-    let msg: AppNotification
+  listeners.get(channel)?.forEach((l) => {
     try {
-      msg = JSON.parse(event.data)
-    } catch (err) {
-      console.error('Failed to parse WebSocket message as JSON:', err)
-      return
+      l(msg);
+    } catch (listenerErr) {
+      console.error('Error in notification listener:', listenerErr);
     }
+  });
+};
 
-    const channel = getChannelForMessage(msg)
-    console.log(`🔀 Routed message to channel [${channel}]`, msg)
+const createConnectionPromise = (socket: WebSocket): Promise<void> => {
+  return new Promise<void>((resolve, reject) => {
+    socket.onopen = () => {
+      console.log('Presence WebSocket connected successfully!');
+      connectionPromise = null;
+      resolve();
+    };
 
-    listeners.get(channel)?.forEach((l) => {
-      try {
-        l(msg)
-      } catch (listenerErr) {
-        console.error('Error in notification listener:', listenerErr)
+    socket.onerror = () => {
+      console.error('Presence WebSocket error');
+      connectionPromise = null;
+      reject(new Error('Presence WebSocket connection failed'));
+    };
+
+    socket.onclose = (event) => {
+      console.warn('Presence WebSocket closed:', event.code, event.reason);
+      if (connectionPromise) {
+        connectionPromise = null;
+        reject(new Error('Presence WebSocket closed before connecting'));
       }
-    })
+      if (ws !== socket) return;
+      ws = null;
+      if (wantConnected) {
+        reconnectTimer = setTimeout(() => connectToPresenceServer(), RECONNECT_DELAY_MS);
+      }
+    };
+  });
+};
+
+export function connectToPresenceServer(): Promise<void> {
+  if (ws?.readyState === WebSocket.OPEN) return Promise.resolve();
+  if (ws?.readyState === WebSocket.CONNECTING && connectionPromise) return connectionPromise;
+
+  wantConnected = true;
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
   }
 
-  socket.onclose = (event) => {
-    console.warn('Presence WebSocket closed:', event.code, event.reason)
-    if (ws !== socket) return
-    ws = null
-    if (wantConnected) {
-      reconnectTimer = setTimeout(() => connectToPresenceServer(userId), RECONNECT_DELAY_MS)
-    }
-  }
+  const socket = new WebSocket(createSocketUrl());
+  ws = socket;
 
-  socket.onerror = (e) => {
-    console.error('Presence WebSocket error:', e)
-  }
+  socket.onmessage = handleSocketMessage;
+  connectionPromise = createConnectionPromise(socket);
+
+  return connectionPromise;
 }
 
 export function disconnectFromPresenceServer() {
