@@ -1,9 +1,16 @@
 # Scheduling service
 
-Express + PostgreSQL backend for 30-minute appointments. Student IDs are numbers;
+Express + PostgreSQL backend for 7-minute appointments. Student IDs are numbers;
 appointment IDs are UUIDs.
 
-## Run
+## Integration with the main application
+
+This branch contains the Scheduling backend and its internal Profile endpoint.
+Frontend, Nginx, and main Compose integration changes are maintained separately.
+After merging, add Scheduling to the main stack and configure the shared Profile
+secret and network connection. The standalone setup below can be used independently.
+
+## Standalone run
 
 Requires Docker and Docker Compose v2. From this directory:
 
@@ -60,13 +67,13 @@ Use actual past call times. Identical retries do not double-count minutes.
 
 ## Integration notes
 
-Profile must deploy `InternalPartnersController.cs` from this branch and share a
-reachable network with Scheduling. On develop, `profile-service.override.yaml`
-forwards `SCHEDULING_PROFILE_TOKEN` to Profile when combined with the main Compose file.
+The main Compose file must connect Profile and Scheduling on a shared backend
+network and configure their shared secret. New bookings verify the partner exists.
+The standalone setup also requires a reachable Profile URL and the same secret.
 Online status and rating remain `null` until their sources are connected.
 
-Frontend, gateway routing, notifications, and call-completion reporting still need
-integration. Started/missed statuses are not automatically assigned. Speaking minutes
+Frontend booking/status actions and gateway routing are provided separately.
+Scheduling notifications and automatic call-completion reporting still need integration. Started/missed statuses are not automatically assigned. Speaking minutes
 use reported actual call duration, never scheduled duration.
 
 For local type checking: Node.js 22+, `npm ci`, then `npm run typecheck`.

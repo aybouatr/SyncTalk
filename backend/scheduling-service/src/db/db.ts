@@ -46,6 +46,8 @@ export async function initializeDatabase(): Promise<void> {
     await pool.query(fs.readFileSync(durationPath, 'utf8'));
     const statsPath = fileURLToPath(new URL('../../migrations/004_session_statistics.sql', import.meta.url));
     await pool.query(fs.readFileSync(statsPath, 'utf8'));
+    const sevenMinutePath = fileURLToPath(new URL('../../migrations/005_seven_minute_sessions.sql', import.meta.url));
+    await pool.query(fs.readFileSync(sevenMinutePath, 'utf8'));
 }
 
 export async function checkDatabase(): Promise<void> {

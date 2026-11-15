@@ -12,7 +12,7 @@ import {
     getSessionStats
 } from '../db/db';
 
-import { appointmentsWithPartners, ProfileLookupError } from '../services/partnerProfiles';
+import { appointmentsWithPartners, getPartnerProfile, ProfileLookupError } from '../services/partnerProfiles';
 
 const router = Router();
 
@@ -31,7 +31,7 @@ router.post('/', async (req: Request, res: Response) => {
         return Fail(res, 'user_b must be a different positive numeric student ID', 400);
     }
     if (body.duration_minutes !== undefined && body.duration_minutes !== SESSION_DURATION_MINUTES) {
-        return Fail(res, 'Appointments last 30 minutes', 400);
+        return Fail(res, 'Appointments last 7 minutes', 400);
     }
     // Require an unambiguous UTC timestamp; reject normalized dates such as Feb 30.
     if (typeof body.start_at !== 'string' ||
@@ -44,9 +44,11 @@ router.post('/', async (req: Request, res: Response) => {
         return Fail(res, 'start_at must be a valid future date', 400);
     }
     try {
+        await getPartnerProfile(body.user_b);
         const result = await createNewSession({ user_a: userId, user_b: body.user_b, start_at: startAt });
         return Success(res, 'Session created successfully.', result, 201);
     } catch (error) {
+        if (error instanceof ProfileLookupError) return Fail(res, error.message, error.status);
         if (error instanceof BookingConflict) return Fail(res, error.message, 409);
         console.error('Error creating session:', error);
         return Fail(res, 'Internal server error occurred.', 500);

@@ -2,7 +2,7 @@ import { UUID } from 'crypto';
 
 // Student IDs come from Profile; appointment IDs remain UUIDs.
 export type StudentId = number;
-export const SESSION_DURATION_MINUTES = 30;
+export const SESSION_DURATION_MINUTES = 7;
 
 export interface SessionDataInsert {
     user_a : StudentId,

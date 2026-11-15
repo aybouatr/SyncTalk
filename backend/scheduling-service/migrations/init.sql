@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS scheduled_sessions (
   user_a       BIGINT NOT NULL,                        -- requester
   user_b       BIGINT NOT NULL,           -- partner
   start_at     TIMESTAMPTZ NOT NULL,
-  duration_minutes INTEGER NOT NULL DEFAULT 30 CHECK (duration_minutes = 30),
+  duration_minutes INTEGER NOT NULL DEFAULT 7 CHECK (duration_minutes = 7),
   status       TEXT NOT NULL DEFAULT 'pending'
                CHECK (status IN ('pending','confirmed','declined','cancelled','started','missed')),
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
