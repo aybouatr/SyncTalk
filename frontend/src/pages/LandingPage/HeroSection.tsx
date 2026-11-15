@@ -44,7 +44,7 @@ export default function HeroSection() {
                     </div>
 
                     {/* Trust Section */}
-                    <div className="mt-12 flex w-full flex-wrap items-center gap-8 border-t border-slate-200 pt-8 text-sm text-slate-500">
+                    {/* <div className="mt-12 flex w-full flex-wrap items-center gap-8 border-t border-slate-200 pt-8 text-sm text-slate-500">
                     <div className="flex items-center gap-2">
                         <div className="flex -space-x-2">
                         {["U1", "U2", "U3"].map((u, i) => (
@@ -67,8 +67,8 @@ export default function HeroSection() {
                         ))}
                         <span className="ml-1 font-semibold text-slate-700">0/5</span>
                     </div>
-                    </div>
-                    {/* <div className="mt-12 flex flex-wrap items-center gap-8 border-t border-slate-200 pt-8 text-sm text-slate-500 w-full">
+                    </div> */}
+                    <div className="mt-12 flex flex-wrap items-center gap-8 border-t border-slate-200 pt-8 text-sm text-slate-500 w-full">
                         <div className="flex items-center gap-2">
                             <div className="flex -space-x-2">
                                 {["U1", "U2", "U3"].map((u, i) => (
@@ -91,7 +91,7 @@ export default function HeroSection() {
                             ))}
                             <span className="ml-1 font-semibold text-slate-700">4.9/5</span>
                         </div>
-                    </div> */}
+                    </div>
                 </div>
 
                 {/* Right Column: The Radar Component */}
