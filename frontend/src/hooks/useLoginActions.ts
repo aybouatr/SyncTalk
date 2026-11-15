@@ -30,7 +30,7 @@ export function useLoginActions() {
 
     try {
       const AUTH_TOKENS = await loginUser({ email: email.trim(), password });
-      setTokens(AUTH_TOKENS, email.trim());
+      await setTokens(AUTH_TOKENS, email.trim());
       setNotice({ kind: "success", text: `Welcome back,!` });
 
       if (authTimeoutRef.current) {

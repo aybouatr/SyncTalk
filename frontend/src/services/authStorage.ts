@@ -30,7 +30,7 @@ export const setTokens = async (t: AuthTokens, email: string) => {
   localStorage.setItem("refreshToken", t.refreshToken);
   localStorage.setItem("authEmail", email);
   const {id} = await fetchUser();
-  connectToPresenceServer(id);
+  await connectToPresenceServer(id);
   notify();
 };
 

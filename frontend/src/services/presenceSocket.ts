@@ -8,6 +8,7 @@ const RECONNECT_DELAY_MS = 5000
 let ws: WebSocket | null = null
 let wantConnected = false
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+let connectionPromise: Promise<void> | null = null
 
 const listeners = new Map<string, Set<Listener>>()
 
@@ -38,13 +39,13 @@ export function subscribe(channel: string, listener: Listener) {
   }
 }
 
-export function connectToPresenceServer(userId: string | number) {
+export function connectToPresenceServer(userId: string | number): Promise<void> {
   if (!userId) {
-    console.error('Cannot connect to presence server: Missing userId')
-    return
+    return Promise.reject(new Error('Cannot connect to presence server: Missing userId'))
   }
 
-  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return
+  if (ws?.readyState === WebSocket.OPEN) return Promise.resolve()
+  if (ws?.readyState === WebSocket.CONNECTING && connectionPromise) return connectionPromise
 
   wantConnected = true
   if (reconnectTimer) {
@@ -59,9 +60,32 @@ export function connectToPresenceServer(userId: string | number) {
   const socket = new WebSocket(wsUrl)
   ws = socket
 
-  socket.onopen = () => {
-    console.log('✅ Presence WebSocket connected successfully!')
-  }
+  connectionPromise = new Promise<void>((resolve, reject) => {
+    socket.onopen = () => {
+      console.log('✅ Presence WebSocket connected successfully!')
+      connectionPromise = null
+      resolve()
+    }
+
+    socket.onerror = () => {
+      console.error('Presence WebSocket error')
+      connectionPromise = null
+      reject(new Error('Presence WebSocket connection failed'))
+    }
+
+    socket.onclose = (event) => {
+      console.warn('Presence WebSocket closed:', event.code, event.reason)
+      if (connectionPromise) {
+        connectionPromise = null
+        reject(new Error('Presence WebSocket closed before connecting'))
+      }
+      if (ws !== socket) return
+      ws = null
+      if (wantConnected) {
+        reconnectTimer = setTimeout(() => connectToPresenceServer(userId), RECONNECT_DELAY_MS)
+      }
+    }
+  })
 
   socket.onmessage = (event) => {
     console.log('RAW WebSocket Message received from backend:', event.data)
@@ -86,18 +110,7 @@ export function connectToPresenceServer(userId: string | number) {
     })
   }
 
-  socket.onclose = (event) => {
-    console.warn('Presence WebSocket closed:', event.code, event.reason)
-    if (ws !== socket) return
-    ws = null
-    if (wantConnected) {
-      reconnectTimer = setTimeout(() => connectToPresenceServer(userId), RECONNECT_DELAY_MS)
-    }
-  }
-
-  socket.onerror = (e) => {
-    console.error('Presence WebSocket error:', e)
-  }
+  return connectionPromise
 }
 
 export function disconnectFromPresenceServer() {
