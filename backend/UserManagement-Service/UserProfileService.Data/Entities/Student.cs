@@ -34,81 +34,8 @@ namespace DataAccesLayer
             return command.ExecuteScalar() is true;
         }
 
-        public static bool BelongsToAccount(long studentId, long authStudentId)
+        private static StudentDTO MapStudent(NpgsqlDataReader reader)
         {
-            using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
-
-            connection.Open();
-
-            using var command = new NpgsqlCommand(
-                "SELECT EXISTS (SELECT 1 FROM student WHERE id = @id AND auth_student_id = @accountId);", connection);
-
-            command.Parameters.AddWithValue("id", studentId);
-            command.Parameters.AddWithValue("accountId", authStudentId);
-
-            return command.ExecuteScalar() is true;
-        }
-
-        public static bool GetStudentById(long id, out StudentDTO? student)
-        {
-            student = null;
-
-            using (var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
-            {
-                connection.Open();
-
-                string query = @"
-                SELECT
-                    s.id AS student_id,
-                    s.auth_student_id,
-                    s.join_date,
-                    s.interest,
-                    s.""pathOfImageProfile"",
-                    s.preferredtopicstodiscuss,
-
-                    p.id AS person_id,
-                    p.""FirstName"",
-                    p.""Last Name"",
-                    p.birthday,
-                    p.native_language,
-                    p.email,
-                    p.phone_number,
-                    p.fr_nationality,
-
-                    itl.id AS info_target_language_id,
-
-                    l.id AS language_id,
-                    l.language,
-                    l.flag,
-
-                    lv.id AS level_id,
-                    lv.""lavel_Name""
-
-                FROM student s
-
-                JOIN person p
-                    ON s.""FK_person"" = p.id
-
-                JOIN ""info_Target_languge"" itl
-                    ON s.""FK_info_Target_languge"" = itl.id
-
-                JOIN languages l
-                    ON itl.""FK_Languge"" = l.id
-
-                JOIN lavel_languge lv
-                    ON itl.""FK_lavel_languge"" = lv.id
-
-                WHERE s.id = @id;
-            ";
-
-                using (var command = new NpgsqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@id", id);
-
-                    using (var reader = command.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
                             // Student
                             long studentId = reader.GetInt64(
                                 reader.GetOrdinal("student_id"));
@@ -218,7 +145,7 @@ namespace DataAccesLayer
                                 phoneNumber
                                 );
 
-                            student = new StudentDTO(
+                            StudentDTO student = new StudentDTO(
                                 studentId,
                                 joinDate,
                                 person,
@@ -231,60 +158,158 @@ namespace DataAccesLayer
                                     ? null : reader.GetInt64(reader.GetOrdinal("auth_student_id"))
                             };
 
-                            return true;
-                        }
-                    }
-                }
-            }
-
-            return false;
+            return student;
         }
 
-        public static bool GetAllStudents(out List<StudentDTO> students)
+        public static bool BelongsToAccount(long studentId, long authStudentId)
         {
-            students = new List<StudentDTO>();
+            using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
+
+            connection.Open();
+
+            using var command = new NpgsqlCommand(
+                "SELECT EXISTS (SELECT 1 FROM student WHERE id = @id AND auth_student_id = @accountId);", connection);
+
+            command.Parameters.AddWithValue("id", studentId);
+            command.Parameters.AddWithValue("accountId", authStudentId);
+
+            return command.ExecuteScalar() is true;
+        }
+
+        public static bool GetStudentById(long id, out StudentDTO? student)
+        {
+            student = null;
 
             using (var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString))
             {
                 connection.Open();
 
                 string query = @"
-                    SELECT id
-                    FROM student
-                    ORDER BY id;
-                ";
+                SELECT
+                    s.id AS student_id,
+                    s.auth_student_id,
+                    s.join_date,
+                    s.interest,
+                    s.""pathOfImageProfile"",
+                    s.preferredtopicstodiscuss,
 
-                using (var command = new NpgsqlCommand(
-                    query,
-                    connection))
+                    p.id AS person_id,
+                    p.""FirstName"",
+                    p.""Last Name"",
+                    p.birthday,
+                    p.native_language,
+                    p.email,
+                    p.phone_number,
+                    p.fr_nationality,
+
+                    itl.id AS info_target_language_id,
+
+                    l.id AS language_id,
+                    l.language,
+                    l.flag,
+
+                    lv.id AS level_id,
+                    lv.""lavel_Name""
+
+                FROM student s
+
+                JOIN person p
+                    ON s.""FK_person"" = p.id
+
+                JOIN ""info_Target_languge"" itl
+                    ON s.""FK_info_Target_languge"" = itl.id
+
+                JOIN languages l
+                    ON itl.""FK_Languge"" = l.id
+
+                JOIN lavel_languge lv
+                    ON itl.""FK_lavel_languge"" = lv.id
+
+                WHERE s.id = @id;
+            ";
+
+                using (var command = new NpgsqlCommand(query, connection))
                 {
+                    command.Parameters.AddWithValue("@id", id);
                     using (var reader = command.ExecuteReader())
                     {
-                        List<long> studentIds = new List<long>();
-
-                        while (reader.Read())
+                        if (reader.Read())
                         {
-                            studentIds.Add(
-                                reader.GetInt64(
-                                    reader.GetOrdinal("id")));
-                        }
-
-                        foreach (long studentId in studentIds)
-                        {
-                            if (GetStudentById(
-                                    studentId,
-                                    out StudentDTO? student)
-                                && student != null)
-                            {
-                                students.Add(student);
-                            }
+                            student = MapStudent(reader);
                         }
                     }
                 }
             }
 
-            return students.Count > 0;
+            return student != null;
         }
+
+    public static bool GetAllStudents(out List<StudentDTO> students)
+    {
+        students = new List<StudentDTO>();
+    
+        using (var connection = new NpgsqlConnection(
+            SettingDataAccessConnectionString.ConnectionString))
+        {
+            connection.Open();
+    
+            string query = @"
+                SELECT
+                    s.id AS student_id,
+                    s.auth_student_id,
+                    s.join_date,
+                    s.interest,
+                    s.""pathOfImageProfile"",
+                    s.preferredtopicstodiscuss,
+    
+                    p.id AS person_id,
+                    p.""FirstName"",
+                    p.""Last Name"",
+                    p.birthday,
+                    p.native_language,
+                    p.email,
+                    p.phone_number,
+                    p.fr_nationality,
+    
+                    itl.id AS info_target_language_id,
+    
+                    l.id AS language_id,
+                    l.language,
+                    l.flag,
+    
+                    lv.id AS level_id,
+                    lv.""lavel_Name""
+    
+                FROM student s
+    
+                JOIN person p
+                    ON s.""FK_person"" = p.id
+    
+                JOIN ""info_Target_languge"" itl
+                    ON s.""FK_info_Target_languge"" = itl.id
+    
+                JOIN languages l
+                    ON itl.""FK_Languge"" = l.id
+    
+                JOIN lavel_languge lv
+                    ON itl.""FK_lavel_languge"" = lv.id
+    
+                ORDER BY s.id;
+            ";
+    
+            using (var command = new NpgsqlCommand(query, connection))
+            using (var reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    StudentDTO student = MapStudent(reader);
+                    students.Add(student);
+                }
+            }
+        }
+    
+        return students.Count > 0;
+    }
 
         public static bool IsExistingStudent(long id)
         {

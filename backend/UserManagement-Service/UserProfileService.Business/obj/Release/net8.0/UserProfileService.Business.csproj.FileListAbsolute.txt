@@ -1,0 +1,16 @@
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/bin/Release/net8.0/UserProfileService.Business.deps.json
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/bin/Release/net8.0/UserProfileService.Business.dll
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/bin/Release/net8.0/UserProfileService.Business.pdb
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/bin/Release/net8.0/UserProfileService.Data.dll
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/bin/Release/net8.0/UserProfileService.Data.pdb
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/UserProfileService.Business.csproj.AssemblyReference.cache
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/UserProfileService.Business.GeneratedMSBuildEditorConfig.editorconfig
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/UserProfileService.Business.AssemblyInfoInputs.cache
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/UserProfileService.Business.AssemblyInfo.cs
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/UserProfileService.Business.csproj.CoreCompileInputs.cache
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/UserProfileService.Business.sourcelink.json
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/UserProf.29DF6C4F.Up2Date
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/UserProfileService.Business.dll
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/refint/UserProfileService.Business.dll
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/UserProfileService.Business.pdb
+/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/obj/Release/net8.0/ref/UserProfileService.Business.dll
