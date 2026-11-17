@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "DD0JX32Cp1c=",
+  "dgSpecHash": "X9VJD0A1Kp4=",
   "success": true,
-  "projectFilePath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
+  "projectFilePath": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
   "expectedPackageFiles": [
     "/home/aybouatr/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/10.0.12/microsoft.extensions.dependencyinjection.abstractions.10.0.12.nupkg.sha512",
     "/home/aybouatr/.nuget/packages/microsoft.extensions.logging.abstractions/10.0.12/microsoft.extensions.logging.abstractions.10.0.12.nupkg.sha512",

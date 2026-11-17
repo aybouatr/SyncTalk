@@ -223,6 +223,24 @@ namespace BusinessLogicLayer
         }
 
 
+        public static bool GetAllPartnersIDByStudentId(long studentId, out List<long> partnerIds)
+        {
+            partnerIds = new List<long>();
+            try
+            {
+                if (!MatchInteractions.GetAllPartnersIDByStudentId(studentId, out partnerIds))
+                {
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in GetAllPartnersIDByStudentId: {ex.Message}");
+                return false;
+            }
+        }
+
     }
 
 }

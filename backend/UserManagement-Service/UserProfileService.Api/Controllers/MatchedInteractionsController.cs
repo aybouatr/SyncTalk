@@ -108,5 +108,28 @@ namespace NationalityController.Api.Controllers
             }
             return Ok(matchInteraction);
         }
+
+        [AllowAnonymous]
+        [ApiExplorerSettings(IgnoreApi = true)]
+        [HttpGet("/internal/partners/{studentId:long}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public IActionResult GetAllPartnerMatchedByStudentId(long studentId)
+        {
+            if (studentId <= 0)
+            {
+                return BadRequest("Student ID must be greater than zero.");
+            }
+
+            if (!ServiceMatch_Interactions.GetAllPartnersIDByStudentId(studentId, out List<long> partnerIds))
+            {
+                return NoContent();
+            }
+            return Ok(partnerIds);
+        }
+           
+
+
     }
 }

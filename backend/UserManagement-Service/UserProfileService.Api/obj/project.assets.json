@@ -1053,11 +1053,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
+      "projectUniqueName": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
       "projectName": "UserProfileService.Api",
-      "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
+      "projectPath": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
       "packagesPath": "/home/aybouatr/.nuget/packages/",
-      "outputPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/",
+      "outputPath": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/aybouatr/.nuget/NuGet/NuGet.Config"
@@ -1072,11 +1072,11 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {
-              "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj"
+            "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj": {
+              "projectPath": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Business/UserProfileService.Business.csproj"
             },
-            "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
-              "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj"
+            "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj": {
+              "projectPath": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj"
             }
           }
         }

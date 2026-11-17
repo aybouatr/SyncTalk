@@ -237,11 +237,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
+      "projectUniqueName": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
       "projectName": "UserProfileService.Data",
-      "projectPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
+      "projectPath": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Data/UserProfileService.Data.csproj",
       "packagesPath": "/home/aybouatr/.nuget/packages/",
-      "outputPath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/",
+      "outputPath": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Data/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/aybouatr/.nuget/NuGet/NuGet.Config"

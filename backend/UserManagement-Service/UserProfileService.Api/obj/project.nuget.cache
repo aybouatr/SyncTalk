@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "keruqMwwRk0=",
+  "dgSpecHash": "QLb4AAzGTqA=",
   "success": true,
-  "projectFilePath": "/home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
+  "projectFilePath": "/home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/UserProfileService.Api.csproj",
   "expectedPackageFiles": [
     "/home/aybouatr/.nuget/packages/microsoft.aspnetcore.authentication.jwtbearer/8.0.20/microsoft.aspnetcore.authentication.jwtbearer.8.0.20.nupkg.sha512",
     "/home/aybouatr/.nuget/packages/microsoft.aspnetcore.openapi/8.0.14/microsoft.aspnetcore.openapi.8.0.14.nupkg.sha512",
