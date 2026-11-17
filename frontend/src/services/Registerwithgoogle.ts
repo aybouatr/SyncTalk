@@ -3,8 +3,6 @@ import type { AuthTokens } from "../types/auth";
 
 const REGISTER_URL = "/api/auth/RegisterWithGoogle";
 
-// Turns an ISO country code ("MA") into a country name ("Morocco").
-// The backend example uses a name ("France"). If your backend wants the code, remove this.
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 function countryName(code: string): string {
@@ -16,15 +14,11 @@ function countryName(code: string): string {
   }
 }
 
-// "intermediate" -> "Intermediate" (the backend example starts with a capital letter)
+
 function capitalize(text: string): string {
   return text ? text.charAt(0).toUpperCase() + text.slice(1).toLowerCase() : text;
 }
 
-// Call this at the LAST step when data.authProvider === "google".
-// It returns the tokens if the server sends them (so you can log the user in),
-// or null if the server sends nothing.
-// It throws an Error with a message that is safe to show in your AlertMessage.
 export async function registerWithGoogle(data: RegisterData): Promise<AuthTokens | null> {
   if (data.authProvider !== "google" || !data.googleIdToken) {
     throw new Error("Your Google session is missing. Please sign up with Google again.");
@@ -37,13 +31,13 @@ export async function registerWithGoogle(data: RegisterData): Promise<AuthTokens
       token: data.googleIdToken,
       firstName: data.firstName,
       lastName: data.lastName,
-      dateOfBirth: data.dateOfBirth.slice(0, 10), // "2000-02-09T00:00:00.000Z" -> "2000-02-09"
+      dateOfBirth: data.dateOfBirth.slice(0, 10),
       nativeLanguage: data.nativeLanguage,
       targetLanguage: data.targetLanguage,
       levelTargetLanguage: capitalize(data.levelTargetLanguage),
       nationality: countryName(data.nationality),
       phoneNumber: data.phoneNumber,
-      interest: data.interest, // the total, for example 258
+      interest: data.interest,
       pathToProfileImage: data.pathToProfileImage,
       preferredTopicsToDiscuss: data.preferredTopicsToDiscuss,
     }),
@@ -59,7 +53,6 @@ export async function registerWithGoogle(data: RegisterData): Promise<AuthTokens
     throw new Error(`Server error ${res.status}`);
   }
 
-  // The server may answer with tokens, or with nothing
   const text = await res.text();
   if (!text) return null;
   try {

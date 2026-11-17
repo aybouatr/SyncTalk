@@ -1,9 +1,9 @@
 import { Phone, X, Star, Flag, ArrowLeftRight } from 'lucide-react'
 import type { AppNotification } from '../types/AppNotification'
 import { usePartnerById } from '../services/user-partners.API'
-import Loading from './LoadingData'
 import { LoadingError } from './LoadingError'
 import { ProfileAvatar } from './ProfileAvatar'
+import Loading from './LoadingData'
 
 interface IncomingCallCardProps {
   call: AppNotification
@@ -14,8 +14,13 @@ interface IncomingCallCardProps {
 export function IncomingCallCard({ call, onAccept, onDecline }: IncomingCallCardProps) {
   const { data: caller, isLoading, isError } = usePartnerById(call.callerId ?? 0)
 
-  if (isLoading) return <Loading message="Loading caller data..." />
-  if (isError || !caller) return <LoadingError message="Failed to load caller data..." />
+  if (isLoading) {
+    return <Loading message="Loading caller data..." />
+  }
+
+  if (isError || !caller) {
+    return (<LoadingError message="Failed to load caller data..." />)
+  }
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
@@ -25,8 +30,8 @@ export function IncomingCallCard({ call, onAccept, onDecline }: IncomingCallCard
         aria-label={`${caller.userName} wants to practice now`}
         className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xl"
       >
-        <span className="absolute inset-0 animate-ping rounded-full bg-indigo-200 opacity-60 motion-reduce:animate-none" />
         <div className="relative mx-auto size-20">
+          <span className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-indigo-200 opacity-60 motion-reduce:animate-none" />
           <ProfileAvatar
             src={caller.pathToProfileImage}
             alt={`${caller.userName}'s profile`}

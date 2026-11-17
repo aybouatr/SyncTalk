@@ -4,16 +4,18 @@ import { setCallHandlers } from '../services/webRtc-exchange'
 import {
     createCallContext, start, leaveCall,
     handleMatchFound, handleConnected, handleCallEnded,
+    type DirectCallParams,
 } from '../hooks/useVideo'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { pickRandomTopic } from '../utils/topics'
 
 interface VideoCallProps {
-    matchRequest: MatchRequestDTO,
+    matchRequest?: MatchRequestDTO, // matchmaking call
+    direct?: DirectCallParams,      // direct call (room already agreed)
     onClose: () => void
     openFeedback: () => void
     onWaitingChange: (waiting: boolean) => void
-    onPartnerSelected: (id: number) => void
+    onPartnerSelected?: (id: number) => void
 }
 
 interface VideoPanelProps {
@@ -178,7 +180,7 @@ function ConfirmLeaveHint({onClose, onConfirmLeave}: ConfirmLeaveHintProps) {
     )
 }
 
-export default function VideoCall({ matchRequest, onClose, openFeedback, onWaitingChange, onPartnerSelected }: VideoCallProps) {
+export default function VideoCall({ matchRequest, direct, onClose, openFeedback, onWaitingChange, onPartnerSelected }: VideoCallProps) {
     const [localStream, setLocalStream] = useState<MediaStream | null>(null)
     const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null)
     const [endMessage, setEndMessage] = useState<string | null>(null)
@@ -186,7 +188,7 @@ export default function VideoCall({ matchRequest, onClose, openFeedback, onWaiti
     const [callEndsAt, setCallEndsAt] = useState<number | null>(null)
     const [confirmLeave, setConfirmLeave] = useState(false)
     const [ctx] = useState(() =>
-        createCallContext(matchRequest, {
+        createCallContext({ matchRequest, direct }, {
             setLocalStream, setEndMessage, setIsMatched, setCallEndsAt, openFeedback,onWaitingChange, onClose,
         }),
     )
@@ -195,7 +197,7 @@ export default function VideoCall({ matchRequest, onClose, openFeedback, onWaiti
         window.clearTimeout(ctx.state.leaveTimer)
 
         setCallHandlers({
-            setPartnerId: (id) => onPartnerSelected(id),
+            setPartnerId: (id) => onPartnerSelected?.(id),
             onRemoteStream: setRemoteStream,
             onMatchFound: (sessionId) => handleMatchFound(ctx, sessionId),
             onConnected: () => handleConnected(ctx),
@@ -212,7 +214,7 @@ export default function VideoCall({ matchRequest, onClose, openFeedback, onWaiti
     const status = endMessage
         ?? (callEndsAt ? 'Connected'
             : isMatched ? 'Connecting to your partner...'
-            : localStream ? 'Looking for a partner...'
+            : localStream ? (direct ? 'Calling your partner...' : 'Looking for a partner...')
             : 'Waiting for your camera and microphone...')
 
     return (

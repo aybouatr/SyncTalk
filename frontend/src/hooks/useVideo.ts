@@ -2,6 +2,7 @@ import { getAccessToken } from '../services/authStorage'
 import { FindMatchedPartnerToPractice } from '../services/matchedPartnerAPI'
 import {
     disconnectSignaling,
+    startDirectCall,
     setCallHandlers,
     setLocalMediaStream,
     startRecordingLocalStream,
@@ -23,8 +24,15 @@ const END_MESSAGES: Record<CallEndReason, string> = {
     'error': 'The call failed. Please try again.',
 }
 
+export interface DirectCallParams {
+    roomId: string
+    partnerId: number
+    isInitiator: boolean
+}
+
 export interface CallContext {
-    matchRequest: MatchRequestDTO
+    matchRequest?: MatchRequestDTO
+    direct?: DirectCallParams
     state: {
         deadline: number | null
         callTimer: number | undefined
@@ -46,10 +54,13 @@ export interface CallContext {
     }
 }
 
-export function createCallContext(matchRequest: MatchRequestDTO, ui: CallContext['ui'],): CallContext {
+export function createCallContext(
+    source: { matchRequest?: MatchRequestDTO; direct?: DirectCallParams },
+    ui: CallContext['ui'],
+): CallContext {
 
     return {
-        matchRequest,
+        ...source,
         ui,
         state: {
             deadline: null,
@@ -139,9 +150,11 @@ export function handleTimeUp(ctx: CallContext) {
 
 export function handleMatchFound(ctx: CallContext, sessionId: string) {
     ctx.ui.setIsMatched(true)
+    if (!ctx.matchRequest) return
+    const studentId = ctx.matchRequest.student_id
     ctx.state.releaseMatch = () =>
         sendMatchmakingRequest(`sessions/${sessionId}/end`, 'POST', {
-            student_id: ctx.matchRequest.student_id,
+            student_id: studentId,
         })
 }
 
@@ -165,11 +178,11 @@ export function handleCallEnded(ctx: CallContext, reason: CallEndReason) {
     }
 }
 
-async function findPartner(ctx: CallContext) {
-    const studentId = ctx.matchRequest.student_id
+async function findPartner(ctx: CallContext, matchRequest: MatchRequestDTO) {
+    const studentId = matchRequest.student_id
     try {
         ctx.state.releaseMatch = () => sendMatchmakingRequest(`matches/${studentId}`, 'DELETE')
-        await FindMatchedPartnerToPractice(ctx.matchRequest)
+        await FindMatchedPartnerToPractice(matchRequest)
     } catch (error) {
         console.error('Could not find a partner:', error)
         finishCall(ctx, 'Could not find a partner. Please try again.', false)
@@ -192,7 +205,12 @@ export async function start(ctx: CallContext) {
     setLocalMediaStream(stream)
     ctx.ui.setLocalStream(stream)
 
-    await findPartner(ctx)
+    if (ctx.direct) {
+        const { roomId, partnerId, isInitiator } = ctx.direct
+        await startDirectCall(roomId, partnerId, isInitiator)
+    } else if (ctx.matchRequest) {
+        await findPartner(ctx, ctx.matchRequest)
+    }
 }
 
 export async function leaveCall(ctx: CallContext) {

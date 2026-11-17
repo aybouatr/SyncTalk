@@ -23,7 +23,7 @@ const getChannelForMessage = (msg: any): string => {
   ) {
     return 'notification'
   }
- 
+
   if (typeof msg?.type === 'string' && msg.type.includes(':')) {
     return msg.type.split(':')[0]
   }
@@ -31,7 +31,8 @@ const getChannelForMessage = (msg: any): string => {
 }
 
 export function subscribe(channel: string, listener: Listener) {
-  if (!listeners.has(channel)) listeners.set(channel, new Set())
+  if (!listeners.has(channel)) 
+    listeners.set(channel, new Set())
   listeners.get(channel)!.add(listener)
 
   return () => {
