@@ -1,16 +1,11 @@
-import { PhoneOff, UserRound } from 'lucide-react';
+import { PhoneOff } from 'lucide-react';
+import { ProfileAvatar } from './ProfileAvatar';
 import type { partnerDTO } from '../types/partnerDTO';
 
 interface CallingModalProps {
     partner: partnerDTO | null;
     onCancel: () => void;
 }
-
-const getImageUrl = (path?: string) => {
-    if (!path) return '/profile.png';
-    if (path.startsWith('http') || path.startsWith('blob')) return path;
-    return path.startsWith('/') ? path : `/${path}`;
-};
 
 export function CallingModal({ partner, onCancel }: CallingModalProps) {
     if (!partner) return null;
@@ -27,15 +22,11 @@ export function CallingModal({ partner, onCancel }: CallingModalProps) {
                 <div className="relative flex items-center justify-center">
                     <span className="absolute size-24 animate-ping rounded-full bg-indigo-400/30" />
                     <span className="relative flex size-20 items-center justify-center overflow-hidden rounded-full bg-indigo-50 text-indigo-700 ring-4 ring-indigo-100">
-                        {partner.pathToProfileImage ? (
-                            <img
-                                src={getImageUrl(partner.pathToProfileImage)}
-                                alt={`${partner.userName}'s profile`}
-                                className="size-full object-cover"
-                            />
-                        ) : (
-                            <UserRound size={36} aria-hidden="true" />
-                        )}
+                        <ProfileAvatar
+                            src={partner.pathToProfileImage}
+                            alt={`${partner.userName}'s profile`}
+                            className="size-full object-cover"
+                        />
                     </span>
                 </div>
 

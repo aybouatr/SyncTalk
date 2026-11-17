@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 type ProfileAvatarProps = {
   src?: string | null;
   alt: string;
@@ -5,8 +7,14 @@ type ProfileAvatarProps = {
 };
 
 export function ProfileAvatar({ src, alt, className = "" }: ProfileAvatarProps) {
-  if (src) {
-    return <img src={src} alt={alt} className={className} />;
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (src && !failed) {
+    return <img src={src} alt={alt} className={className} onError={() => setFailed(true)} />;
   }
 
   return (

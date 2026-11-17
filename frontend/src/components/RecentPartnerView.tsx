@@ -1,4 +1,5 @@
 import HeroImage from '../../public/synctalk_partners_hero_crop.png'
+import { ProfileAvatar } from './ProfileAvatar';
 import type { LucideIcon } from 'lucide-react'
 import useLanguages from '../services/languages.API'
 import { usePartnersCount } from '../services/user-partners.API'
@@ -22,7 +23,6 @@ import { Search,
     ArrowLeftRight, 
     Flag, 
     UserSearch, 
-    UserRound, 
     Star,
     CalendarClock
 } from 'lucide-react'
@@ -235,30 +235,17 @@ function LanguagePill({ flag, label }: { flag: string; label: string }) {
     );
 }
 
-const getImageUrl = (path?: string) => {
-    if (!path) return '/profile.png';
-    if (path.startsWith('http') || path.startsWith('blob')) return path;
-    return path.startsWith('/') ? path : `/${path}`;
-};
-
 function PartnerCard({ partner, languages, onStartCall }: PartnerCardProps) {
     return (
         <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
             <div className="flex items-start gap-3">
                 <div className="relative shrink-0">
                     <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-indigo-50 text-indigo-700">
-                        {partner.pathToProfileImage ? (
-                            <img
-                                src={getImageUrl(partner.pathToProfileImage)}
-                                alt={`${partner.userName}'s profile`}
-                                className="size-full object-cover"
-                                onError={(e) => {
-                                    e.currentTarget.style.display = 'none';
-                                }}
-                            />
-                        ) : (
-                            <UserRound size={28} aria-hidden="true" />
-                        )}
+                        <ProfileAvatar
+                            src={partner.pathToProfileImage}
+                            alt={`${partner.userName}'s profile`}
+                            className="size-full object-cover"
+                        />
                     </span>
                     <span
                         className={`absolute bottom-0.5 right-0.5 size-3.5 rounded-full ring-2 ring-white ${
