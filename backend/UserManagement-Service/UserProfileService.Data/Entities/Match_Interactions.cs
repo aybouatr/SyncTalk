@@ -438,5 +438,53 @@ namespace DataAccesLayer
             return false;
         }
     
+
+        public static bool GetAllPartnersIDByStudentId(long studentId, out List<long>? partnerIds)
+        {
+            partnerIds = new List<long>();
+
+            try
+            {
+                using var connection = new NpgsqlConnection(SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                             string query = @"
+                        SELECT id, fr_pair1, fr_pair2, date_matched
+                        FROM (
+                            SELECT DISTINCT ON (fr_pair2) 
+                                id,
+                                fr_pair1,
+                                fr_pair2,
+                                date_matched
+                            FROM public.match_interactions
+                            WHERE fr_pair1 = @studentId
+                            ORDER BY fr_pair2, date_matched DESC, id DESC
+                        ) AS unique_matches
+                        ORDER BY date_matched DESC, id DESC;
+                    ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@studentId", studentId);
+
+                using var reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    long partnerId = reader.GetInt64(0);
+                    partnerIds.Add(partnerId);
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving partner IDs: {ex.Message}");
+            }
+
+            return false;
+        }
+
     }
 }
