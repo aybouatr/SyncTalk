@@ -19,3 +19,4 @@ class Notification(BaseModel):
     created_at: datetime
     read: bool = False
     callerId: int | None = None
+    roomId: str | None = None

@@ -4,7 +4,7 @@ import useLanguages from '../services/languages.API'
 import { usePartnersCount } from '../services/user-partners.API'
 import { usePartnersByPages } from '../services/user-partners.API'
 import { NavLink } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Loading from './LoadingData'
 import type { partnerDTO } from '../types/partnerDTO'
 import { getLanguageFlags } from '../utils/language-flages'
@@ -32,6 +32,8 @@ import type { userDTO } from '../types/userDTO'
 import type { LanguagesDTO } from '../types/languagesDTO'
 import { CallingModal } from './CallingPartner'
 import { invitePartnerToCall } from '../services/CallActions'
+import { subscribe } from '../services/presenceSocket'
+import type { AppNotification } from '../types/AppNotification'
 
 type PaginationProps = {
     page: number
@@ -518,7 +520,23 @@ export default function RecentPartnersView() {
     const { data: userData, isLoading: isLoadingUserData, error: userError } = useUserData();
     const [callFailed, setCallFailed] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [callCancelled, setCallCancelled] = useState(false);
     const [callingPartner, setCallingPartner] = useState<partnerDTO | null>(null);
+
+    useEffect(() => {
+        if (!callingPartner) return;
+        return subscribe('notification', (n: AppNotification) => {
+            const isAnswer = n.type === 'CallDeclined' || n.type === 'CallAccepted';
+            if (isAnswer && Number(n.callerId) === callingPartner.userId) {
+                setCallingPartner(null);
+            
+                if (n.type === 'CallDeclined') {
+                    setCallCancelled(true);
+                    setTimeout(() => setCallCancelled(false), 3000);
+                }
+            }
+        });
+    }, [callingPartner]);
 
     const handleStartCall = async (partner: partnerDTO) => {
         if (!userData) return;
@@ -561,6 +579,18 @@ export default function RecentPartnersView() {
             <CallingModal partner={callingPartner} onCancel={() => setCallingPartner(null)}
             />
             <CallFailedModal isOpen={callFailed} onClose={() => setCallFailed(false)} />
+            {callCancelled && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050548]/60 p-4 backdrop-blur-xs">
+                    <div className="flex w-full max-w-sm flex-col items-center rounded-2xl border border-indigo-100 bg-white p-8 text-center shadow-2xl">
+                        <h3 className="font-display text-xl font-bold text-[#141c3a]">
+                            Call cancelled
+                        </h3>
+                        <p className="mt-1.5 text-sm text-[#5576b5]">
+                            The call was cancelled. Please try again later. or schedule a session with your partner.
+                        </p>
+                    </div>
+                </div>
+            )}
         </main>
     );
 }

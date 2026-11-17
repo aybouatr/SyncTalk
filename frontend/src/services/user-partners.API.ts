@@ -67,8 +67,8 @@ const fetchPartnerById = async (partnerId: number): Promise<partnerDTO> => {
 	}
 
 	const data = await res.json();
-	console.log('Fetched partner data:', data.matchInteraction);
-	return data.matchInteraction as partnerDTO;
+
+	return (data);
 };
 
 export function usePartnerById(partnerId: number) {
