@@ -8,32 +8,18 @@ appointment IDs are UUIDs.
 This branch contains the Scheduling backend. It reuses User Management’s existing
 `GET /api/GetPartnerById?partnerId=<id>` endpoint.
 Frontend, Nginx, and main Compose integration changes are maintained separately.
-After merging, add Scheduling to the main stack and configure the Profile service
-URL and network connection. The standalone setup below can be used independently.
-
-## Standalone run
-
-Requires Docker and Docker Compose v2. From this directory:
-
-```bash
-cp .env.example .env
-# Edit .env with your configuration.
-docker compose up -d --build --wait
-```
-
-API: `http://localhost:8083`. Check: `curl http://localhost:8083/health`.
-
-```bash
-docker compose logs -f scheduling
-docker compose down            # Keep data.
-docker compose down --volumes  # Delete saved appointments.
-```
+The DevOps teammate adds Scheduling to the main Compose stack using this service's
+`Dockerfile`, and configures its database, Profile service URL, and backend network.
 
 ## Configuration
 
-See `.env.example` for port and database settings. Keep `.env` private.
+See `.env.example` for runtime settings supplied by the main Compose stack.
+Keep actual credentials private.
 
+- `APPOINTMENTS_PORT`: HTTP listening port (default: 8080).
+- `DATABASE_URL`: PostgreSQL connection URL, including credentials, host, port, and database name.
 - `PROFILE_SERVICE_URL`: reachable Profile service base URL.
+- `NOTIFICATION_SERVICE_URL`: Notification base URL, e.g. `http://notification-service:8001`; enables invitations and reminders when configured.
 - `SCHEDULING_INTERNAL_TOKEN`: same secret in Scheduling and the call service, for completion reports.
 
 Nonempty appointment lists require Profile configuration. Completion reporting
@@ -64,9 +50,12 @@ matched partners can be scheduled; a missing interaction returns 403 before INSE
 
 Creation body: `{"user_b":35,"start_at":"2030-01-20T18:00:00Z"}`.
 Status body: `{"status":"confirmed"}`. Only the invited student can confirm/decline;
-either participant can cancel. Unanswered pending appointments cancel when their
-start time passes. Expiry runs at startup, every 30 seconds, and before reads.
-Late confirmation is rejected. Confirmed appointments are not automatically cancelled.
+either participant can cancel. Unanswered pending appointments have a 5-minute
+grace period after their scheduled start; the invited student can confirm or decline
+during that window. Expiry runs at startup, every 30 seconds, and before reads.
+Confirmation is rejected at or after the grace deadline. Confirmed appointments
+are not automatically cancelled. The grace period does not extend the reserved
+7-minute slot.
 Overlapping bookings return 409; adjacent slots are allowed.
 
 Completion requires `Authorization: Bearer <SCHEDULING_INTERNAL_TOKEN>` and
@@ -83,8 +72,40 @@ User Management. No extra Profile controller or Profile service secret is needed
 The call-completion token is separate and remains required for internal reports.
 
 Frontend booking/status actions and gateway routing are provided separately.
-Scheduling notifications and automatic call-completion reporting still need integration. Started/missed statuses are not automatically assigned. Speaking minutes
+Automatic call-completion reporting still needs integration. Started/missed statuses are not automatically assigned. Speaking minutes
 use reported actual call duration, never scheduled duration.
+
+## Appointment notifications
+
+Creation records a `partnerWannaSchedulePractice` invitation for the invited
+student in the same transaction as the appointment. After commit, Scheduling
+attempts `POST /notifications` immediately. The proposer is `callerId`, and
+`user_id` is the invited student. A notification outage does not fail the saved
+booking. Pending invitations retry in the background until their 5-minute grace
+deadline; invitations are not retried after acceptance, decline or cancellation.
+Configuring the Notification URL later allows queued invitations to be sent.
+
+### Reminders
+
+At startup and every 30 seconds, confirmed appointments starting within the next
+5 minutes trigger a `sessionReminder` for each participant through
+`POST /notifications`. Appointments confirmed less than 5 minutes before their
+start are picked up on the next check. Pending, cancelled and already-started
+appointments do not trigger reminders. Delivery is normally within 30 seconds
+after the five-minute threshold, while the service is running.
+
+`scheduled_session_notifications` records each recipient and notification type separately. Successful
+requests are not resent after a restart; failed requests retry after 60 seconds
+while the corresponding invitation or reminder remains eligible. Atomic claims prevent simultaneous
+workers from sending the same reminder during normal processing. Offline users
+still receive a stored notification (`sent_count: 0` is successful).
+
+Notification currently has no idempotency key: a timeout or error after it stores
+the notification, or a crash before Scheduling records success, can cause a
+duplicate on retry. End-to-end deduplication requires Notification support.
+Its payload also has no appointment ID field yet. Status-change notifications
+remain separate work. No Notification, frontend, Nginx or main Compose files are
+changed here; DevOps must supply the Notification URL and shared network.
 
 For local type checking: Node.js 22+, `npm ci`, then `npm run typecheck`.
 
