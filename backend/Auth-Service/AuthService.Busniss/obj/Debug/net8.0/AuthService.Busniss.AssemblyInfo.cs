@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AuthService.Busniss")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+72c81a8f93eee64d7069dc7eec81eee3d1ce62dc")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+90ff1893a753c32529758e5e590be464311316a6")]
 [assembly: System.Reflection.AssemblyProductAttribute("AuthService.Busniss")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AuthService.Busniss")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

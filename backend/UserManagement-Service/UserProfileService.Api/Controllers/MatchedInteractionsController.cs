@@ -27,7 +27,7 @@ namespace NationalityController.Api.Controllers
                 return Unauthorized("X-User-Id header is missing or invalid.");
             }
 
-            if (count.HasValue && count.Value > 0)
+            if (count.HasValue && count.Value > 0) 
             {
                 if (!ServiceMatch_Interactions.FindAllPartnerMatchedByStudentId(studentId, count.Value, out MatchInteractionsResponseDTO? matchInteractionsResponse))
                 {
