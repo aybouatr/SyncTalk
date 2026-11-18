@@ -49,14 +49,10 @@ services:
       context: ../../backend/Auth-Service
       dockerfile: AuthService.Api/Dockerfile
     container_name: auth-service
+    env_file:
+      - ../../backend/Auth-Service/.env
     ports:
-      - "5001:8080"
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ASPNETCORE_HTTP_PORTS: "8080"
-      Jwt__PrivateKeyPath: /run/secrets/jwt_private_key
-      Jwt__PublicKeyPath: /run/secrets/jwt_public_key
-      UserProfileService__BaseUrl: "http://user-profile-service:8080"
+      - "${AUTH_SERVICE_HOST_PORT}:8080"
     secrets:
       - jwt_private_key
       - jwt_public_key
@@ -82,13 +78,10 @@ services:
       context: ../../backend/UserManagement-Service
       dockerfile: Dockerfile
     container_name: user-profile-service
+    env_file:
+      - ../../backend/UserManagement-Service/.env
     ports:
-      - "5155:8080"
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ASPNETCORE_HTTP_PORTS: "8080"
-      Jwt__PublicKeyPath: /run/secrets/jwt_public_key
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=userprofiledb;Username=postgres;Password=REDACTED_DB_PASSWORD"
+      - "${USER_MANAGEMENT_HOST_PORT}:8080"
     secrets:
       - jwt_public_key
     depends_on:
@@ -117,11 +110,11 @@ services:
     image: postgres:16
     container_name: user-profile-postgres
     environment:
-      POSTGRES_DB: userprofiledb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+      POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB must be set}"
+      POSTGRES_USER: "${POSTGRES_USER:?POSTGRES_USER must be set}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}"
     ports:
-      - "5433:5432"
+      - "${POSTGRES_HOST_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ../../backend/UserManagement-Service/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro

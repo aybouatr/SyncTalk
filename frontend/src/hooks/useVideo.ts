@@ -12,6 +12,7 @@ import { uploadAudio } from '../services/audioUpload'
 import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { queryClient } from '../App'
+import { updateLastAiFeedback } from '../services/last-AI-Feedback.API'
 
 const CALL_DURATION_MS = 1 * 60 * 1000
 const TIMER_DIFFERENCE_MS = 15 * 1000
@@ -106,9 +107,13 @@ async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
 
         const aiFeedback = await uploadAudio(blob)
 
-        queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
-        ui.onWaitingChange(false)
-        ui.openFeedback()
+        updateLastAiFeedback(aiFeedback).catch((error) => {
+            console.error('Failed to update last AI feedback:', error)
+        }).finally(() => {
+            queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
+            ui.onWaitingChange(false)
+            ui.openFeedback()
+        })
     } catch (error) {
         ui.onWaitingChange(false)
         console.error('AI feedback failed:', error)

@@ -37,3 +37,16 @@
 /home/aybouatr/transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/refint/AuthService.Data.dll
 /home/aybouatr/transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/AuthService.Data.pdb
 /home/aybouatr/transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/ref/AuthService.Data.dll
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/bin/Debug/net8.0/AuthService.Data.deps.json
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/bin/Debug/net8.0/AuthService.Data.dll
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/bin/Debug/net8.0/AuthService.Data.pdb
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/AuthService.Data.csproj.AssemblyReference.cache
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/AuthService.Data.GeneratedMSBuildEditorConfig.editorconfig
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/AuthService.Data.AssemblyInfoInputs.cache
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/AuthService.Data.AssemblyInfo.cs
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/AuthService.Data.csproj.CoreCompileInputs.cache
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/AuthService.Data.sourcelink.json
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/AuthService.Data.dll
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/refint/AuthService.Data.dll
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/AuthService.Data.pdb
+/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/Debug/net8.0/ref/AuthService.Data.dll

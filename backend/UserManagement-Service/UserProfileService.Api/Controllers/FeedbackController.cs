@@ -7,7 +7,7 @@ namespace StudentProfileService.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Student,Admin")]
+    // [Authorize(Roles = "Student,Admin")]
     public class FeedbackController : ControllerBase
     {
         [HttpGet("{studentId}")]

@@ -60,3 +60,20 @@ export function useLastAiFeedback() {
         staleTime: STALE_TIME,
     });
 }
+
+export async function updateLastAiFeedback(feedback: LastAiFeedback): Promise<void> {
+    const user: userDTO = await fetchUser();
+    const studentId = user.id;
+
+    const res = await fetchWithRefresh(`/api/Feedback/${studentId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ content: JSON.stringify(feedback) }),
+    });
+
+    if (!res.ok) {
+        throw new Error('Failed to update last AI feedback');
+    }
+}

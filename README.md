@@ -123,9 +123,8 @@ One nginx server (`nginx`) does both jobs:
    ```
 4. Open:
    - App: http://localhost:8080
-   - Authentication Swagger: http://localhost:5001/swagger/index.html
-   - User profile Swagger: http://localhost:5155/swagger/index.html
-   - Postgres (from your machine): `localhost:5433`
+   - Authentication and user profile APIs are accessed through the Nginx gateway at `http://localhost:8080`.
+   - PostgreSQL is available only to services on the Docker network.
 
 > TODO: Replace the `docker compose` command with the correct folder and `-f` path if needed.
 
