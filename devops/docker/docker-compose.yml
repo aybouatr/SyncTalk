@@ -143,8 +143,6 @@ services:
       dockerfile: Dockerfile
     image: signaling:latest
     container_name: signaling-server
-    ports:
-      - "8090:8080"
     restart: unless-stopped
     networks:
       - backend-network

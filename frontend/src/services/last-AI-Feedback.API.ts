@@ -66,7 +66,7 @@ export async function updateLastAiFeedback(feedback: LastAiFeedback): Promise<vo
     const studentId = user.id;
 
     const res = await fetchWithRefresh(`/api/Feedback/${studentId}`, {
-        method: 'POST',
+        method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
         },

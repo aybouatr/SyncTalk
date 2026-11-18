@@ -1,4 +1,3 @@
-import { getAccessToken } from '../services/authStorage'
 import { FindMatchedPartnerToPractice } from '../services/matchedPartnerAPI'
 import {
     disconnectSignaling,
@@ -13,6 +12,7 @@ import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { queryClient } from '../App'
 import { updateLastAiFeedback } from '../services/last-AI-Feedback.API'
+import { fetchWithRefresh } from '../services/fetchWithRefresh'
 
 const CALL_DURATION_MS = 1 * 60 * 1000
 const TIMER_DIFFERENCE_MS = 15 * 1000
@@ -81,11 +81,10 @@ function stopStream(stream: MediaStream) {
 }
 
 function sendMatchmakingRequest(path: string, method: string, body?: object) {
-    fetch(`/api/${path}`, {
+    fetchWithRefresh(`/api/${path}`, {
         method,
         headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${getAccessToken()}`,
         },
         body: body && JSON.stringify(body),
     }).catch((error) => console.error('Matchmaking request failed:', error))

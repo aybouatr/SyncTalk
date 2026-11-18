@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from matching import QueuedStudent
@@ -81,15 +81,15 @@ def match_status(student_id: Annotated[int, Field(gt=0)]):
         raise HTTPException(404, "Student has no queue entry or active session") from error
 
 
-@app.delete("/matches/{student_id}")
+@app.delete("/matches/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
 def cancel_match(student_id: Annotated[int, Field(gt=0)]):
     try:
         store.cancel(student_id)
-    except KeyError as error:
-        raise HTTPException(404, "No pending match") from error
+    except KeyError:
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
-    return {"status": "cancelled", "student_id": student_id}
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @app.get("/sessions/{session_id}")
@@ -100,12 +100,12 @@ def get_session(session_id: UUID):
     return match_response(session)
 
 
-@app.post("/sessions/{session_id}/end")
+@app.post("/sessions/{session_id}/end", status_code=status.HTTP_204_NO_CONTENT)
 def end_session(session_id: UUID, request: StudentRequest):
     try:
         store.end_session(session_id, request.student_id)
-    except KeyError as error:
-        raise HTTPException(404, "Session not found") from error
+    except KeyError:
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     except PermissionError as error:
         raise HTTPException(403, str(error)) from error
-    return {"status": "ended", "session_id": str(session_id)}
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
