@@ -133,10 +133,9 @@ export default function Navbar() {
   if (userError || !user) {
     return <LoadingError message="Error loading user data." />
   }
-
   return (
     <header className="relative bg-white">
-      <nav className="mx-auto flex max-w-7xl flex-wrap items-center px-5 py-3 sm:px-8 md:h-20 md:flex-nowrap md:py-0">
+      <nav className="mx-auto flex max-w-7xl flex-wrap items-center px-5 py-3 sm:px-8 lg:h-20 lg:flex-nowrap lg:py-0">
         <Link to="/" className="group flex cursor-pointer items-center space-x-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-700 text-sm font-extrabold text-white shadow-md shadow-indigo-600/25 transition-transform group-hover:scale-105">
             ST
@@ -150,8 +149,7 @@ export default function Navbar() {
             </span>
           </div>
         </Link>
-
-        <ul className="order-3 mt-3 flex w-full items-center gap-6 overflow-x-auto border-t border-slate-100 pt-2 md:order-none md:ml-auto md:mt-0 md:w-auto md:gap-8 md:overflow-visible md:border-0 md:pt-0">
+        <ul className="order-3 mt-3 flex w-full items-center gap-6 overflow-x-auto border-t border-slate-100 pt-2 lg:order-none lg:ml-auto lg:mt-0 lg:w-auto lg:gap-8 lg:overflow-visible lg:border-0 lg:pt-0">
           {links.map(({ to, label, end }) => (
             <li key={to}>
               <NavLink to={to} end={end} className={linkClass}>
@@ -173,7 +171,7 @@ export default function Navbar() {
           <IncomingCallCard call={incomingCall} onAccept={acceptCall} onDecline={declineCall} />
         )}
 
-        <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-5 md:ml-12">
+        <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-5 lg:ml-12">
           <button
             onClick={(e) => {
               e.stopPropagation()
@@ -206,21 +204,13 @@ export default function Navbar() {
             type="button"
             onClick={logout}
             aria-label="Logout"
-            className="grid size-9 place-items-center text-slate-500 transition-colors hover:text-red-600 md:hidden"
+            className="flex items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-red-600"
           >
-            <LogOut className="size-5" />
+            <LogOut className="size-5 lg:size-4" />
+            <span className="hidden lg:inline">Logout</span>
           </button>
         </div>
       </nav>
-
-      <button
-        type="button"
-        onClick={logout}
-        className="absolute right-16 top-1/2 hidden -translate-y-1/2 items-center gap-2 md:flex text-sm font-medium text-slate-500 transition-colors hover:text-red-600"
-      >
-        <LogOut className="size-4" />
-        Logout
-      </button>
 
       {directCall && (
         <VideoCall
