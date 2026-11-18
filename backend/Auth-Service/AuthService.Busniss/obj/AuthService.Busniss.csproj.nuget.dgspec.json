@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj": {}
+    "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj": {}
   },
   "projects": {
-    "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj": {
+    "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj",
+        "projectUniqueName": "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj",
         "projectName": "AuthService.Busniss",
-        "projectPath": "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj",
-        "packagesPath": "/home/aybouatr/.nuget/packages/",
-        "outputPath": "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Busniss/obj/",
+        "projectPath": "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Busniss/AuthService.Busniss.csproj",
+        "packagesPath": "/home/pc/.nuget/packages/",
+        "outputPath": "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Busniss/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/aybouatr/.nuget/NuGet/NuGet.Config"
+          "/home/pc/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -26,8 +26,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj": {
-                "projectPath": "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj"
+              "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj": {
+                "projectPath": "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj"
               }
             }
           }
@@ -36,11 +36,6 @@
           "warnAsError": [
             "NU1605"
           ]
-        },
-        "restoreAuditProperties": {
-          "enableAudit": "true",
-          "auditLevel": "low",
-          "auditMode": "direct"
         }
       },
       "frameworks": {
@@ -80,21 +75,21 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/snap/dotnet-sdk/256/sdk/8.0.407/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.134/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj": {
+    "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj",
+        "projectUniqueName": "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj",
         "projectName": "AuthService.Data",
-        "projectPath": "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj",
-        "packagesPath": "/home/aybouatr/.nuget/packages/",
-        "outputPath": "/home/aybouatr/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/",
+        "projectPath": "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Data/AuthService.Data.csproj",
+        "packagesPath": "/home/pc/.nuget/packages/",
+        "outputPath": "/home/pc/ft_transcendence/backend/Auth-Service/AuthService.Data/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/aybouatr/.nuget/NuGet/NuGet.Config"
+          "/home/pc/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -112,11 +107,6 @@
           "warnAsError": [
             "NU1605"
           ]
-        },
-        "restoreAuditProperties": {
-          "enableAudit": "true",
-          "auditLevel": "low",
-          "auditMode": "direct"
         }
       },
       "frameworks": {
@@ -144,7 +134,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/snap/dotnet-sdk/256/sdk/8.0.407/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.134/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

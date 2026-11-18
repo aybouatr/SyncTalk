@@ -128,5 +128,28 @@ namespace NationalityController.Api.Controllers
             }
             return Ok(partnerIds);
         }
+    
+    
+        [HttpDelete("DeletePartner")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        public IActionResult DeletePartner(long partnerId)
+        {
+            if (!Request.Headers.TryGetValue("X-User-Id", out var studentIdHeader) || !long.TryParse(studentIdHeader, out long studentId))
+            {
+                return Unauthorized("X-User-Id header is missing or invalid.");
+            }
+
+            if (ServiceMatch_Interactions.DeletePartner(studentId, partnerId))
+            {
+                return Ok("Partner deleted successfully.");
+            }
+            else
+            {
+                return NoContent();
+            }
+        }
+
     }
 }
