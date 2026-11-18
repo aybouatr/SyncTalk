@@ -1,7 +1,7 @@
 RED = \033[0;31m
 GREEN = \033[0;32m
 RESET = \033[0m
-
+ 
 COMPOSE_FILE = ./devops/docker/docker-compose.yml
 DOCKER_ENV_FILE = ./.env
 DOCKER_COMPOSE = docker compose --env-file $(DOCKER_ENV_FILE) -f $(COMPOSE_FILE)

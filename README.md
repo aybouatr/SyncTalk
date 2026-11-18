@@ -1,5 +1,5 @@
 # Notification and Presence Integration
-
+  
 > TODO: Write 2-3 sentences here. What does the app do, and who uses it?
 > Example: "ft_transcendence is a ___ that lets ___ do ___."
 
