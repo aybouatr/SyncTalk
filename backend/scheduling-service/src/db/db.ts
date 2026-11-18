@@ -2,7 +2,7 @@ import { Pool, types as pgTypes } from 'pg'
 import fs from 'fs'
 import { fileURLToPath } from 'node:url'
 import { UUID } from 'crypto';
-import { SessionDataInsert, SessionDataGet, StudentId, SESSION_DURATION_MINUTES, SessionStats } from '../utils/types';
+import { SessionDataInsert, SessionDataGet, StudentId, SESSION_DURATION_MINUTES, SessionStats, AppointmentNotification } from '../utils/types';
 import { 
     INSERT_NEW_SESSION ,
     SELECT_SESSION_BY_ID,
@@ -12,7 +12,11 @@ import {
     SELECT_SESSION_STATS,
     COMPLETE_SESSION,
     SELECT_COMPLETION_RETRY,
-    CANCEL_EXPIRED_PENDING
+    CANCEL_EXPIRED_PENDING,
+    ENQUEUE_DUE_REMINDERS,
+    CLAIM_PENDING_NOTIFICATIONS,
+    MARK_NOTIFICATION_DELIVERED,
+    INSERT_APPOINTMENT_INVITATION
 } from './queries' 
 
 
@@ -48,6 +52,8 @@ export async function initializeDatabase(): Promise<void> {
     await pool.query(fs.readFileSync(statsPath, 'utf8'));
     const sevenMinutePath = fileURLToPath(new URL('../../migrations/005_seven_minute_sessions.sql', import.meta.url));
     await pool.query(fs.readFileSync(sevenMinutePath, 'utf8'));
+    const remindersPath = fileURLToPath(new URL('../../migrations/006_appointment_notifications.sql', import.meta.url));
+    await pool.query(fs.readFileSync(remindersPath, 'utf8'));
 }
 
 export async function checkDatabase(): Promise<void> {
@@ -74,6 +80,7 @@ export async function createNewSession(session: SessionDataInsert): Promise<Sess
         if (conflict.rows.length) throw new BookingConflict('One or both students already have an appointment at this time');
         const result = await client.query(INSERT_NEW_SESSION, values);
         if (!result.rows[0]) throw new Error('Failed to insert appointment');
+        await client.query(INSERT_APPOINTMENT_INVITATION, [result.rows[0].id, session.user_b]);
         await client.query('COMMIT');
         return result.rows[0];
     } catch (error) {
@@ -140,4 +147,15 @@ export async function completeSession(id: UUID, startedAt: Date, endedAt: Date):
 
 export async function cancelExpiredPending(): Promise<void> {
     await pool.query(CANCEL_EXPIRED_PENDING);
+}
+
+export async function claimPendingNotifications(sessionId?: UUID): Promise<AppointmentNotification[]> {
+    await pool.query(ENQUEUE_DUE_REMINDERS);
+    const result = await pool.query<AppointmentNotification>(CLAIM_PENDING_NOTIFICATIONS, [sessionId ?? null]);
+    return result.rows;
+}
+
+export async function markNotificationDelivered(notification: AppointmentNotification): Promise<void> {
+    await pool.query(MARK_NOTIFICATION_DELIVERED,
+        [notification.session_id, notification.user_id, notification.type, notification.claim_id]);
 }

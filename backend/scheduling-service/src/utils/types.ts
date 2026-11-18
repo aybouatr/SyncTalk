@@ -4,6 +4,15 @@ import { UUID } from 'crypto';
 export type StudentId = number;
 export const SESSION_DURATION_MINUTES = 7;
 
+export interface AppointmentNotification {
+    session_id: UUID;
+    user_id: StudentId;
+    claim_id: UUID;
+    type: 'partnerWannaSchedulePractice' | 'sessionReminder';
+    start_at: Date;
+    partner_id: StudentId;
+}
+
 // Supplied by the authenticated gateway, never accepted directly from browsers.
 export interface GatewayIdentity {
     id: StudentId;
