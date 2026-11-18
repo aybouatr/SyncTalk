@@ -9,8 +9,10 @@ async def get_partner_ids(user_id: str) -> list[int]:
 
     async with httpx.AsyncClient() as client:
         response = await client.get(
-            f"{base_url}/internal/partners/{user_id}/ids",
+            f"{base_url}/internal/partners/{user_id}",
             timeout=5.0,
         )
         response.raise_for_status()
+        if response.status_code == 204:
+            return []
         return response.json()

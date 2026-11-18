@@ -472,7 +472,7 @@ namespace DataAccesLayer
 
                 while (reader.Read())
                 {
-                    long partnerId = reader.GetInt64(0);
+                    long partnerId = reader.GetInt64(reader.GetOrdinal("fr_pair2"));
                     partnerIds.Add(partnerId);
                 }
 
