@@ -236,6 +236,7 @@ function LanguagePill({ flag, label }: { flag: string; label: string }) {
 }
 
 function PartnerCard({ partner, languages, onStartCall }: PartnerCardProps) {
+
     return (
         <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
             <div className="flex items-start gap-3">
@@ -360,6 +361,13 @@ function Pagination({ page, totalPages, onChange}: PaginationProps) {
 
 function PartnersSectionView({ languages, searchQuery, onStartCall }: { languages: LanguagesDTO[] | null | undefined; searchQuery: string; onStartCall: (partner: partnerDTO) => void }) {
     const [page, setPage] = useState(1);
+    const [onlineOverrides, setOnlineOverrides] = useState<Record<number, boolean>>({});
+
+    useEffect(() => {
+        return subscribe('presence', (n) => {
+            setOnlineOverrides((prev) => ({ ...prev, [Number(n.user_id)]: n.is_online }));
+        });
+    }, []);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
     const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(partnersCount ?? 0, page, PAGE_SIZE)
 
@@ -395,11 +403,12 @@ function PartnersSectionView({ languages, searchQuery, onStartCall }: { language
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {filteredPartners?.map((partner: partnerDTO) => (
-                    <PartnerCard key={partner.userId} partner={partner} languages={languages} onStartCall={onStartCall} />
-                ))}
+                {filteredPartners?.map((basePartner: partnerDTO) => {
+                    const partner = { ...basePartner, is_online: onlineOverrides[basePartner.userId] ?? basePartner.is_online }
+                    return <PartnerCard key={partner.userId} partner={partner} languages={languages} onStartCall={onStartCall} />
+                })}
             </div>
-            
+
             <Pagination page={page} totalPages={totalPages} onChange={setPage} />
         </section>
     );

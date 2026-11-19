@@ -1,7 +1,14 @@
 import type { AppNotification } from '../types/AppNotification'
+import type { presenceNotificationType } from '../types/PresenceNtification'
 import { getAccessToken } from './authStorage'
 
-type Listener = (msg: AppNotification) => void
+type ChannelMessages = {
+  notification: AppNotification
+  presence: presenceNotificationType
+}
+
+type Channel = keyof ChannelMessages
+type Listener = (msg: any) => void
 
 const RECONNECT_DELAY_MS = 5000
 
@@ -30,7 +37,7 @@ const getChannelForMessage = (msg: any): string => {
   return 'general'
 }
 
-export function subscribe(channel: string, listener: Listener) {
+export function subscribe<C extends Channel>(channel: C, listener: (msg: ChannelMessages[C]) => void) {
   if (!listeners.has(channel)) 
     listeners.set(channel, new Set())
   listeners.get(channel)!.add(listener)
