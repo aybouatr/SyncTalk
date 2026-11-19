@@ -30,19 +30,15 @@ services:
       - backend-network
 
   image-worker:
+    profiles: ["deploy"]
     build:
-      context: ../cloudflare/image-worker
+      context: ../backend/cloudflare/image-worker
       dockerfile: Dockerfile
-      additional_contexts:
-        image-worker: ../cloudflare/image-worker
     container_name: image-worker
-    ports:
-      - "8787:8787"
-    volumes:
-      - image_data:/app/.wrangler/state
-    restart: always
-    networks:
-      - backend-network
+    env_file:
+      - ../backend/cloudflare/.env
+    command: ["npx", "wrangler", "deploy"]
+    restart: "no"
 
   auth-service:
     build:
