@@ -21,6 +21,7 @@ export const SELECT_SESSIONS_BELONG_TO_USER_ID = `
 
 // Check permissions and state atomically; allow a five-minute grace period.
 export const UPDATE_SESSION_STATUS = `
+    WITH changed AS (
     UPDATE scheduled_sessions
     SET status = $2
     WHERE id = $1
@@ -28,7 +29,16 @@ export const UPDATE_SESSION_STATUS = `
         (status = 'pending' AND start_at + interval '5 minutes' > CURRENT_TIMESTAMP AND user_b = $3 AND $2 IN ('confirmed', 'declined'))
         OR (status IN ('pending', 'confirmed') AND $3 IN (user_a, user_b) AND $2 = 'cancelled')
       )
-    RETURNING *;
+    RETURNING *
+    ), status_notification AS (
+        INSERT INTO scheduled_session_notifications (session_id, user_id, type)
+        SELECT id, user_a,
+               CASE WHEN status = 'confirmed' THEN 'scheduledPracticeAccepted'
+                    ELSE 'scheduledPracticeDeclined' END
+        FROM changed WHERE status IN ('confirmed', 'declined')
+        ON CONFLICT (session_id, user_id, type) DO NOTHING
+    )
+    SELECT * FROM changed;
 `
 
 export const SELECT_BOOKING_CONFLICT = `
@@ -100,6 +110,10 @@ export const CLAIM_PENDING_NOTIFICATIONS = `
             (r.type = 'sessionReminder' AND s.status = 'confirmed'
              AND s.start_at > CURRENT_TIMESTAMP
              AND s.start_at <= CURRENT_TIMESTAMP + interval '5 minutes')
+            OR
+            (((r.type = 'scheduledPracticeAccepted' AND s.status = 'confirmed')
+              OR (r.type = 'scheduledPracticeDeclined' AND s.status = 'declined'))
+             AND s.start_at + s.duration_minutes * interval '1 minute' > CURRENT_TIMESTAMP)
           )
         ORDER BY s.start_at, r.session_id, r.user_id
         LIMIT 20
