@@ -8,6 +8,6 @@ build_property.PlatformNeutralAssembly =
 build_property.EnforceExtendedAnalyzerRules = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = UserProfileService.Data
-build_property.ProjectDir = /home/aybouatr/transcendence/backend/UserManagement-Service/UserProfileService.Data/
+build_property.ProjectDir = /src/UserProfileService.Data/
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 

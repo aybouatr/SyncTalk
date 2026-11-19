@@ -58,6 +58,39 @@ namespace DataAccesLayer
             return false;
         }
 
+        public static bool DeleteMatchInteractions(long studentID,long partnerStudentID)
+        {
+            try
+            {
+                using var connection =
+                    new NpgsqlConnection(
+                        SettingDataAccessConnectionString.ConnectionString);
+
+                connection.Open();
+
+                string query = @"
+                    DELETE FROM public.match_interactions
+                    WHERE (fr_pair1 = @studentID AND fr_pair2 = @partnerStudentID)
+                       OR (fr_pair1 = @partnerStudentID AND fr_pair2 = @studentID);
+                ";
+
+                using var command = new NpgsqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@studentID", studentID);
+                command.Parameters.AddWithValue("@partnerStudentID", partnerStudentID);
+
+                int rowsAffected = command.ExecuteNonQuery();
+
+                return rowsAffected > 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error deleting MatchInteractions: {ex.Message}");
+                return false;
+            }
+        }
+
         public static bool GetIDByStudentIds(long studentId, long matchedStudentId, out long matchInteractionId)
         {
             matchInteractionId = -1;

@@ -337,3 +337,6 @@
 /home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/Debug/net8.0/UserProfileService.Api.pdb
 /home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/Debug/net8.0/UserProfileService.Api.genruntimeconfig.cache
 /home/aybouatr/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/Debug/net8.0/ref/UserProfileService.Api.dll
+/home/pc/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/Debug/net8.0/UserProfileService.Api.dll
+/home/pc/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/Debug/net8.0/refint/UserProfileService.Api.dll
+/home/pc/ft_transcendence/backend/UserManagement-Service/UserProfileService.Api/obj/Debug/net8.0/UserProfileService.Api.pdb

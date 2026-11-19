@@ -222,7 +222,22 @@ namespace BusinessLogicLayer
             // return false;
         }
 
-
+        public static bool DeletePartner(long studentId, long partnerId)
+        {
+            try
+            {
+                if (!MatchInteractions.IsExistingMatchInteractions(studentId, partnerId))
+                {
+                    return false;
+                }
+                return MatchInteractions.DeleteMatchInteractions(studentId, partnerId);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in DeletePartner: {ex.Message}");
+                return false;
+            }
+        }
         public static bool GetAllPartnersIDByStudentId(long studentId, out List<long> partnerIds)
         {
             partnerIds = new List<long>();
