@@ -1,10 +1,11 @@
 name = "image-worker"
 main = "src/index.ts"
-compatibility_date = "2026-11-12"
+compatibility_date = "2026-11-18"
+
+[vars]
+PUBLIC_URL = "https://image-worker.eazmir.workers.dev"
 
 [[r2_buckets]]
 bucket_name = "synctalk-images"
 binding = "BUCKET"
-
-[vars]
-PUBLIC_URL = "/api/image"
+remote = true

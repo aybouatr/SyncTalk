@@ -168,7 +168,9 @@ const {
           </section>
 
           {/* Tabs */}
-          <nav className="flex gap-6 border-b border-indigo-100" role="tablist">
+          <nav
+            className="grid grid-cols-2 border-b border-indigo-100 sm:flex sm:gap-6 sm:overflow-x-auto sm:px-8 md:gap-9"
+            role="tablist">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -176,11 +178,11 @@ const {
                 role="tab"
                 aria-selected={tab === t.id}
                 onClick={() => goToTab(t.id)}
-                className={`-mb-px flex items-center gap-2 border-b-2 px-2 py-3 text-sm font-semibold transition ${
-                  tab === t.id
-                    ? "border-indigo-600 text-indigo-700"
-                    : "border-transparent text-slate-700 hover:text-indigo-600"
-                }`}
+                className={`flex items-center justify-start gap-2 whitespace-nowrap border-b-2 px-2 py-3 text-sm font-semibold transition sm:shrink-0 ${
+                tab === t.id
+                  ? "border-indigo-600 text-indigo-700"
+                  : "border-transparent text-slate-700 hover:text-indigo-600"
+              }`}
               >
                 <Icon name={t.icon} className="h-4 w-4" />
                 {t.label}

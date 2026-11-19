@@ -2,7 +2,7 @@ import { type partnerDTO } from "../types/partnerDTO";
 import { useState } from "react";
 import  ScheduleModal from './ScheduleModal';
 import type { LucideIcon } from "lucide-react";
-
+import { createSession } from "../services/sessions.API";
 
 export function ScheduleSessionButton({ partner, Icon, children}: { partner: partnerDTO, Icon: LucideIcon, children: string}) {
     const [schedulePartner, setSchedulePartner] = useState<string | null>(null)
@@ -24,6 +24,7 @@ export function ScheduleSessionButton({ partner, Icon, children}: { partner: par
                     onClose={() => setSchedulePartner(null)}
                     onSubmit={({ startAtISO }) => {
                         console.log('schedule request', schedulePartner, startAtISO)
+                        createSession(partner.userId, startAtISO)
                         setSchedulePartner(null)
                     }}
                 />

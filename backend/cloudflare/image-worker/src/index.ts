@@ -15,7 +15,10 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
 
     if (request.method === "GET") {
-      const key = new URL(request.url).pathname.split("/").pop();
+      let key = new URL(request.url).pathname.replace(/^\/+/, "");
+      if (key.startsWith("api/image/")) {
+        key = key.slice("api/image/".length);
+      }
       if (!key) return new Response("Not found", { status: 404 });
 
       const obj = await env.BUCKET.get(key);
@@ -28,6 +31,11 @@ export default {
     }
     if (request.method !== "POST") {
       return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+    }
+
+    const userId = request.headers.get("X-User-Id");
+    if (!userId) {
+      return new Response("Verified user identity required.", { status: 403 });
     }
 
     const contentLength = Number(request.headers.get("content-length"));
@@ -58,7 +66,7 @@ export default {
       return new Response("Only JPEG, PNG and WebP images are allowed.", { status: 415 });
     }
 
-    const key = `${crypto.randomUUID()}.${extension}`;
+    const key = `${userId}/${crypto.randomUUID()}.${extension}`;
 
     await env.BUCKET.put(key, file.stream(), {
       httpMetadata: { contentType: file.type },
