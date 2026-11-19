@@ -90,3 +90,6 @@ Thumbs.db
 node_modules/
 *.log
 backend/AIFeedbackService/.env
+# .NET build outputs
+**/bin/
+**/obj/
