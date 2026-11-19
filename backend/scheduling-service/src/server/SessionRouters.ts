@@ -49,7 +49,7 @@ router.post('/', async (req: Request, res: Response) => {
         const result = await createNewSession({ user_a: userId, user_b: body.user_b, start_at: startAt });
         // A notification outage must not turn a committed booking into a failed request.
         await sendAppointmentNotifications(result.id).catch(error => {
-            console.error('Invitation delivery failed; queued for retry:', error);
+            console.error('Invitation delivery check failed:', error);
         });
         return Success(res, 'Session created successfully.', result, 201);
     } catch (error) {
@@ -149,7 +149,7 @@ router.patch('/:sessionId/status', async (req: Request, res: Response) => {
         if (!result) return Fail(res, 'This status transition is no longer allowed', 409);
         if (status === 'confirmed' || status === 'declined') {
             await sendAppointmentNotifications(result.id).catch(error => {
-                console.error('Appointment response notification failed; queued for retry:', error);
+                console.error('Appointment response notification delivery check failed:', error);
             });
         }
         return Success(res, 'Session status updated successfully.', result, 200);
