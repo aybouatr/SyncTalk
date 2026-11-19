@@ -1,130 +1,279 @@
-# Scheduling service
+# Scheduling service — frontend guide
 
-Express + PostgreSQL backend for 7-minute appointments. Student IDs are numbers;
-appointment IDs are UUIDs.
+Schedules seven-minute practice sessions between previously matched students.
 
-## Integration with the main application
+## Access and authentication
 
-This branch contains the Scheduling backend. It reuses User Management’s existing
-`GET /api/GetPartnerById?partnerId=<id>` endpoint.
-Frontend, Nginx, and main Compose integration changes are maintained separately.
-The DevOps teammate adds Scheduling to the main Compose stack using this service's
-`Dockerfile`, and configures its database, Profile service URL, and backend network.
+Call through Nginx: **`https://localhost:8080`** in the current Compose setup.
+Use relative URLs with the existing `fetchWithRefresh` helper; it attaches the
+logged-in user's JWT and handles refresh. Do not send identity headers yourself.
+Nginx supplies the verified identity to Scheduling.
 
-## Configuration
-
-See `.env.example` for runtime settings supplied by the main Compose stack.
-Keep actual credentials private.
-
-- `APPOINTMENTS_PORT`: HTTP listening port (default: 8080).
-- `DATABASE_URL`: PostgreSQL connection URL, including credentials, host, port, and database name.
-- `PROFILE_SERVICE_URL`: reachable Profile service base URL.
-- `NOTIFICATION_SERVICE_URL`: Notification base URL, e.g. `http://notification-service:8001`; enables invitations and reminders when configured.
-- `SCHEDULING_INTERNAL_TOKEN`: same secret in Scheduling and the call service, for completion reports.
-
-Nonempty appointment lists require Profile configuration. Completion reporting
-requires its internal token. Missing configuration returns 503.
-
-## API
-
-Public routes require the authenticated gateway's verified headers: `X-User-Id`
-(numeric profile ID), `X-Auth-User-Id` (account ID), `X-User-Email`, and `X-User-Role`.
-Missing or invalid identity returns 401. Scheduling trusts the private gateway;
-it does not verify or forward a JWT. The gateway must overwrite all four headers
-using the Auth verification response, and backend services must remain private.
-
-For Profile calls, Scheduling translates `X-Auth-User-Id` into `X-User-Auth-Id`,
-which User Management's existing middleware expects. It forwards the verified
-student ID, email and role too, with no Authorization header. Only previously
-matched partners can be scheduled; a missing interaction returns 403 before INSERT.
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Database readiness |
-| POST | `/api/appointments` | Create a pending appointment |
-| GET | `/api/appointments` | List own appointments with partner profiles |
-| GET | `/api/appointments/:id` | Read one appointment, participants only |
-| PATCH | `/api/appointments/:id/status` | Confirm, decline, or cancel |
-| GET | `/api/appointments/stats` | Own appointment statistics |
-| POST | `/internal/appointments/:id/complete` | Record actual call start/end times |
-
-Creation body: `{"user_b":35,"start_at":"2030-01-20T18:00:00Z"}`.
-Status body: `{"status":"confirmed"}`. Only the invited student can confirm/decline;
-either participant can cancel. Unanswered pending appointments have a 5-minute
-grace period after their scheduled start; the invited student can confirm or decline
-during that window. Expiry runs at startup, every 30 seconds, and before reads.
-Confirmation is rejected at or after the grace deadline. Confirmed appointments
-are not automatically cancelled. The grace period does not extend the reserved
-7-minute slot.
-Overlapping bookings return 409; adjacent slots are allowed.
-
-Completion requires `Authorization: Bearer <SCHEDULING_INTERNAL_TOKEN>` and
-`{"started_at":"2026-11-15T01:00:00Z","ended_at":"2026-11-15T01:20:30Z"}`.
-Use actual past call times. Identical retries do not double-count minutes.
-
-## Integration notes
-
-The main Compose file must connect Profile and Scheduling on a shared backend
-network. Set `PROFILE_SERVICE_URL` to the User Management base URL, without `/api`.
-Partner data comes from its existing API; `userId` is mapped to `partner.id` and
-`nationnality` to `nationality`. Presence and rating values are passed through from
-User Management. No extra Profile controller or Profile service secret is needed.
-The call-completion token is separate and remains required for internal reports.
-
-Frontend booking/status actions and gateway routing are provided separately.
-Automatic call-completion reporting still needs integration. Started/missed statuses are not automatically assigned. Speaking minutes
-use reported actual call duration, never scheduled duration.
-
-## Appointment notifications
-
-Creation records a `partnerWannaSchedulePractice` invitation for the invited
-student in the same transaction as the appointment. After commit, Scheduling
-attempts `POST /notifications` immediately. The proposer is `callerId`, and
-`user_id` is the invited student. A notification outage does not fail the saved
-booking. Pending invitations retry in the background until their 5-minute grace
-deadline; invitations are not retried after acceptance, decline or cancellation.
-Configuring the Notification URL later allows queued invitations to be sent.
-
-### Reminders
-
-At startup and every 30 seconds, confirmed appointments starting within the next
-5 minutes trigger a `sessionReminder` for each participant through
-`POST /notifications`. Appointments confirmed less than 5 minutes before their
-start are picked up on the next check. Pending, cancelled and already-started
-appointments do not trigger reminders. Delivery is normally within 30 seconds
-after the five-minute threshold, while the service is running.
-
-`scheduled_session_notifications` records each recipient and notification type separately. Successful
-requests are not resent after a restart; failed requests retry after 60 seconds
-while the corresponding invitation or reminder remains eligible. Atomic claims prevent simultaneous
-workers from sending the same reminder during normal processing. Offline users
-still receive a stored notification (`sent_count: 0` is successful).
-
-Notification currently has no idempotency key: a timeout or error after it stores
-the notification, or a crash before Scheduling records success, can cause a
-duplicate on retry. End-to-end deduplication requires Notification support.
-Its payload also has no appointment ID field yet. Status-change notifications
-remain separate work. No Notification, frontend, Nginx or main Compose files are
-changed here; DevOps must supply the Notification URL and shared network.
-
-For local type checking: Node.js 22+, `npm ci`, then `npm run typecheck`.
-
-Gateway integration must preserve the existing auth subrequest and add:
-
-```nginx
-auth_request /_auth_verify;
-auth_request_set $scheduling_id $upstream_http_x_user_id;
-auth_request_set $scheduling_auth_id $upstream_http_x_auth_user_id;
-auth_request_set $scheduling_email $upstream_http_x_user_email;
-auth_request_set $scheduling_role $upstream_http_x_user_role;
-proxy_set_header X-User-Id $scheduling_id;
-proxy_set_header X-Auth-User-Id $scheduling_auth_id;
-proxy_set_header X-User-Email $scheduling_email;
-proxy_set_header X-User-Role $scheduling_role;
-proxy_set_header X-User-Auth-Id "";
-proxy_set_header Authorization "";
+```typescript
+import { fetchWithRefresh } from './fetchWithRefresh';
 ```
 
-Do not clear the verified email/role/account headers in the Scheduling route.
-This is a gateway configuration handoff; no frontend or Nginx files are changed
-on this backend branch.
+Frontend API code lives in `frontend/src/services/sessions.API.ts`.
+Backend routes live in `src/server/SessionRouters.ts`, mounted by `server.ts`.
+
+## Endpoints
+
+| Method | Path | Purpose | Success |
+|---|---|---|---|
+| POST | `/api/appointments` | Propose an appointment | 201 |
+| GET | `/api/appointments` | List the caller's appointments, with partner details | 200 |
+| GET | `/api/appointments/stats` | Get the caller's statistics | 200 |
+| GET | `/api/appointments/:id` | Read one appointment, participants only | 200 |
+| PATCH | `/api/appointments/:id/status` | Confirm, decline or cancel | 200 |
+
+`:id` is the **appointment UUID**, not a student ID.
+
+## 1. Create an appointment and receive its ID
+
+Send only the invited student's numeric Profile ID and the start time:
+
+```typescript
+interface CreateAppointmentRequest {
+  user_b: number;
+  start_at: string; // Future UTC ISO timestamp ending in Z.
+}
+```
+
+```http
+POST /api/appointments HTTP/1.1
+Host: localhost:8080
+Authorization: Bearer <user-JWT>
+Content-Type: application/json
+
+{
+  "user_b": 35,
+  "start_at": "2026-12-01T18:00:00Z"
+}
+```
+
+The request travels over HTTPS. Scheduling gets `user_a` from the authenticated
+identity, sets `status` to `pending`, and uses a fixed seven-minute duration.
+Do not send `id`, `user_a`, `status` or `duration_minutes`; those fields are not
+frontend configuration. The current handler ignores supplied `user_a` and
+`duration_minutes` rather than using them.
+
+The partner must be different from you and have a recorded match interaction
+with you. Self-bookings, invalid dates and nonnumeric partner IDs are rejected.
+Overlapping pending, confirmed or started bookings for either participant return
+409; adjacent seven-minute slots are allowed.
+
+Example **201** response (IDs/timestamps are illustrative):
+
+```json
+{
+  "status": "success",
+  "message": "Session created successfully.",
+  "data": {
+    "id": "550e8400-e29b-41d4-a716-446655440001",
+    "user_a": 12,
+    "user_b": 35,
+    "start_at": "2026-12-01T18:00:00.000Z",
+    "duration_minutes": 7,
+    "status": "pending",
+    "created_at": "2026-11-19T12:00:00.000Z",
+    "actual_started_at": null,
+    "actual_ended_at": null,
+    "speaking_seconds": 0
+  }
+}
+```
+
+**PostgreSQL generates `data.id` using `gen_random_uuid()`.** Keep that returned
+string for reading or changing the appointment. It is also returned in the list.
+Do not generate a replacement UUID in the browser.
+
+```typescript
+const response = await fetchWithRefresh('/api/appointments', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    user_b: partnerId,
+    start_at: selectedDate.toISOString(),
+  }),
+});
+const body = await response.json();
+if (!response.ok) throw new Error(body.message || body.error || 'Booking failed');
+const appointment: Appointment = body.data;
+const sessionId = appointment.id; // Use this in /:id routes.
+```
+
+The current frontend `createSession()` returns `Promise<void>` and discards the
+response body. To use the ID, update that helper to return `body.data` (or its
+`id`) as above. Do not treat its current return value as an appointment.
+
+## 2. Appointment data and response wrappers
+
+JSON dates are strings. Student IDs are numbers; appointment IDs are strings.
+
+```typescript
+interface Appointment {
+  id: string;
+  user_a: number; // Proposer.
+  user_b: number; // Invited student.
+  start_at: string;
+  duration_minutes: number; // Currently always 7.
+  status: 'pending' | 'confirmed' | 'declined' | 'cancelled'
+        | 'started' | 'missed' | 'completed';
+  created_at: string;
+  actual_started_at: string | null;
+  actual_ended_at: string | null;
+  speaking_seconds: number;
+}
+
+interface AppointmentPartner {
+  id: number;
+  userName: string | null;
+  nationality: string | null;
+  pathToProfileImage: string | null;
+  is_online: boolean | null;
+  nativeLanguage: string | null;
+  targetLanguage: string | null;
+  languageLevel: string | null;
+  mutualRating: number | null;
+  preferredTopicsToDiscuss: string | null;
+  interest: number;
+}
+
+type AppointmentListItem = Appointment & { partner: AppointmentPartner };
+```
+
+`GET /api/appointments` returns:
+
+```typescript
+{ success: true, message: string, data: AppointmentListItem[] }
+```
+
+Each entry's `partner` is the other participant's profile. `partner.id` is a
+numeric Profile ID; it is not the appointment's `id`. The recent-partners API
+uses `userId` instead of this `partner.id`. Handle nullable profile fields in UI.
+An empty list is `data: []`. Results are ordered by start time, then ID.
+
+`GET /api/appointments/:id`, POST and PATCH return:
+
+```typescript
+{ status: 'success', message: string, data: Appointment }
+```
+
+Single-read, creation and update responses do **not** include `partner`.
+List and stats use `success: true`; the other endpoints use `status: 'success'`.
+Check `response.ok` and read `body.data` rather than expecting one universal flag.
+
+## 3. Accept, decline or cancel
+
+Use the saved appointment ID in the URL:
+
+```typescript
+const response = await fetchWithRefresh(
+  `/api/appointments/${sessionId}/status`,
+  {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'confirmed' }),
+  },
+);
+const body = await response.json();
+if (!response.ok) throw new Error(body.message || body.error || 'Update failed');
+const updated: Appointment = body.data;
+```
+
+| Current status | Requested status | Who can do it? |
+|---|---|---|
+| pending | confirmed | Invited student (`user_b`) |
+| pending | declined | Invited student (`user_b`) |
+| pending or confirmed | cancelled | Either participant |
+
+Outsiders cannot read or change an appointment. Only the three requested
+statuses above are accepted by PATCH; the frontend cannot mark a call completed.
+There is no reschedule endpoint: cancel the old booking and create a new one.
+
+**Five-minute grace:** for an 18:00 booking, confirmation/decline is allowed until
+just before 18:05. Confirmation is rejected at 18:05. An unanswered invitation
+is cancelled at the next 30-second scan or read. Confirmed bookings are not
+automatically cancelled. The reserved slot still ends at 18:07.
+
+Refresh/invalidate appointment and stats queries after POST/PATCH. Refresh when
+the page regains focus and periodically while showing pending invitations;
+notification arrival alone is not a reliable appointment-state update.
+
+## 4. Statistics
+
+`GET /api/appointments/stats` returns:
+
+```json
+{
+  "success": true,
+  "message": "Session statistics retrieved successfully.",
+  "data": {
+    "totalSessions": 5,
+    "upcoming": 1,
+    "pending": 1,
+    "completed": 1,
+    "cancelled": 1,
+    "missed": 0,
+    "totalSpeakingMinutes": 6.5
+  }
+}
+```
+
+Values above are illustrative. Counts concern appointments containing the caller.
+`upcoming` means confirmed with a future start. `totalSessions` includes all
+statuses, including declined, so it need not equal the displayed counters' sum.
+`totalSpeakingMinutes` uses actual completed-call seconds, not reserved duration.
+Automatic call reporting and assignment of `started`/`missed` remain pending.
+
+## 5. Time zones, notifications and calls
+
+- Convert the user's selected local date/time with `Date.toISOString()` before
+  sending. Display response timestamps with the browser's local date/time format.
+- Scheduling sends `partnerWannaSchedulePractice` to the invited student after
+  saving. A confirmed booking triggers `sessionReminder` for both participants
+  in the five-minute window before start, checked every 30 seconds. Backlogs or
+  delivery failures can delay reminders; failed requests retry after 60 seconds.
+- Failed notification delivery does not invalidate the saved appointment. A
+  timeout after Notification stores it may cause a duplicate on retry.
+- The current notification payload has `user_id`, `callerId`, `type`, `title`,
+  `description`, `created_at` and delivery fields, but **no appointment ID**.
+  `callerId` is a student ID. Open/refresh the appointment list to select the
+  correct booking; do not use the notification row ID as `sessionId`.
+- Acceptance/decline/cancellation notifications are not implemented.
+- Confirming an appointment does not start a call. The frontend's Signaling
+  flow starts calls separately. A Scheduling UUID is not automatically a
+  Signaling room ID; appointment-to-call mapping is not implemented.
+- `/internal/appointments/:id/complete` is for trusted backend call reports,
+  not browser requests. Never put `SCHEDULING_INTERNAL_TOKEN` in frontend code.
+
+## Errors
+
+Most errors have `{ "status": "failed", "message": "..." }`. Missing/invalid
+gateway identity instead returns `{ "error": "Verified gateway identity is required" }`.
+The gateway can also reject a request before it reaches Scheduling.
+
+| HTTP status | Meaning |
+|---|---|
+| 400 | Invalid body, numeric partner ID, date, appointment UUID or requested status |
+| 401 | Login/verified identity missing or Profile authentication rejected |
+| 403 | No previous match, outsider access, or proposer trying to accept/decline |
+| 404 | Appointment or partner not found |
+| 409 | Overlap, stale status, invalid transition or confirmation deadline passed |
+| 500 | Unexpected backend/database failure |
+| 502 | Profile service unreachable or invalid response |
+| 503 | Required Profile configuration missing; internal completion can also be disabled |
+
+Display the backend's `message` or `error`. Keep the booking modal open on failure;
+do not automatically POST again after an uncertain network result because creation
+has no idempotency key. Reload appointments to check whether it was saved first.
+
+## Backend setup
+
+The main Compose starts this service and routes frontend requests through Nginx.
+Supply the ignored `.env` using `.env.example`: `DATABASE_URL`,
+`PROFILE_SERVICE_URL`, `NOTIFICATION_SERVICE_URL` and `APPOINTMENTS_PORT`.
+Startup applies migrations in `userprofiledb`, including the appointment and
+notification-delivery tables. `/health` checks database access for deployment.
+Internal completion additionally requires its service token; ordinary frontend
+appointment operations do not use it.
