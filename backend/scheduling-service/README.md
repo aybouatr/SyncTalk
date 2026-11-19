@@ -240,7 +240,16 @@ Automatic call reporting and assignment of `started`/`missed` remain pending.
   `description`, `created_at` and delivery fields, but **no appointment ID**.
   `callerId` is a student ID. Open/refresh the appointment list to select the
   correct booking; do not use the notification row ID as `sessionId`.
-- Acceptance/decline/cancellation notifications are not implemented.
+- When the invitee confirms or declines, Scheduling sends
+  `scheduledPracticeAccepted` or `scheduledPracticeDeclined` to the original
+  proposer (`user_a`), with the invitee (`user_b`) as `callerId`. The status
+  change and notification event are saved atomically; delivery failures retry
+  without undoing the response. Retries stop when the original booking slot
+  ends or its status no longer matches the event.
+- Notification, Presence, and frontend notification handling must accept both
+  new types. Signaling can list them in its type contract, but Scheduling sends
+  them directly to Notification. These messages must not start an immediate call.
+- Cancellation notifications are not implemented.
 - Confirming an appointment does not start a call. The frontend's Signaling
   flow starts calls separately. A Scheduling UUID is not automatically a
   Signaling room ID; appointment-to-call mapping is not implemented.
