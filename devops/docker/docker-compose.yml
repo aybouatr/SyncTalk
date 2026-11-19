@@ -49,8 +49,6 @@ services:
     container_name: auth-service
     env_file:
       - ../../backend/Auth-Service/.env
-    ports:
-      - "${AUTH_SERVICE_HOST_PORT}:8080"
     secrets:
       - jwt_private_key
       - jwt_public_key
@@ -78,8 +76,6 @@ services:
     container_name: user-profile-service
     env_file:
       - ../../backend/UserManagement-Service/.env
-    ports:
-      - "${USER_MANAGEMENT_HOST_PORT}:8080"
     secrets:
       - jwt_public_key
     depends_on:
