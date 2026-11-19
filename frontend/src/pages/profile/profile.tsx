@@ -114,14 +114,14 @@ const {
                 </p>
               </div>
 
-              <button
+              {/* <button
                 type="button"
                 onClick={() => goToTab("edit")}
                 className="flex items-center gap-2 rounded-xl border border-indigo-400 bg-white/70 px-6 py-2.5 font-semibold text-indigo-950 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
                 <Icon name="pencil" className="h-4 w-4" />
                 Edit Profile
-              </button>
+              </button> */}
             </div>
 
             <div className="grid divide-y divide-indigo-100 border-t border-indigo-100 bg-white/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
