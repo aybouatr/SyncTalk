@@ -1,11 +1,17 @@
+import { useState, type MouseEvent } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../../components/Navbar/LoginNavbar";
 import AlertMessage from "../../components/Register/AlertMessage";
 import LanguageSelect from "./../../components/LanguageSelect";
 import LevelCard from "./../../components/LevelCard";
 import { LEVELS } from "./../../utils/LanguageLevelHelpers";
 import useLanguageLevel from "../../hooks/UseLanguageLevel";
+// Change this path to where your legal file really is
+import { LegalModal, type LegalPage } from "../../pages/PrivacyPolicy/PrivacyPolicy";
 
 export default function LanguageLevel() {
+  const [legalPage, setLegalPage] = useState<LegalPage | null>(null);
+
   const {
     languages,
     isLoading,
@@ -26,6 +32,12 @@ export default function LanguageLevel() {
     handleComplete,
   } = useLanguageLevel();
 
+  const openLegal = (page: LegalPage) => (e: MouseEvent) => {
+    e.preventDefault();  // do not navigate to the page
+    e.stopPropagation(); // do not toggle the checkbox inside the label
+    setLegalPage(page);
+  };
+
   return (
     <>
       <Navbar />
@@ -37,7 +49,10 @@ export default function LanguageLevel() {
         <AlertMessage notice={notice} />
 
         {isError && (
-          <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div
+            role="alert"
+            className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+          >
             Could not load the languages.
             <button
               type="button"
@@ -94,16 +109,6 @@ export default function LanguageLevel() {
           ))}
         </div>
 
-        {/* Help link */}
-        {/* <div className="mt-8 text-center">
-          <button
-            type="button"
-            className="text-sm text-slate-500 underline underline-offset-2 transition hover:text-slate-800"
-          >
-            Not sure about your {language?.flag} {language?.language ?? "language"} level?
-          </button>
-        </div> */}
-
         {/* Terms */}
         <label className="mt-5 flex cursor-pointer items-center gap-3 text-sm text-slate-600">
           <input
@@ -114,14 +119,21 @@ export default function LanguageLevel() {
           />
           <span>
             I agree to the{" "}
-            <a href="#" className="font-semibold text-slate-900 underline">
+            <Link
+              to="/terms"
+              onClick={openLegal("terms")}
+              className="font-semibold text-slate-900 underline"
+            >
               Terms of Service
-            </a>{" "}
+            </Link>{" "}
             and{" "}
-            <a href="#" className="font-semibold text-slate-900 underline">
+            <Link
+              to="/privacy"
+              onClick={openLegal("privacy")}
+              className="font-semibold text-slate-900 underline"
+            >
               Privacy Policy
-            </a>
-            .
+        </Link>
           </span>
         </label>
 
@@ -135,6 +147,11 @@ export default function LanguageLevel() {
           Complete
         </button>
       </main>
+
+      {/* Legal modal */}
+      {legalPage && (
+        <LegalModal page={legalPage} onClose={() => setLegalPage(null)} />
+      )}
     </>
   );
 }

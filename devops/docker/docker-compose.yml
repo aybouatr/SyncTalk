@@ -29,10 +29,9 @@ services:
       scheduling-service:
         condition: service_started
     networks:
-      - backend-network
+      - app-network
 
   image-worker:
-    # profiles: ["deploy"]
     build:
       context: ../../backend/cloudflare/image-worker
       dockerfile: Dockerfile
@@ -53,7 +52,7 @@ services:
       - jwt_private_key
       - jwt_public_key
     healthcheck:
-      test: ["CMD-SHELL", "curl --fail --silent http://localhost:8080/health || exit 1"]
+      test: ["CMD-SHELL", "curl --fail --silent http://auth-service:8080/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -67,7 +66,7 @@ services:
       signaling:
         condition: service_started
     networks:
-      - backend-network
+      - app-network
 
   user-profile-service:
     build:
@@ -82,23 +81,21 @@ services:
       postgres:
         condition: service_healthy
     networks:
-      - backend-network
+      - app-network
 
   matching-service:
     build:
       context: ../../backend/MatchmakingService
       dockerfile: Dockerfile
     container_name: matching-service
-    ports:
-      - "8001:8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://matching-service:8000/health', timeout=3)"]
       interval: 10s
       timeout: 5s
       retries: 5
     restart: unless-stopped
     networks:
-      - backend-network
+      - app-network
 
   postgres:
     image: postgres:16
@@ -107,20 +104,18 @@ services:
       POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB must be set}"
       POSTGRES_USER: "${POSTGRES_USER:?POSTGRES_USER must be set}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}"
-    ports:
-      - "${POSTGRES_HOST_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ../../backend/UserManagement-Service/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - ../../backend/UserManagement-Service/database/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
       - ../../backend/Auth-Service/database/init-auth.sql:/docker-entrypoint-initdb.d/00-init-auth.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d userprofiledb"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - backend-network
+      - app-network
 
   # coturn:
   #   build:
@@ -139,61 +134,55 @@ services:
     container_name: signaling-server
     restart: unless-stopped
     networks:
-      - backend-network
+      - app-network
 
   presence-service:
     build:
       context: ../../backend/presence-service
-    ports:
-      - "127.0.0.1:8000:8000"
+      dockerfile: Dockerfile
+    container_name: presence-service
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://presence-service:8000/health', timeout=3).close()"]
       interval: 5s
       timeout: 5s
       retries: 5
       start_period: 10s
     restart: unless-stopped
     networks:
-      - backend-network
+      - app-network
 
   notification-service:
     build:
       context: ../../backend/notification-service
-    environment:
-      PRESENCE_SERVICE_URL: http://presence-service:8000
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@postgres:5432/userprofiledb
-    ports:
-      - "127.0.0.1:8002:8001"
+    container_name: notification-service
+    env_file:
+      - ../../backend/notification-service/.env
     depends_on:
       presence-service:
         condition: service_healthy
     restart: unless-stopped
     networks:
-      - backend-network
+      - app-network
 
   speech-feedback-api:
     build: ../../backend/AIFeedbackService
     container_name: speech-feedback-api
     env_file:
       - ../../backend/AIFeedbackService/.env
-    ports:
-      - "127.0.0.1:8010:8010"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8010/health', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://speech-feedback-api:8010/health', timeout=3)"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
     networks:
-      - backend-network
-    
+      - app-network
+
   scheduling-service:
     build: ../../backend/scheduling-service
     container_name: scheduling-service
     env_file:
       - ../../backend/scheduling-service/.env
-    ports:
-      - "127.0.0.1:8003:8080"
     secrets:
       - jwt_public_key
     depends_on:
@@ -205,15 +194,14 @@ services:
         condition: service_started
     restart: unless-stopped
     networks:
-      - backend-network
+      - app-network
 
 networks:
-  backend-network:
+  app-network:
     driver: bridge
 
 volumes:
   postgres_data:
-  image_data:
 
 secrets:
   jwt_private_key:
