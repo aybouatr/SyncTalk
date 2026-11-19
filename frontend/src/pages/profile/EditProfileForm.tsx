@@ -78,24 +78,17 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
         </div>
       </Section>
       <Section title="Languages">
-        <Field label="Native Language">
-          <LanguageSelect
-            value={form.nativeLanguage}
-            onChange={setField("nativeLanguage")}
-            names={languageNames}
-            isLoading={languagesLoading}
-            placeholder="Select native language"
-          />
-        </Field>
-        <Field label="Target Language">
-          <LanguageSelect
-            value={form.targetLanguage}
-            onChange={setField("targetLanguage")}
-            names={languageNames}
-            isLoading={languagesLoading}
-            placeholder="Select target language"
-          />
-        </Field>
+        <div className="sm:col-span-2">
+          <Field label="Target Language">
+            <LanguageSelect
+              value={form.targetLanguage}
+              onChange={setField("targetLanguage")}
+              names={languageNames}
+              isLoading={languagesLoading}
+              placeholder="Select target language"
+            />
+          </Field>
+        </div>
         {languagesError && (
           <p className="text-xs text-red-600 sm:col-span-2">Could not load languages.</p>
         )}

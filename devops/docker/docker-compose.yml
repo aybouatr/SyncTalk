@@ -10,7 +10,7 @@ services:
         nginx: ../nginx
     container_name: nginx
     ports:
-      - "8080:8080"
+      - "8080:443"
     depends_on:
       auth-service:
         condition: service_healthy
