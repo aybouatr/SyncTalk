@@ -233,10 +233,40 @@ function SessionStatusBadge({ status }: { status: string }) {
     );
 }
 
+function CancelSessionButton({ sessionId, partnerId }: { sessionId: number; partnerId: number }) {
+    const handleCancel = () => {
+        updateSessionStatus(sessionId, "cancelled")
+            .then(() => {
+                console.log('Session cancelled successfully');
+            })
+            .catch((error) => {
+                console.error('Error cancelling session:', error);
+            });
+        console.log('cancel session', sessionId, partnerId)
+    };
+
+    return (
+        <button
+            type="button"
+            className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:hover:bg-slate-100"
+            onClick={handleCancel}
+        >
+            <X className="h-4 w-4" strokeWidth={2} />
+            Cancel
+        </button>
+    );
+}
+
 function SessionActions({ status , session }: { status: string; session: sessionsDTO }) {
 
     const {data : requester, isLoading: isRequesterLoading, isError: isRequesterError} = useUserData();
     const { partner } = session ;
+    // const [sessionReady, setSessionReady] = useState(false);
+
+    // useEffect(() => {
+
+    // }, [status, session.start_at]);
+
 
     if (isRequesterLoading) {
         return <Loading message="loading user data..." />;
@@ -248,16 +278,24 @@ function SessionActions({ status , session }: { status: string; session: session
 
     if (status === "confirmed") {
         return (
-            <button type="button" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#3308e5] px-6 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(51,8,229,0.7)] transition hover:bg-[#2a06c4]">
-                <Video className="h-4 w-4" strokeWidth={1.8} />
-                Join session
-            </button>
+            <div className="flex gap-2">
+                <button type="button" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#3308e5] px-6 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(51,8,229,0.7)] transition hover:bg-[#2a06c4]">
+                    <Video className="h-4 w-4" strokeWidth={1.8} />
+                    Join session
+                </button>
+                <CancelSessionButton sessionId={session.id} partnerId={partner.userId} />
+            </div>
+        );
+    }
+    if (status === "pending" && session.user_a === requester.id) {
+        return (
+            <CancelSessionButton sessionId={session.id} partnerId={partner.userId} />
         );
     }
     if (status === "pending") {
         return (
             <div className="flex gap-2">
-                <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-medium text-[#3308e5] transition hover:bg-indigo-50"
+                <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-medium text-[#3308e5] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:hover:bg-slate-100"
                     onClick={() => {
                         updateSessionStatus(session.id, "confirmed")
                         .then(() => {
@@ -273,7 +311,7 @@ function SessionActions({ status , session }: { status: string; session: session
                     <Check className="h-4 w-4" strokeWidth={2} />
                     Accept
                 </button>
-                <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:hover:bg-slate-100"
                     onClick={() => {
                         updateSessionStatus(session.id, "cancelled")
                         .then(() => {

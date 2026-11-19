@@ -8,7 +8,8 @@ export interface AppointmentNotification {
     session_id: UUID;
     user_id: StudentId;
     claim_id: UUID;
-    type: 'partnerWannaSchedulePractice' | 'sessionReminder';
+    type: 'partnerWannaSchedulePractice' | 'sessionReminder'
+        | 'scheduledPracticeAccepted' | 'scheduledPracticeDeclined';
     start_at: Date;
     partner_id: StudentId;
 }
