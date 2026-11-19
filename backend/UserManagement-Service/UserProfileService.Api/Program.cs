@@ -100,20 +100,6 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("StudentApiCorsPolicy", policy =>
-    {
-        policy
-            .WithOrigins(
-                "https://localhost:7215",
-                "http://localhost:3000",
-                "http://localhost:5002"
-            )
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
 
 var app = builder.Build();
 
@@ -127,15 +113,11 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// app.UseHttpsRedirection();
 
 app.UseCors("StudentApiCorsPolicy");
 
 app.UseAuthentication();
 
-// The private profile API receives these identity headers from the gateway,
-// which replaces them with claims verified by AuthService. Internal routes
-// authenticate only their explicitly configured service JWT scheme.
 
 app.Use(async (context, next) =>
 {

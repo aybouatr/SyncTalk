@@ -9,12 +9,12 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace NationalityController.Api.Controllers
 {
-    [Authorize]
+    // [Authorize]
     [Route("api")]
     [ApiController]
     public class MatchInteractionsController : ControllerBase
     {
-        [Authorize(Roles = "Student")]
+        // [Authorize(Roles = "Student")]
         [HttpGet("GetRecentPartners")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -48,7 +48,7 @@ namespace NationalityController.Api.Controllers
     
         }
 
-        [Authorize(Roles = "Student")]
+        // [Authorize(Roles = "Student")]
         [HttpPost("AddMatchInteraction")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -90,7 +90,7 @@ namespace NationalityController.Api.Controllers
             return Ok(count);
         }
 
-        [Authorize(Roles = "Student")]
+        // [Authorize(Roles = "Student")]
         [HttpGet("GetPartnerById")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -109,7 +109,7 @@ namespace NationalityController.Api.Controllers
             return Ok(matchInteraction);
         }
 
-        [AllowAnonymous]
+        // [AllowAnonymous]
         [ApiExplorerSettings(IgnoreApi = true)]
         [HttpGet("/internal/partners/{studentId:long}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
