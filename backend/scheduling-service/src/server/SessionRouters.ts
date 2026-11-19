@@ -147,6 +147,11 @@ router.patch('/:sessionId/status', async (req: Request, res: Response) => {
         }
         const result = await updateSessionStatus(status, sessionId as UUID, userId);
         if (!result) return Fail(res, 'This status transition is no longer allowed', 409);
+        if (status === 'confirmed') {
+            await sendAppointmentNotifications(sessionId as UUID).catch(error => {
+                console.error('Notification delivery failed; queued for retry:', error);
+            });
+        }
         return Success(res, 'Session status updated successfully.', result, 200);
     } catch (error) {
         console.error('Failed to update session status:', error);

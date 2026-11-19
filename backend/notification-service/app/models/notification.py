@@ -9,6 +9,8 @@ class Notification(BaseModel):
     type: Literal[
         "partnerWannaSchedulePractice",
         "partnerWannaPracticeNow",
+        "scheduledPracticeAccepted",
+        "scheduledPracticeDeclined",
         "sessionReminder",
         "CallAccepted",
         "CallDeclined",

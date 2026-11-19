@@ -49,7 +49,9 @@ export function subscribe<C extends Channel>(channel: C, listener: (msg: Channel
 
 const createSocketUrl = (): string => {
   const token = getAccessToken();
-  return `ws://${window.location.host}/ws/presence?token=${token}`;
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const socketUrl = `${protocol}//${window.location.host}/ws/presence?token=${token}`;
+  return socketUrl;
 };
 
 const handleSocketMessage = (event: MessageEvent) => {

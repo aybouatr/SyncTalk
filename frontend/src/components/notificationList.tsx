@@ -17,7 +17,7 @@ export function NotificationsDropdown({
   const handleClick = (n: AppNotification) => {
     onRead(n.id!)
     
-    if (n.type === 'sessionReminder' || n.type === 'partnerWannaSchedulePractice') {
+    if (n.type === 'sessionReminder' || n.type === 'partnerWannaSchedulePractice' || n.type === 'scheduledPracticeAccepted' || n.type === 'scheduledPracticeDeclined') {
       onClose?.()
       navigate('/sessions')
     }

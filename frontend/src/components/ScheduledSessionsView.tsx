@@ -10,6 +10,8 @@ import HeroImage from '../../public/synctalk_sessions_hero_extracted.png'
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
 import { ScheduleSessionButton } from "./scheduleSessionButton";
+import { useUserData } from "../services/student.Api";
+import { updateSessionStatus } from "../services/updateSessionStatus";
 
 interface sessionStatsProps {
     sessionStats : sessionsStatsDTO | undefined;
@@ -233,7 +235,16 @@ function SessionStatusBadge({ status }: { status: string }) {
 
 function SessionActions({ status , session }: { status: string; session: sessionsDTO }) {
 
+    const {data : requester, isLoading: isRequesterLoading, isError: isRequesterError} = useUserData();
     const { partner } = session ;
+
+    if (isRequesterLoading) {
+        return <Loading message="loading user data..." />;
+    }
+
+    if (isRequesterError || !requester) {
+        return <LoadingError message="Error occurred while fetching user data." />;
+    }
 
     if (status === "confirmed") {
         return (
@@ -248,13 +259,33 @@ function SessionActions({ status , session }: { status: string; session: session
             <div className="flex gap-2">
                 <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-medium text-[#3308e5] transition hover:bg-indigo-50"
                     onClick={() => {
+                        updateSessionStatus(session.id, "confirmed")
+                        .then(() => {
+                            console.log('Session accepted successfully');
+                        })
+                        .catch((error) => {
+                            console.error('Error accepting session:', error);
+                        });
                         console.log('accept session', session.id, partner.userId)
                     }}
+                    disabled={session.user_a === requester.id}
                 >
                     <Check className="h-4 w-4" strokeWidth={2} />
                     Accept
                 </button>
-                <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50">
+                <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                    onClick={() => {
+                        updateSessionStatus(session.id, "cancelled")
+                        .then(() => {
+                            console.log('Session declined successfully');
+                        })
+                        .catch((error) => {
+                            console.error('Error declining session:', error);
+                        });
+                        console.log('decline session', session.id, partner.userId)
+                    }}
+                    disabled={session.user_a === requester.id}
+                >
                     <X className="h-4 w-4" strokeWidth={2} />
                     Decline
                 </button>

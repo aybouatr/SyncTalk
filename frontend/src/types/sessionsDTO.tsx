@@ -3,8 +3,8 @@ import type {partnerDTO} from './partnerDTO';
 
 export type sessionsDTO = {
   	id: number;
-    user_a: string;
-    user_b: string;
+    user_a: number;
+    user_b: number;
     start_at: string; // ISO date string from JSON
     status: string;
     created_at: string; // ISO date string from JSON
