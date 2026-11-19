@@ -25,15 +25,15 @@ router.post('/', async (req: Request, res: Response) => {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return Fail(res, 'Expected a JSON object', 400);
     }
-    if (body.user_a !== undefined && body.user_a !== userId) {
-        return Fail(res, 'Cannot create an appointment as another student', 403);
-    }
+    // if (body.user_a !== undefined && body.user_a !== userId) {
+    //     return Fail(res, 'Cannot create an appointment as another student', 403);
+    // }
     if (!Number.isSafeInteger(body.user_b) || body.user_b <= 0 || body.user_b === userId) {
         return Fail(res, 'user_b must be a different positive numeric student ID', 400);
     }
-    if (body.duration_minutes !== undefined && body.duration_minutes !== SESSION_DURATION_MINUTES) {
-        return Fail(res, 'Appointments last 7 minutes', 400);
-    }
+    // if (body.duration_minutes !== undefined && body.duration_minutes !== SESSION_DURATION_MINUTES) {
+    //     return Fail(res, 'Appointments last 7 minutes', 400);
+    // }
     // Require an unambiguous UTC timestamp; reject normalized dates such as Feb 30.
     if (typeof body.start_at !== 'string' ||
         !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(body.start_at)) {

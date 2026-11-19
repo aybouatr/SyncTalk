@@ -246,7 +246,11 @@ function SessionActions({ status , session }: { status: string; session: session
     if (status === "pending") {
         return (
             <div className="flex gap-2">
-                <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-medium text-[#3308e5] transition hover:bg-indigo-50">
+                <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-medium text-[#3308e5] transition hover:bg-indigo-50"
+                    onClick={() => {
+                        console.log('accept session', session.id, partner.userId)
+                    }}
+                >
                     <Check className="h-4 w-4" strokeWidth={2} />
                     Accept
                 </button>

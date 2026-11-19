@@ -26,6 +26,8 @@ services:
         condition: service_started
       signaling:
         condition: service_started
+      scheduling-service:
+        condition: service_started
     networks:
       - backend-network
 
@@ -190,6 +192,26 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    networks:
+      - backend-network
+    
+  scheduling-service:
+    build: ../../backend/scheduling-service
+    container_name: scheduling-service
+    env_file:
+      - ../../backend/scheduling-service/.env
+    ports:
+      - "127.0.0.1:8003:8080"
+    secrets:
+      - jwt_public_key
+    depends_on:
+      postgres:
+        condition: service_healthy
+      user-profile-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+    restart: unless-stopped
     networks:
       - backend-network
 

@@ -48,3 +48,26 @@ export function useSessionStats() {
         staleTime: STALE_TIME,
     });
 }
+
+// interface CreateAppointmentRequest {
+//   user_b: number;      // required: invited student's ID. Positive safe integer, and not your own ID.
+//   start_at: string;    // required: UTC ISO timestamp ending in "Z", in the future
+//   user_a?: number;     // optional: if sent, it must equal the authenticated user's ID, otherwise 403
+// }
+
+
+
+
+export function createSession(partnerId: number, startAtISO: string): Promise<void> {
+    return fetchWithRefresh("/api/appointments", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ user_b: partnerId, start_at: startAtISO }),
+    }).then((response) => {
+        if (!response.ok) {
+            throw new Error("Failed to create session");
+        }
+    });
+}
