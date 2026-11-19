@@ -32,13 +32,13 @@ services:
       - backend-network
 
   image-worker:
-    profiles: ["deploy"]
+    # profiles: ["deploy"]
     build:
-      context: ../backend/cloudflare/image-worker
+      context: ../../backend/cloudflare/image-worker
       dockerfile: Dockerfile
     container_name: image-worker
     env_file:
-      - ../backend/cloudflare/.env
+      - ../../backend/cloudflare/.env
     command: ["npx", "wrangler", "deploy"]
     restart: "no"
 
