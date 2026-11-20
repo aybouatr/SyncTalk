@@ -4,7 +4,9 @@ export type NotificationType =
   | 'scheduledPracticeDeclined'
   | 'partnerWannaPracticeNow'
   | 'partnerCancledPractice'
+  | 'practiceNowAccepted'
   | 'sessionReminder'
+  | 'sessionReady'
   | 'CallAccepted'
   | 'CallDeclined'
 
@@ -18,4 +20,5 @@ export interface AppNotification {
   read: boolean
   callerId?: number | null
   roomId?: string | null
+  session_id?: string | null
 }

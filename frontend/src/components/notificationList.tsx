@@ -18,10 +18,11 @@ export function NotificationsDropdown({
     onRead(n.id!)
     
     if (
-        n.type === 'sessionReminder' || 
         n.type === 'partnerWannaSchedulePractice' || 
         n.type === 'scheduledPracticeAccepted' || 
-        n.type === 'scheduledPracticeDeclined'
+        n.type === 'scheduledPracticeDeclined' ||
+        n.type === 'sessionReminder' || 
+        n.type === 'sessionReady'
       ) {
         onClose?.()
         navigate('/sessions')
