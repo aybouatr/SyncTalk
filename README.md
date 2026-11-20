@@ -128,16 +128,14 @@ PostgreSQL 16 hosts two databases. An account ID identifies a login. A student I
 
 ## Modules
 
-Our plan totals **18 points**. The table shows what the team intends to demonstrate. A module earns its points when its full requirements pass peer evaluation.
+Our plan totals **19 points**. The table shows what the team intends to demonstrate. A module earns its points when its full requirements pass peer evaluation.
 
-### Web — 9 planned points
+### Web — 7 planned points
 
 | Module | Points | What to show | Contributors |
 |---|---:|---|---|
-| React · Web minor | 1 | Open the sessions page and follow a booking from the form into the React view. | (eazmir, oukhiar) |
-| Express · Web minor | 1 | Follow the same request through the Scheduling route and its database query. | (sel-jari, oukhiar) |
+| Frontend and backend frameworks · Web major | 2 | Follow an appointment from the React form through the Express Scheduling API to PostgreSQL. | (aybouatr, eazmir, oukhiar, ibennaje, sel-jari) |
 | WebSockets · Web major | 2 | Sign in as two students, deliver a live invitation and reconnect one browser. | (oukhiar, ibennaje, eazmir) |
-| User interaction · Web major | 2 | Planned. Profiles exist. The module also requires basic chat and a friends system with add, remove and list. | Profiles (aybouatr). TODO: Confirm chat and friends contributors. |
 | ORM · Web minor | 1 | Trace an inbox request through Notification’s SQLAlchemy model and async database session. | (ibennaje) |
 | Complete notification system · Web minor | 1 | Planned. Appointment notifications exist. The module requires coverage of all creation, update and deletion actions. | Appointment notifications (ibennaje). TODO: Credit remaining coverage. |
 | Advanced search · Web minor | 1 | The target is filtering, sorting and pagination. Recent Partners currently filters names on the loaded page and supports paging. | Recent Partners (oukhiar, eazmir). TODO: Confirm remaining search work. |
@@ -163,7 +161,18 @@ Our plan totals **18 points**. The table shows what the team intends to demonstr
 |---|---:|---|---|
 | Backend microservices · DevOps major | 2 | Trace one match across the matching and signaling services, then one booking across Scheduling and Notification. | Deployment (eazmir). Service implementation credits are listed under Features. |
 
-**5 majors × 2 + 8 minors × 1 = 18 planned points.**
+### Modules of Choice — 3 planned points
+
+| Module | Points | What to show | Contributors |
+|---|---:|---|---|
+| WebRTC video calling · custom major | 2 | Start a two-way browser call and show how the peers exchange offers, answers and ICE candidates, then release media and the connection when the call ends. | (oukhiar) |
+| Language-partner matchmaking · custom minor | 1 | Queue learners and show how the service ranks partners, reserves both learners together, and reuses the same match on a signaling retry. | (sel-jari) |
+
+**WebRTC video calling.** Live conversation is central to language practice. The major covers coordinating the two browsers through Signaling, negotiating an audio and video connection, and managing the call lifecycle.
+
+**Matchmaking.** The matching queue helps learners find a practice partner on demand. It filters by target language and ranks candidates by level difference, shared interests and recent pairings. Reserving both learners in one operation and reusing the session ID on retries are the technical challenges behind this minor. [Matchmaking service](backend/MatchmakingService/README.md)
+
+**6 majors × 2 + 7 minors × 1 = 19 planned points.**
 
 **TODO:** For each claimed module, explain why we chose it and how it works. Verify the implementation and contributor credits, then update the claimed total. Evaluation requires at least 14 points from fully working modules.
 
