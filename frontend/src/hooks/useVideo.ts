@@ -7,7 +7,7 @@ import {
     startRecordingLocalStream,
     stopRecordingLocalStream,
 } from '../services/webRtc-exchange'
-import { uploadAudio } from '../services/audioUpload'
+import { uploadAudio, extractTranscript } from '../services/audioUpload'
 import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { queryClient } from '../App'
@@ -104,16 +104,28 @@ async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
         const blob = await stopRecordingLocalStream()
         if (!blob || blob.size === 0) throw new Error('No audio recorded')
 
-        const aiFeedback = await uploadAudio(blob)
+        let opened = false
+        const aiFeedback = await uploadAudio(blob, (partialJson) => {
+            const transcript = extractTranscript(partialJson)
+            if (transcript === null) return
+            queryClient.setQueryData(['aiFeedbackStream'], transcript)
+            if (!opened) {
+                opened = true
+                ui.onWaitingChange(false)
+                ui.openFeedback()
+            }
+        })
 
         updateLastAiFeedback(aiFeedback).catch((error) => {
             console.error('Failed to update last AI feedback:', error)
         }).finally(() => {
             queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
+            queryClient.removeQueries({ queryKey: ['aiFeedbackStream'] })
             ui.onWaitingChange(false)
             ui.openFeedback()
         })
     } catch (error) {
+        queryClient.removeQueries({ queryKey: ['aiFeedbackStream'] })
         ui.onWaitingChange(false)
         console.error('AI feedback failed:', error)
     }

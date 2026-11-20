@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useLastAiFeedback } from '../services/last-AI-Feedback.API'
 
 interface AiFeedbackProps {
@@ -7,6 +8,12 @@ interface AiFeedbackProps {
 
 export default function AiFeedback({ onClose }: AiFeedbackProps) {
     const { data: feedback, isLoading, error } = useLastAiFeedback();
+    // Transcript text that arrives while the AI is still answering (set in useVideo).
+    const { data: streamingTranscript } = useQuery<string>({
+        queryKey: ['aiFeedbackStream'],
+        queryFn: () => '',
+        enabled: false,
+    });
 
     return (
         <div
@@ -35,7 +42,17 @@ export default function AiFeedback({ onClose }: AiFeedbackProps) {
                     </button>
                 </div>
 
-                {isLoading ? (
+                {streamingTranscript !== undefined ? (
+                    <div className="mt-5 space-y-5">
+                        <div className="rounded-xl bg-slate-50 p-4">
+                            <h3 className="text-sm font-semibold text-slate-900">Session transcript</h3>
+                            <p className="mt-2 break-words whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
+                                {streamingTranscript}
+                            </p>
+                        </div>
+                        <p className="text-sm text-slate-500" aria-live="polite">Analyzing your pronunciation and grammar...</p>
+                    </div>
+                ) : isLoading ? (
                     <p className="mt-6 text-sm text-slate-500">Loading your feedback...</p>
                 ) : error ? (
                     <p role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">

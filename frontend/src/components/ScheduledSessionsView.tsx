@@ -323,7 +323,7 @@ function SessionActions({ status , session }: { status: string; session: session
                 </button>
                 <button type="button" className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:hover:bg-slate-100"
                     onClick={() => {
-                        updateSessionStatus(session.id, "cancelled")
+                        updateSessionStatus(session.id, "declined")
                         .then(() => {
                             console.log('Session declined successfully');
                             refreshSessions();
