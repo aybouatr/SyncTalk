@@ -2,7 +2,7 @@ import express from 'express'
 import { readUser } from '../utils/userDataReader';
 import appointmentRouter from './SessionRouters'
 import completionRouter from './CompletionRouter';
-import { closeDatabase, checkDatabase, cancelExpiredPending } from '../db/db';
+import { closeDatabase, checkDatabase, expireAppointments } from '../db/db';
 import { sendAppointmentNotifications } from '../services/appointmentNotifications';
 
 const app = express();
@@ -23,12 +23,12 @@ app.use('/api/appointments', appointmentRouter)
 const PORT = process.env.APPOINTMENTS_PORT || 8080;
 async function start() {
     try {
-        await cancelExpiredPending();
+        await expireAppointments();
         let maintenanceTask: Promise<void> | null = null;
         const runMaintenance = () => {
             if (maintenanceTask) return;
             maintenanceTask = (async () => {
-                await cancelExpiredPending();
+                await expireAppointments();
                 await sendAppointmentNotifications();
             })().catch(error => console.error('Appointment maintenance failed:', error))
                 .finally(() => { maintenanceTask = null; });

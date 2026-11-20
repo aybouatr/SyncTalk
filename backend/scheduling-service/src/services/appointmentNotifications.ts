@@ -5,12 +5,13 @@ import { getDueNotifications } from '../db/db';
 function appointmentMessage(notification: AppointmentNotification) {
     const startAt = notification.start_at.toISOString();
     const startTime = notification.start_at.getTime();
+    const graceEnd = startTime + 5 * 60_000;
     const slotEnd = startTime + notification.duration_minutes * 60_000;
     const partner = `Student ${notification.partner_id}`;
     switch (notification.type) {
         case 'partnerWannaSchedulePractice':
             return {
-                expiresAt: startTime + 5 * 60_000,
+                expiresAt: graceEnd,
                 title: 'Practice invitation',
                 description: `${partner} invited you to practise at ${startAt} (UTC).`,
             };
@@ -31,6 +32,11 @@ function appointmentMessage(notification: AppointmentNotification) {
                 title: 'Practice session cancelled',
                 description: `Your practice session at ${startAt} (UTC) was cancelled.`,
             };
+        case 'sessionMissed':
+            return {
+                title: 'Practice session missed',
+                description: `Your practice session at ${startAt} (UTC) was marked as missed.`,
+            };
         case 'sessionReminder':
             return {
                 expiresAt: startTime,
@@ -39,7 +45,7 @@ function appointmentMessage(notification: AppointmentNotification) {
             };
         case 'sessionReady':
             return {
-                expiresAt: slotEnd,
+                expiresAt: graceEnd,
                 title: 'Practice call ready',
                 description: `You can call student ${notification.partner_id} from ${startAt} (UTC).`,
                 enable_at: startAt,

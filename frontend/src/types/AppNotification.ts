@@ -7,6 +7,7 @@ export type NotificationType =
   | 'practiceNowAccepted'
   | 'sessionReminder'
   | 'sessionReady'
+  | 'sessionMissed'
   | 'CallAccepted'
   | 'CallDeclined'
 

@@ -59,7 +59,12 @@ export const COMPLETE_SESSION = `
     UPDATE scheduled_sessions
     SET status = 'completed', actual_started_at = $2, actual_ended_at = $3,
         speaking_seconds = FLOOR(EXTRACT(EPOCH FROM $3::timestamptz - $2::timestamptz))::int
-    WHERE id = $1 AND status IN ('confirmed', 'started')
+    WHERE id = $1
+      AND (
+        status IN ('confirmed', 'started')
+        OR (status = 'missed' AND $2::timestamptz >= start_at
+            AND $2::timestamptz < start_at + interval '5 minutes')
+      )
     RETURNING *;
 `;
 
@@ -69,9 +74,11 @@ export const SELECT_COMPLETION_RETRY = `
       AND actual_started_at = $2 AND actual_ended_at = $3;
 `;
 
-export const CANCEL_EXPIRED_PENDING = `
-    UPDATE scheduled_sessions SET status = 'cancelled'
-    WHERE status = 'pending' AND start_at + interval '5 minutes' <= CURRENT_TIMESTAMP;
+export const EXPIRE_APPOINTMENTS = `
+    UPDATE scheduled_sessions
+    SET status = CASE WHEN status = 'pending' THEN 'cancelled' ELSE 'missed' END
+    WHERE status IN ('pending', 'confirmed')
+      AND start_at <= CURRENT_TIMESTAMP - interval '5 minutes';
 `;
 
 const SLOT_NOT_ENDED = `s.start_at + s.duration_minutes * interval '1 minute' > CURRENT_TIMESTAMP`;
@@ -96,7 +103,8 @@ export const SELECT_DUE_NOTIFICATIONS = `
             AND s.start_at <= CURRENT_TIMESTAMP + interval '5 minutes'),
         ('sessionReady', s.status = 'confirmed'
             AND s.start_at <= CURRENT_TIMESTAMP + interval '5 seconds'
-            AND ${SLOT_NOT_ENDED})
+            AND s.start_at > CURRENT_TIMESTAMP - interval '5 minutes'),
+        ('sessionMissed', s.status = 'missed')
     ) AS event(type, is_due)
     WHERE ($1::uuid IS NULL OR s.id = $1)
       AND event.is_due
