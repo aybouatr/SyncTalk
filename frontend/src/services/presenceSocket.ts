@@ -28,6 +28,7 @@ const getChannelForMessage = (msg: any): string => {
     msg?.type === 'partnerCancledPractice' ||
     msg?.type === 'sessionReminder' ||
     msg?.type === 'sessionReady' ||
+    msg?.type === 'sessionMissed' ||
     msg?.type === 'CallAccepted' ||
     msg?.type === 'CallDeclined' ||
     msg?.userId

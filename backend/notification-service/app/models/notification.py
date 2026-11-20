@@ -12,6 +12,7 @@ class Notification(BaseModel):
         "partnerWannaPracticeNow",
         "sessionReminder",
         "sessionReady",
+        "sessionMissed",
         "scheduledPracticeAccepted",
         "scheduledPracticeDeclined",
         "partnerCancledPractice",

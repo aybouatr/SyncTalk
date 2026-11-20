@@ -20,6 +20,7 @@ import { useQueryClient } from '@tanstack/react-query'
 
 const SESSION_NOTIFICATION_TYPES: string[] = [
   'sessionReminder',
+  'sessionMissed',
   'partnerWannaSchedulePractice',
   'scheduledPracticeAccepted',
   'scheduledPracticeDeclined',

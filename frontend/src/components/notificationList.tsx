@@ -22,7 +22,8 @@ export function NotificationsDropdown({
         n.type === 'scheduledPracticeAccepted' || 
         n.type === 'scheduledPracticeDeclined' ||
         n.type === 'sessionReminder' || 
-        n.type === 'sessionReady'
+        n.type === 'sessionReady' ||
+        n.type === 'sessionMissed'
       ) {
         onClose?.()
         navigate('/sessions')
