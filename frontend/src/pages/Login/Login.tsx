@@ -1,6 +1,6 @@
 import { Eye, EyeOff, Zap } from "lucide-react";
 import Navbar from "../../components/Navbar/LoginNavbar";
-import WeeklyActivityChart from "../../components/Register/WeeklyActivityChart";
+// import WeeklyActivityChart from "../../components/Register/WeeklyActivityChart";
 import AlertMessage from "../../components/Register/AlertMessage";
 import GoogleLoginButton from "../../services/Googleloginbutton";
 import { useLoginActions } from "../../hooks/useLoginActions";
@@ -43,12 +43,12 @@ function Login() {
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal">
-              Connect instantly with a fluent peer. Split your 15-minute session equally to
+              Connect instantly with a fluent peer. Split your 7-minute session equally to
               practice natural conversation, build vocabulary, and gain fluency.
             </p>
 
             {/* weekly activity graph */}
-            <div className="pt-2 max-w-md mx-auto lg:mx-0 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xl shadow-slate-100/80">
+            {/* <div className="pt-2 max-w-md mx-auto lg:mx-0 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xl shadow-slate-100/80">
               <div className="flex items-center justify-between mb-3 text-xs">
                 <span className="font-bold text-slate-800">Weekly Practice Activity</span>
                 <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">
@@ -56,7 +56,7 @@ function Login() {
                 </span>
               </div>
 
-              <div className="h-24 w-full relative pt-2">
+              {/* <div className="h-24 w-full relative pt-2">
                 <WeeklyActivityChart />
                 <div className="flex justify-between text-[10px] text-slate-400 font-semibold pt-2 border-t border-slate-100">
                   <span>Mon</span>
@@ -66,6 +66,7 @@ function Login() {
                 </div>
               </div>
             </div>
+          </div> */}
           </div>
 
           {/* right column: auth card */}
@@ -155,13 +156,13 @@ function Login() {
                 </div>
 
                 <div className="flex items-center justify-between text-xs pt-1">
-                  <label className="flex items-center space-x-2 cursor-pointer select-none">
+                  {/* <label className="flex items-center space-x-2 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
                     />
                     <span className="text-slate-600 font-medium">Remember me</span>
-                  </label>
+                  </label> */}
                   <button
                     type="button"
                     onClick={forgotPassword}
