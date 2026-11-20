@@ -21,24 +21,15 @@ export const SELECT_SESSIONS_BELONG_TO_USER_ID = `
 
 // Check permissions and state atomically; allow a five-minute grace period.
 export const UPDATE_SESSION_STATUS = `
-    WITH changed AS (
     UPDATE scheduled_sessions
     SET status = $2
     WHERE id = $1
       AND (
         (status = 'pending' AND start_at + interval '5 minutes' > CURRENT_TIMESTAMP AND user_b = $3 AND $2 IN ('confirmed', 'declined'))
-        OR (status IN ('pending', 'confirmed') AND $3 IN (user_a, user_b) AND $2 = 'cancelled')
+        OR (status = 'pending' AND user_a = $3 AND $2 = 'cancelled')
+        OR (status = 'confirmed' AND $3 IN (user_a, user_b) AND $2 = 'cancelled')
       )
-    RETURNING *
-    ), status_notification AS (
-        INSERT INTO scheduled_session_notifications (session_id, user_id, type)
-        SELECT id, user_a,
-               CASE WHEN status = 'confirmed' THEN 'scheduledPracticeAccepted'
-                    ELSE 'scheduledPracticeDeclined' END
-        FROM changed WHERE status IN ('confirmed', 'declined')
-        ON CONFLICT (session_id, user_id, type) DO NOTHING
-    )
-    SELECT * FROM changed;
+    RETURNING *;
 `
 
 export const SELECT_BOOKING_CONFLICT = `
@@ -83,57 +74,36 @@ export const CANCEL_EXPIRED_PENDING = `
     WHERE status = 'pending' AND start_at + interval '5 minutes' <= CURRENT_TIMESTAMP;
 `;
 
-export const ENQUEUE_DUE_REMINDERS = `
-    INSERT INTO scheduled_session_notifications (session_id, user_id, type)
-    SELECT s.id, participant.user_id, 'sessionReminder'
+const SLOT_NOT_ENDED = `s.start_at + s.duration_minutes * interval '1 minute' > CURRENT_TIMESTAMP`;
+
+// Notification's unique key also covers simultaneous requests from different workers.
+export const SELECT_DUE_NOTIFICATIONS = `
+    SELECT s.id AS session_id, participant.user_id, participant.partner_id,
+           event.type, s.start_at, s.duration_minutes
     FROM scheduled_sessions s
-    CROSS JOIN LATERAL (VALUES (s.user_a), (s.user_b)) AS participant(user_id)
-    WHERE s.status = 'confirmed'
-      AND s.start_at > CURRENT_TIMESTAMP
-      AND s.start_at <= CURRENT_TIMESTAMP + interval '5 minutes'
-    ON CONFLICT (session_id, user_id, type) DO NOTHING;
-`;
-
-// Claim each recipient atomically across workers; retry after a crash or failure.
-export const CLAIM_PENDING_NOTIFICATIONS = `
-    WITH due AS (
-        SELECT r.session_id, r.user_id, r.type, s.start_at,
-               CASE WHEN r.user_id = s.user_a THEN s.user_b ELSE s.user_a END AS partner_id
-        FROM scheduled_session_notifications r
-        JOIN scheduled_sessions s ON s.id = r.session_id
-        WHERE r.delivered_at IS NULL AND r.retry_at <= CURRENT_TIMESTAMP
-          AND ($1::uuid IS NULL OR r.session_id = $1)
-          AND (
-            (r.type = 'partnerWannaSchedulePractice' AND s.status = 'pending'
-             AND s.start_at + interval '5 minutes' > CURRENT_TIMESTAMP)
-            OR
-            (r.type = 'sessionReminder' AND s.status = 'confirmed'
-             AND s.start_at > CURRENT_TIMESTAMP
-             AND s.start_at <= CURRENT_TIMESTAMP + interval '5 minutes')
-            OR
-            (((r.type = 'scheduledPracticeAccepted' AND s.status = 'confirmed')
-              OR (r.type = 'scheduledPracticeDeclined' AND s.status = 'declined'))
-             AND s.start_at + s.duration_minutes * interval '1 minute' > CURRENT_TIMESTAMP)
-          )
-        ORDER BY s.start_at, r.session_id, r.user_id
-        LIMIT 20
-        FOR UPDATE OF r SKIP LOCKED
-    )
-    UPDATE scheduled_session_notifications r
-    SET claim_id = gen_random_uuid(), retry_at = CURRENT_TIMESTAMP + interval '60 seconds'
-    FROM due
-    WHERE r.session_id = due.session_id AND r.user_id = due.user_id AND r.type = due.type
-    RETURNING r.session_id, r.user_id, r.type, r.claim_id, due.start_at, due.partner_id;
-`;
-
-export const MARK_NOTIFICATION_DELIVERED = `
-    UPDATE scheduled_session_notifications
-    SET delivered_at = CURRENT_TIMESTAMP
-    WHERE session_id = $1 AND user_id = $2 AND type = $3 AND claim_id = $4;
-`;
-
-// Written in the same transaction as the appointment, before COMMIT.
-export const INSERT_APPOINTMENT_INVITATION = `
-    INSERT INTO scheduled_session_notifications (session_id, user_id, type)
-    VALUES ($1, $2, 'partnerWannaSchedulePractice');
+    CROSS JOIN LATERAL (VALUES (s.user_a, s.user_b), (s.user_b, s.user_a))
+        AS participant(user_id, partner_id)
+    CROSS JOIN LATERAL (VALUES
+        ('partnerWannaSchedulePractice', s.status = 'pending'
+            AND participant.user_id = s.user_b
+            AND s.start_at + interval '5 minutes' > CURRENT_TIMESTAMP),
+        ('scheduledPracticeAccepted', s.status = 'confirmed'
+            AND participant.user_id = s.user_a AND ${SLOT_NOT_ENDED}),
+        ('scheduledPracticeDeclined', s.status = 'declined'
+            AND participant.user_id = s.user_a AND ${SLOT_NOT_ENDED}),
+        ('sessionReminder', s.status = 'confirmed'
+            AND s.start_at > CURRENT_TIMESTAMP
+            AND s.start_at <= CURRENT_TIMESTAMP + interval '5 minutes'),
+        ('sessionReady', s.status = 'confirmed'
+            AND s.start_at <= CURRENT_TIMESTAMP + interval '5 seconds'
+            AND ${SLOT_NOT_ENDED})
+    ) AS event(type, is_due)
+    WHERE ($1::uuid IS NULL OR s.id = $1)
+      AND event.is_due
+      AND NOT EXISTS (
+          SELECT 1 FROM notification n
+          WHERE n.session_id = s.id AND n.userid = participant.user_id AND n.type = event.type
+      )
+    ORDER BY (event.type = 'sessionReady') DESC, s.start_at, s.id, participant.user_id, event.type
+    LIMIT 20;
 `;

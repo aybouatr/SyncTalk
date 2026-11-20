@@ -185,7 +185,8 @@ const updated: Appointment = body.data;
 |---|---|---|
 | pending | confirmed | Invited student (`user_b`) |
 | pending | declined | Invited student (`user_b`) |
-| pending or confirmed | cancelled | Either participant |
+| pending | cancelled | Proposer (`user_a`) |
+| confirmed | cancelled | Either participant |
 
 Outsiders cannot read or change an appointment. Only the three requested
 statuses above are accepted by PATCH; the frontend cannot mark a call completed.
@@ -193,7 +194,7 @@ There is no reschedule endpoint: cancel the old booking and create a new one.
 
 **Five-minute grace:** for an 18:00 booking, confirmation/decline is allowed until
 just before 18:05. Confirmation is rejected at 18:05. An unanswered invitation
-is cancelled at the next 30-second scan or read. Confirmed bookings are not
+is cancelled at the next five-second scan or read. Confirmed bookings are not
 automatically cancelled. The reserved slot still ends at 18:07.
 
 Refresh/invalidate appointment and stats queries after POST/PATCH. Refresh when
@@ -231,25 +232,32 @@ Automatic call reporting and assignment of `started`/`missed` remain pending.
 - Convert the user's selected local date/time with `Date.toISOString()` before
   sending. Display response timestamps with the browser's local date/time format.
 - Scheduling sends `partnerWannaSchedulePractice` to the invited student after
-  saving. A confirmed booking triggers `sessionReminder` for both participants
-  in the five-minute window before start, checked every 30 seconds. Backlogs or
-  delivery failures can delay reminders; failed requests retry after 60 seconds.
-- Failed notification delivery does not invalidate the saved appointment. A
-  timeout after Notification stores it may cause a duplicate on retry.
-- The current notification payload has `user_id`, `callerId`, `type`, `title`,
-  `description`, `created_at` and delivery fields, but **no appointment ID**.
-  `callerId` is a student ID. Open/refresh the appointment list to select the
-  correct booking; do not use the notification row ID as `sessionId`.
+  saving. The scheduler checks every five seconds for two events on confirmed
+  bookings. Notification stores each event once per participant.
+
+  | Event | Eligible from | Eligible until |
+  |---|---|---|
+  | `sessionReminder` | Five minutes before `start_at` | `start_at` |
+  | `sessionReady` | Five seconds before `start_at` | The end of the booked slot |
+
+- Scheduling looks up each due event in `notification` by
+  `(session_id, userid, type)` and submits events that are still missing.
+  If the request fails before the inbox row is saved, the next scan can pick
+  it up while it remains eligible. The appointment stays saved.
+- Scheduling adds `session_id` to each appointment notification. `sessionReady`
+  also carries `enable_at`, copied from `start_at` as an ISO UTC timestamp.
+  The browser can match `session_id` to the booking and enable **Call** at
+  `enable_at`, or immediately if the event arrives during the slot.
 - When the invitee confirms or declines, Scheduling sends
   `scheduledPracticeAccepted` or `scheduledPracticeDeclined` to the original
-  proposer (`user_a`), with the invitee (`user_b`) as `callerId`. The status
-  change and notification event are saved atomically; delivery failures retry
-  without undoing the response. Retries stop when the original booking slot
-  ends or its status no longer matches the event.
-- Notification, Presence, and frontend notification handling must accept both
-  new types. Signaling can list them in its type contract, but Scheduling sends
-  them directly to Notification. These messages must not start an immediate call.
-- Cancellation notifications are not implemented.
+  proposer (`user_a`), with the invitee (`user_b`) as `callerId`. The saved
+  status determines which message is eligible until the booked slot ends.
+- Notification's unique constraint on `(session_id, userid, type)` handles
+  simultaneous attempts. Notification pushes only on a new insert. Presence
+  forwards `session_id` and `enable_at` so the frontend can use
+  `sessionReminder` as a heads-up and `sessionReady` for the call button.
+- After a manual cancellation, Scheduling sends `partnerCancledPractice` to both
+  participants. Automatic expiry only updates the status.
 - Confirming an appointment does not start a call. The frontend's Signaling
   flow starts calls separately. A Scheduling UUID is not automatically a
   Signaling room ID; appointment-to-call mapping is not implemented.
@@ -266,7 +274,7 @@ The gateway can also reject a request before it reaches Scheduling.
 |---|---|
 | 400 | Invalid body, numeric partner ID, date, appointment UUID or requested status |
 | 401 | Login/verified identity missing or Profile authentication rejected |
-| 403 | No previous match, outsider access, or proposer trying to accept/decline |
+| 403 | No previous match, outsider access, or a participant trying an action reserved for the other participant |
 | 404 | Appointment or partner not found |
 | 409 | Overlap, stale status, invalid transition or confirmation deadline passed |
 | 500 | Unexpected backend/database failure |
@@ -280,9 +288,11 @@ has no idempotency key. Reload appointments to check whether it was saved first.
 ## Backend setup
 
 The main Compose starts this service and routes frontend requests through Nginx.
-Supply the ignored `.env` using `.env.example`: `DATABASE_URL`,
-`PROFILE_SERVICE_URL`, `NOTIFICATION_SERVICE_URL` and `APPOINTMENTS_PORT`.
-Startup applies migrations in `userprofiledb`, including the appointment and
-notification-delivery tables. `/health` checks database access for deployment.
+Configure `DATABASE_URL`, `PROFILE_SERVICE_URL`, `NOTIFICATION_SERVICE_URL`
+and `APPOINTMENTS_PORT` in the service environment.
+On a fresh PostgreSQL volume, User Management's `database/init.sql` creates
+`scheduled_sessions` and `notification`, including the `session_id` foreign key
+and the unique constraint on `(session_id, userid, type)`. `/health` checks
+database access for deployment.
 Internal completion additionally requires its service token; ordinary frontend
 appointment operations do not use it.

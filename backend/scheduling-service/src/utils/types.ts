@@ -7,10 +7,10 @@ export const SESSION_DURATION_MINUTES = 7;
 export interface AppointmentNotification {
     session_id: UUID;
     user_id: StudentId;
-    claim_id: UUID;
-    type: 'partnerWannaSchedulePractice' | 'sessionReminder'
-        | 'scheduledPracticeAccepted' | 'scheduledPracticeDeclined';
+    type: 'partnerWannaSchedulePractice' | 'sessionReminder' | 'sessionReady'
+        | 'scheduledPracticeAccepted' | 'scheduledPracticeDeclined' | 'partnerCancledPractice';
     start_at: Date;
+    duration_minutes: number;
     partner_id: StudentId;
 }
 
