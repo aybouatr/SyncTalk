@@ -23,6 +23,9 @@ const getChannelForMessage = (msg: any): string => {
   if (
     msg?.type === 'partnerWannaSchedulePractice' ||
     msg?.type === 'partnerWannaPracticeNow' ||
+    msg?.type === 'scheduledPracticeAccepted' ||
+    msg?.type === 'scheduledPracticeDeclined' ||
+    msg?.type === 'partnerCancledPractice' ||
     msg?.type === 'sessionReminder' ||
     msg?.type === 'CallAccepted' ||
     msg?.type === 'CallDeclined' ||
@@ -49,8 +52,9 @@ export function subscribe<C extends Channel>(channel: C, listener: (msg: Channel
 
 const createSocketUrl = (): string => {
   const token = getAccessToken();
-  const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-  return `${protocol}://${window.location.host}/ws/presence?token=${token}`;
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const socketUrl = `${protocol}//${window.location.host}/ws/presence?token=${token}`;
+  return socketUrl;
 };
 
 const handleSocketMessage = (event: MessageEvent) => {

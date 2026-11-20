@@ -23,6 +23,7 @@ import Explore from "./pages/LandingPage/Explore";
 import { PrivacyPolicy,TermsOfService } from "./pages/PrivacyPolicy/PrivacyPolicy";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import Navbar from "./components/Navbar";
+import LoginNavbar from "./components/Navbar/LoginNavbar";
 import { connectToPresenceServer } from "./services/presenceSocket";
 
 export const queryClient = new QueryClient();
@@ -60,7 +61,15 @@ export default function App() {
             <Route path="/interesting" element={<Interesting/>} />
             <Route path="/topics" element={<Topics />} />
             <Route path="/languagelevel" element={<LanguageLevel />} />
-            <Route path="/explore" element={<Explore />} />
+            <Route
+              path="/explore"
+              element={
+                <>
+                  <LoginNavbar />
+                  <Explore />
+                </>
+              }
+            />
             <Route path="/forgot-password" element={<ForgotPassword />} />  
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

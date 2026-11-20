@@ -17,9 +17,14 @@ export function NotificationsDropdown({
   const handleClick = (n: AppNotification) => {
     onRead(n.id!)
     
-    if (n.type === 'sessionReminder' || n.type === 'partnerWannaSchedulePractice') {
-      onClose?.()
-      navigate('/sessions')
+    if (
+        n.type === 'sessionReminder' || 
+        n.type === 'partnerWannaSchedulePractice' || 
+        n.type === 'scheduledPracticeAccepted' || 
+        n.type === 'scheduledPracticeDeclined'
+      ) {
+        onClose?.()
+        navigate('/sessions')
     }
   }
 
@@ -58,7 +63,9 @@ export function NotificationsDropdown({
                   <p className="mt-1 text-xs text-slate-500">{n.description}</p>
                 </div>
               </div>
-              <span className="ml-2 shrink-0 text-xs text-slate-400">{formatTimeAgo(n.created_at)}</span>
+              <div className="ml-2 flex shrink-0 items-center gap-2">
+                <span className="text-xs text-slate-400">{formatTimeAgo(n.created_at)}</span>
+              </div>
             </div>
           </li>
         ))}

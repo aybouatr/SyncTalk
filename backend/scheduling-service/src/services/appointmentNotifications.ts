@@ -1,4 +1,5 @@
 import type { UUID } from 'node:crypto';
+import { SESSION_DURATION_MINUTES } from '../utils/types';
 import { claimPendingNotifications, markNotificationDelivered } from '../db/db';
 
 export async function sendAppointmentNotifications(sessionId?: UUID): Promise<void> {
@@ -10,7 +11,11 @@ export async function sendAppointmentNotifications(sessionId?: UUID): Promise<vo
     await Promise.all(notifications.map(async notification => {
         try {
             const invitation = notification.type === 'partnerWannaSchedulePractice';
-            const deadline = notification.start_at.getTime() + (invitation ? 5 * 60 * 1000 : 0);
+            const accepted = notification.type === 'scheduledPracticeAccepted';
+            const declined = notification.type === 'scheduledPracticeDeclined';
+            
+            const graceMinutes = invitation ? 5 : (accepted || declined) ? SESSION_DURATION_MINUTES : 0;
+            const deadline = notification.start_at.getTime() + graceMinutes * 60 * 1000;
             if (deadline <= Date.now()) return;
             const response = await fetch(url, {
                 method: 'POST',
@@ -18,9 +23,13 @@ export async function sendAppointmentNotifications(sessionId?: UUID): Promise<vo
                 body: JSON.stringify({
                     user_id: notification.user_id,
                     type: notification.type,
-                    title: invitation ? 'Practice invitation' : 'Practice session reminder',
+                    title: invitation ? 'Practice invitation'
+                        : accepted ? 'Practice invitation accepted'
+                        : declined ? 'Practice invitation declined' : 'Practice session reminder',
                     description: invitation
                         ? `Student ${notification.partner_id} invited you to practise at ${notification.start_at.toISOString()} (UTC).`
+                        : (accepted || declined)
+                        ? `Student ${notification.partner_id} ${accepted ? 'accepted' : 'declined'} your practice session at ${notification.start_at.toISOString()} (UTC).`
                         : `Your practice session with student ${notification.partner_id} starts at ${notification.start_at.toISOString()} (UTC).`,
                     created_at: new Date().toISOString(),
                     callerId: notification.partner_id,

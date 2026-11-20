@@ -10,8 +10,8 @@ import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { pickRandomTopic } from '../utils/topics'
 
 interface VideoCallProps {
-    matchRequest?: MatchRequestDTO, // matchmaking call
-    direct?: DirectCallParams,      // direct call (room already agreed)
+    matchRequest?: MatchRequestDTO,
+    direct?: DirectCallParams,
     onClose: () => void
     openFeedback: () => void
     onWaitingChange: (waiting: boolean) => void

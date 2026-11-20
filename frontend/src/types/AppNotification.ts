@@ -1,6 +1,9 @@
 export type NotificationType =
   | 'partnerWannaSchedulePractice'
+  | 'scheduledPracticeAccepted'
+  | 'scheduledPracticeDeclined'
   | 'partnerWannaPracticeNow'
+  | 'partnerCancledPractice'
   | 'sessionReminder'
   | 'CallAccepted'
   | 'CallDeclined'
