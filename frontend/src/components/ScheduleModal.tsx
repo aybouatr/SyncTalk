@@ -19,7 +19,7 @@ export default function ScheduleModal({ partner, onClose, onSubmit }: ScheduleMo
     e.preventDefault()
     const start = new Date(`${date}T${time}`) // read as the user's local time
     if (Number.isNaN(start.getTime())) return setError('Pick a date and time.')
-    if (start.getTime() < Date.now() + 5 * 60_000) return setError('Pick a time at least 5 minutes from now.')
+    if (start.getTime() < Date.now() + 0.5 * 60_000) return setError('Pick a time at least 5 minutes from now.')
 
     onSubmit({ startAtISO: start.toISOString() }) // ISO string is UTC
   }

@@ -119,3 +119,27 @@ export async function addNewPartner(partnerId: number): Promise<string> {
 
     return response.text()
 }
+const fetchPartnersByName = async (name: string): Promise<partnerDTO[]> => {
+	const res = await fetchWithRefresh(`/api/GetPartnerByName?name=${name}`, {
+		method: 'GET',
+	});
+
+	if (res.status === 204) {
+		return [];
+	}
+
+	if (!res.ok) {
+		throw new Error('Failed to search partners by name');
+	}
+
+	return await res.json();
+};
+
+export function usePartnersByName(name: string) {
+	return useQuery<partnerDTO[]>({
+		queryKey: ['partnersByName', name],
+		queryFn: () => fetchPartnersByName(name),
+		enabled: name.length > 0,
+		staleTime: STALE_TIME,
+	});
+}

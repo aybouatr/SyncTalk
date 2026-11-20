@@ -8,11 +8,15 @@ import { LoadingError } from "./LoadingError";
 import { type sessionsStatsDTO, type sessionsDTO } from "../types/sessionsDTO";
 import HeroImage from '../../public/synctalk_sessions_hero_extracted.png'
 import { NavLink } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ScheduleSessionButton } from "./scheduleSessionButton";
 import { useUserData } from "../services/student.Api";
 import { updateSessionStatus } from "../services/updateSessionStatus";
+import { subscribe } from "../services/presenceSocket";
+import { CallingModal } from "./CallingPartner";
+import { invitePartnerToCall } from "../services/CallActions";
+import type { AppNotification } from "../types/AppNotification";
 
 interface sessionStatsProps {
     sessionStats : sessionsStatsDTO | undefined;
@@ -35,6 +39,7 @@ const STATUSES = [
 ] as const;
 
 const SESSION_DURATION_MINUTES = 7;
+const READY_EARLY_MS = 5_000;
 
 const STATUS_BADGES: Record<string, { label: string; className: string; dotClassName: string }> = {
   confirmed: { label: "Confirmed", className: "bg-emerald-50 text-emerald-700", dotClassName: "bg-emerald-500" },
@@ -261,21 +266,70 @@ function CancelSessionButton({ sessionId, partnerId }: { sessionId: number; part
     );
 }
 
+function useIsSessionReady(session: sessionsDTO, onReadyNotification: () => void) {
+    const [now, setNow] = useState(() => Date.now());
+    const start = new Date(session.start_at).getTime();
+
+    useEffect(() => {
+        const delay = start - READY_EARLY_MS - Date.now();
+        if (delay <= 0) return;
+        const timer = setTimeout(() => setNow(Date.now()), delay + 50);
+        return () => clearTimeout(timer);
+    }, [start]);
+
+    useEffect(() => {
+        return subscribe('notification', (msg) => {
+            if (msg.type === 'sessionReady' && String(msg.session_id) === String(session.id)) {
+                onReadyNotification();
+                setNow(Date.now());
+            }
+        });
+    }, [session.id]);
+
+    return now >= start - READY_EARLY_MS;
+}
+
 function SessionActions({ status , session }: { status: string; session: sessionsDTO }) {
 
     const queryClient = useQueryClient();
     const {data : requester, isLoading: isRequesterLoading, isError: isRequesterError} = useUserData();
     const { partner } = session ;
+    const partnerId = session.user_a === requester?.id ? session.user_b : session.user_a;
     const refreshSessions = () => {
         queryClient.invalidateQueries({ queryKey: ['session'] });
         queryClient.invalidateQueries({ queryKey: ['sessionStats'] });
     };
-    // const [sessionReady, setSessionReady] = useState(false);
 
-    // useEffect(() => {
+    const isSessionReady = useIsSessionReady(session, refreshSessions);
+    const [isCalling, setIsCalling] = useState(false);
+    const [callFailed, setCallFailed] = useState(false);
+    const [callCancelled, setCallCancelled] = useState(false);
 
-    // }, [status, session.start_at]);
+    useEffect(() => {
+        if (!isCalling) return;
+        return subscribe('notification', (n: AppNotification) => {
+            const isAnswer = n.type === 'CallDeclined' || n.type === 'CallAccepted';
+            if (isAnswer && Number(n.callerId) === partnerId) {
+                setIsCalling(false);
+                if (n.type === 'CallDeclined') {
+                    setCallCancelled(true);
+                    setTimeout(() => setCallCancelled(false), 3000);
+                }
+            }
+        });
+    }, [isCalling, partnerId]);
 
+    const handleStartCall = async () => {
+        if (!requester) return;
+        setIsCalling(true);
+        try {
+            await invitePartnerToCall(partnerId, requester.id);
+        } catch (error) {
+            console.error('Failed to send invite:', error);
+            setIsCalling(false);
+            setCallFailed(true);
+        }
+    };
 
     if (isRequesterLoading) {
         return <Loading message="loading user data..." />;
@@ -288,11 +342,35 @@ function SessionActions({ status , session }: { status: string; session: session
     if (status === "confirmed") {
         return (
             <div className="flex gap-2">
-                <button type="button" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#3308e5] px-6 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(51,8,229,0.7)] transition hover:bg-[#2a06c4]">
+                <button type="button" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#3308e5] px-6 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(51,8,229,0.7)] transition hover:bg-[#2a06c4] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:hover:bg-slate-200"
+                    disabled={!isSessionReady}
+                    title={isSessionReady ? undefined : "Available when the session starts"}
+                    onClick={handleStartCall}
+                >
                     <Video className="h-4 w-4" strokeWidth={1.8} />
-                    Join session
+                    Call now
                 </button>
                 <CancelSessionButton sessionId={session.id} partnerId={partner.userId} />
+                <CallingModal partner={isCalling ? partner : null} onCancel={() => setIsCalling(false)} />
+                {callFailed && (
+                    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#050548]/60 p-4 backdrop-blur-xs">
+                        <div className="flex w-full max-w-sm flex-col items-center rounded-2xl border border-indigo-100 bg-white p-8 text-center shadow-2xl">
+                            <h3 className="font-display text-xl font-bold text-[#141c3a]">Call failed</h3>
+                            <p className="mt-1.5 text-sm text-[#5576b5]">The call could not be completed. Please try again later.</p>
+                            <button type="button" onClick={() => setCallFailed(false)} className="mt-7 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                )}
+                {callCancelled && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050548]/60 p-4 backdrop-blur-xs">
+                        <div className="flex w-full max-w-sm flex-col items-center rounded-2xl border border-indigo-100 bg-white p-8 text-center shadow-2xl">
+                            <h3 className="font-display text-xl font-bold text-[#141c3a]">Call cancelled</h3>
+                            <p className="mt-1.5 text-sm text-[#5576b5]">The call was cancelled. Please try again later.</p>
+                        </div>
+                    </div>
+                )}
             </div>
         );
     }

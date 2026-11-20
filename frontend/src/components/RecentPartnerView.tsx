@@ -2,7 +2,7 @@ import HeroImage from '../../public/synctalk_partners_hero_crop.png'
 import { ProfileAvatar } from './ProfileAvatar';
 import useLanguages from '../services/languages.API'
 import { usePartnersCount } from '../services/user-partners.API'
-import { usePartnersByPages } from '../services/user-partners.API'
+import { usePartnersByPages, usePartnersByName } from '../services/user-partners.API'
 import { NavLink } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import Loading from './LoadingData'
@@ -15,7 +15,6 @@ import { Search,
     Clock,
     ChevronLeft, 
     ChevronRight, 
-    Video, 
     ArrowLeftRight, 
     Flag, 
     UserSearch, 
@@ -26,10 +25,7 @@ import { useUserData } from '../services/student.Api'
 import { LoadingError } from './LoadingError'
 import type { userDTO } from '../types/userDTO'
 import type { LanguagesDTO } from '../types/languagesDTO'
-import { CallingModal } from './CallingPartner'
-import { invitePartnerToCall } from '../services/CallActions'
 import { subscribe } from '../services/presenceSocket'
-import type { AppNotification } from '../types/AppNotification'
 
 type PaginationProps = {
     page: number
@@ -40,12 +36,6 @@ type PaginationProps = {
 interface PartnerCardProps {
     partner: partnerDTO
     languages: LanguagesDTO[] | null | undefined
-    onStartCall: (partner: partnerDTO) => void
-}
-
-interface PartnerCallButtonProps {
-    partner: partnerDTO
-    onStartCall: (partner: partnerDTO) => void
 }
 
 interface MatchingPreferencesProps {
@@ -130,20 +120,6 @@ function NoPartnersYet() {
     );
 }
 
-function PartnerCallButton({ partner, onStartCall }: PartnerCallButtonProps) {
-    return (
-        <button
-            onClick={() => onStartCall(partner)}
-            type="button"
-            disabled={!partner.is_online}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors duration-200 enabled:cursor-pointer enabled:hover:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none"
-        >
-            <Video className="size-4" aria-hidden="true" />
-            Call now
-        </button>
-    );
-}
-
 function LanguagePill({ flag, label }: { flag: string; label: string }) {
     return (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-slate-600">
@@ -153,7 +129,7 @@ function LanguagePill({ flag, label }: { flag: string; label: string }) {
     );
 }
 
-function PartnerCard({ partner, languages, onStartCall }: PartnerCardProps) {
+function PartnerCard({ partner, languages }: PartnerCardProps) {
 
     return (
         <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
@@ -226,7 +202,6 @@ function PartnerCard({ partner, languages, onStartCall }: PartnerCardProps) {
             </p>
 
             <div className="mt-auto flex gap-3 pt-5">
-                <PartnerCallButton partner={partner} onStartCall={onStartCall} />
                 <ScheduleSessionButton partner={partner} Icon={CalendarClock} children='Schedule' />
             </div>
         </article>
@@ -277,7 +252,7 @@ function Pagination({ page, totalPages, onChange}: PaginationProps) {
     );
 }
 
-function PartnersSectionView({ languages, searchQuery, onStartCall }: { languages: LanguagesDTO[] | null | undefined; searchQuery: string; onStartCall: (partner: partnerDTO) => void }) {
+function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesDTO[] | null | undefined; searchQuery: string }) {
     const [page, setPage] = useState(1);
     const [onlineOverrides, setOnlineOverrides] = useState<Record<number, boolean>>({});
 
@@ -289,10 +264,9 @@ function PartnersSectionView({ languages, searchQuery, onStartCall }: { language
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
     const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(partnersCount ?? 0, page, PAGE_SIZE)
 
-    const filteredPartners = partners?.filter((partner) => {
-        const query = searchQuery.toLowerCase();
-        return partner.userName.toLowerCase().includes(query);
-    });
+    const trimmedQuery = searchQuery.trim();
+    const isSearching = trimmedQuery.length > 0;
+    const { data: searchResults, isFetching: isSearchFetching } = usePartnersByName(trimmedQuery)
 
     if (isLoadingPartnersCount || isLoadingPartnersProfile) {
         return <Loading message="Loading partners..." />
@@ -303,6 +277,7 @@ function PartnersSectionView({ languages, searchQuery, onStartCall }: { language
     }
 
     const totalPages = Math.ceil(partnersCount / PAGE_SIZE);
+    const displayedPartners = isSearching ? (searchResults ?? []) : partners;
 
     return (
         <section className="py-8">
@@ -316,13 +291,19 @@ function PartnersSectionView({ languages, searchQuery, onStartCall }: { language
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {filteredPartners?.map((basePartner: partnerDTO) => {
+                {displayedPartners.map((basePartner: partnerDTO) => {
                     const partner = { ...basePartner, is_online: onlineOverrides[basePartner.userId] ?? basePartner.is_online }
-                    return <PartnerCard key={partner.userId} partner={partner} languages={languages} onStartCall={onStartCall} />
+                    return <PartnerCard key={partner.userId} partner={partner} languages={languages} />
                 })}
             </div>
 
-            <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+            {isSearching && !isSearchFetching && displayedPartners.length === 0 && (
+                <p className="mt-6 text-center text-sm text-[#5576b5]">
+                    No partner found matching "{trimmedQuery}".
+                </p>
+            )}
+
+            {!isSearching && <Pagination page={page} totalPages={totalPages} onChange={setPage} />}
         </section>
     );
 }
@@ -391,73 +372,10 @@ function MatchingPreferences({ userData, languages }: MatchingPreferencesProps) 
     );
 }
 
-function CallFailedModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-    if (!isOpen) return null;
-
-    return (
-        <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="call-failed-modal-title"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#050548]/60 p-4 backdrop-blur-xs"
-        >
-            <div className="flex w-full max-w-sm flex-col items-center rounded-2xl border border-indigo-100 bg-white p-8 text-center shadow-2xl">
-                <h3
-                    id="call-failed-modal-title"
-                    className="font-display text-xl font-bold text-[#141c3a]"
-                >
-                    Call failed
-                </h3>
-                <p className="mt-1.5 text-sm text-[#5576b5]">
-                    The call could not be completed. Please try again later.
-                </p>
-
-                <button
-                    type="button"
-                    onClick={onClose}
-                    className="mt-7 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-                >
-                    Close
-                </button>
-            </div>
-        </div>
-    );
-}
-
 export default function RecentPartnersView() {
     const { data: languages = [], isLoading: languagesLoading, error: languagesError } = useLanguages();
     const { data: userData, isLoading: isLoadingUserData, error: userError } = useUserData();
-    const [callFailed, setCallFailed] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
-    const [callCancelled, setCallCancelled] = useState(false);
-    const [callingPartner, setCallingPartner] = useState<partnerDTO | null>(null);
-
-    useEffect(() => {
-        if (!callingPartner) return;
-        return subscribe('notification', (n: AppNotification) => {
-            const isAnswer = n.type === 'CallDeclined' || n.type === 'CallAccepted';
-            if (isAnswer && Number(n.callerId) === callingPartner.userId) {
-                setCallingPartner(null);
-            
-                if (n.type === 'CallDeclined') {
-                    setCallCancelled(true);
-                    setTimeout(() => setCallCancelled(false), 3000);
-                }
-            }
-        });
-    }, [callingPartner]);
-
-    const handleStartCall = async (partner: partnerDTO) => {
-        if (!userData) return;
-        setCallingPartner(partner);
-        try {
-            await invitePartnerToCall(partner.userId, userData.id);
-        } catch (error) {
-            console.error('Failed to send invite:', error);
-            setCallingPartner(null);
-            setCallFailed(true);
-        }
-    };
 
     if (languagesLoading || isLoadingUserData) {
         return (<Loading message="Loading user data..." />);
@@ -479,27 +397,11 @@ export default function RecentPartnersView() {
         <main className="mx-auto max-w-7xl px-5 sm:px-8">
             <HeroSection />
             <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-            <PartnersSectionView 
-                languages={languages} 
+            <PartnersSectionView
+                languages={languages}
                 searchQuery={searchQuery}
-                onStartCall={handleStartCall}
             />
             <MatchingPreferences userData={userData} languages={languages} />
-            <CallingModal partner={callingPartner} onCancel={() => setCallingPartner(null)}
-            />
-            <CallFailedModal isOpen={callFailed} onClose={() => setCallFailed(false)} />
-            {callCancelled && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050548]/60 p-4 backdrop-blur-xs">
-                    <div className="flex w-full max-w-sm flex-col items-center rounded-2xl border border-indigo-100 bg-white p-8 text-center shadow-2xl">
-                        <h3 className="font-display text-xl font-bold text-[#141c3a]">
-                            Call cancelled
-                        </h3>
-                        <p className="mt-1.5 text-sm text-[#5576b5]">
-                            The call was cancelled. Please try again later. or schedule a session with your partner.
-                        </p>
-                    </div>
-                </div>
-            )}
         </main>
     );
 }

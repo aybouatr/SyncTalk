@@ -243,9 +243,14 @@ namespace BusinessLogicLayer
                 foreach (long partnerId in partnerIds)
                 {
                     StudentResponseDTO? matchedStudent = StudentService.FindSTO(partnerId);
-                    if (matchedStudent == null ||
-                        ((!matchedStudent.FirstName?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ?? false) == false &&
-                         (!matchedStudent.LastName?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ?? false) == false))
+                    if (matchedStudent == null)
+                    {
+                        continue;
+                    }
+
+                    bool firstMatches = matchedStudent.FirstName?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ?? false;
+                    bool lastMatches = matchedStudent.LastName?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ?? false;
+                    if (!firstMatches && !lastMatches)
                     {
                         continue;
                     }
