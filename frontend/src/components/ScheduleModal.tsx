@@ -12,16 +12,16 @@ export default function ScheduleModal({ partner, onClose, onSubmit }: ScheduleMo
   const [time, setTime] = useState('')
   const [error, setError] = useState('')
 
-  const today = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
+  const today = new Date().toLocaleDateString('en-CA')
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const start = new Date(`${date}T${time}`) // read as the user's local time
+    const start = new Date(`${date}T${time}`)
     if (Number.isNaN(start.getTime())) return setError('Pick a date and time.')
-    if (start.getTime() < Date.now() + 0.5 * 60_000) return setError('Pick a time at least 5 minutes from now.')
+    if (start.getTime() < Date.now() + 1 * 60_000) return setError('Pick a time at least 1 minute from now.')
 
-    onSubmit({ startAtISO: start.toISOString() }) // ISO string is UTC
+    onSubmit({ startAtISO: start.toISOString() })
   }
 
   return (

@@ -9,6 +9,7 @@ export type NotificationType =
   | 'sessionMissed'
   | 'CallAccepted'
   | 'CallDeclined'
+  | 'CallCancelled'
 
 export interface AppNotification {
   id?: number

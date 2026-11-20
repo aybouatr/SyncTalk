@@ -31,6 +31,7 @@ const getChannelForMessage = (msg: any): string => {
     msg?.type === 'sessionMissed' ||
     msg?.type === 'CallAccepted' ||
     msg?.type === 'CallDeclined' ||
+    msg?.type === 'CallCancelled' ||
     msg?.userId
   ) {
     return 'notification'

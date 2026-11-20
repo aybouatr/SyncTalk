@@ -2,6 +2,7 @@ import type { UUID } from 'node:crypto';
 import type { AppointmentNotification, SessionDataGet, StudentId } from '../utils/types';
 import { getDueNotifications } from '../db/db';
 
+
 function appointmentMessage(notification: AppointmentNotification) {
     const startAt = notification.start_at.toISOString();
     const startTime = notification.start_at.getTime();

@@ -23,7 +23,7 @@ const onlineUsers = new Map<number, string>();
 
 const NOTIFICATION_URL = "http://notification-service:8001/notifications";
 
-type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined';
+type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined' | 'CallCancelled';
 
 type AppNotification = {
     user_id: number
@@ -148,6 +148,27 @@ app.post("/api/call/decline", async (req: Request, res: Response) => {
     return res.status(200).json({ message: "Call declined successfully" });
 });
 
+app.post("/api/call/cancel", async (req: Request, res: Response) => {
+    const { requesterUserId, targetUserId } = req.body ?? {};
+
+    if (!isValidUserId(requesterUserId) || !isValidUserId(targetUserId)) {
+        return res.status(400).json({ message: "Invalid payload structure" });
+    }
+    if (requesterUserId === targetUserId) {
+        return res.status(400).json({ message: "You cannot cancel a call to yourself" });
+    }
+
+    const result = await pushNotification({
+        user_id: targetUserId,
+        type: 'CallCancelled',
+        title: 'Call Cancelled',
+        description: 'The caller left before you answered.',
+        callerId: requesterUserId,
+    });
+
+    if (!result.ok) return res.status(502).json({ message: "Failed to send notification", detail: result.detail });
+    return res.status(200).json({ message: "Call cancelled successfully" });
+});
 
 
 

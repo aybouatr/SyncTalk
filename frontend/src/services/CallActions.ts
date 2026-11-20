@@ -49,3 +49,19 @@ export const invitePartnerToCall = async (partnerId: number, userId: number): Pr
     }
     return await response.json();
 };
+
+export async function cancelCallInvite(requesterUserId: number, targetUserId: number) {
+    const response = await fetchWithRefresh('/api/call/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            requesterUserId: Number(requesterUserId),
+            targetUserId: Number(targetUserId),
+        }),
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to cancel call');
+    }
+}

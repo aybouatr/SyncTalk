@@ -17,6 +17,7 @@ class Notification(BaseModel):
         "scheduledPracticeDeclined",
         "partnerCancledPractice",
         "CallAccepted",
+        "CallCancelled",
         "CallDeclined",
     ]
     title: str

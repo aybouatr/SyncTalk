@@ -15,7 +15,7 @@ import { useUserData } from "../services/student.Api";
 import { updateSessionStatus } from "../services/updateSessionStatus";
 import { subscribe } from "../services/presenceSocket";
 import { CallingModal } from "./CallingPartner";
-import { invitePartnerToCall } from "../services/CallActions";
+import { invitePartnerToCall, cancelCallInvite } from "../services/CallActions";
 import type { AppNotification } from "../types/AppNotification";
 
 interface sessionStatsProps {
@@ -319,6 +319,14 @@ function SessionActions({ status , session }: { status: string; session: session
         });
     }, [isCalling, partnerId]);
 
+    const handleCancelCall = () => {
+        setIsCalling(false);
+        if (!requester) return;
+        cancelCallInvite(requester.id, partnerId).catch((error) => {
+            console.error('Failed to cancel call:', error);
+        });
+    };
+
     const handleStartCall = async () => {
         if (!requester) return;
         setIsCalling(true);
@@ -351,7 +359,7 @@ function SessionActions({ status , session }: { status: string; session: session
                     Call now
                 </button>
                 <CancelSessionButton sessionId={session.id} partnerId={partner.userId} />
-                <CallingModal partner={isCalling ? partner : null} onCancel={() => setIsCalling(false)} />
+                <CallingModal partner={isCalling ? partner : null} onCancel={handleCancelCall} />
                 {callFailed && (
                     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#050548]/60 p-4 backdrop-blur-xs">
                         <div className="flex w-full max-w-sm flex-col items-center rounded-2xl border border-indigo-100 bg-white p-8 text-center shadow-2xl">

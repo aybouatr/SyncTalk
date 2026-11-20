@@ -70,7 +70,7 @@ export default function Navbar() {
 
     fetchNotifications()
   }, [])
-  
+
   useEffect(() => {
     return subscribe('notification', (newNotification: AppNotification) => {
       setNotifications((prev) => [newNotification, ...prev])
@@ -87,6 +87,12 @@ export default function Navbar() {
         if (roomId) {
           setDirectCall({ roomId, partnerId: newNotification.callerId!, isInitiator: true })
         }
+      } else if (newNotification.type === 'CallDeclined') {
+        setDirectCall(null)
+      } else if (newNotification.type === 'CallCancelled') {
+        setIncomingCall((current) =>
+          current && Number(current.callerId) === Number(newNotification.callerId) ? null : current
+        )
       }
     })
   }, [queryClient])
