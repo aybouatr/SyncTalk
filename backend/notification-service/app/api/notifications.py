@@ -1,6 +1,10 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.database import get_session
 from app.models.notification import Notification
+from app.models.notification_db import NotificationDB
 from app.services.presence_client import send_to_presence
 
 
@@ -8,55 +12,52 @@ router = APIRouter()
 
 
 @router.post("/notifications")
-async def create_notification(notification: Notification, request: Request):
-    notification_id = await request.app.state.pool.fetchval(
-        """
-        INSERT INTO notification
-            (userid, type, title, description, created_at, read, "callerId")
-        VALUES ($1, $2, $3, $4, $5, FALSE, $6)
-        RETURNING id
-        """,
-        notification.user_id,
-        notification.type,
-        notification.title,
-        notification.description,
-        notification.created_at,
-        notification.callerId,
+async def create_notification(
+    notification: Notification, session: AsyncSession = Depends(get_session)
+):
+    record = NotificationDB(
+        user_id=notification.user_id,
+        type=notification.type,
+        title=notification.title,
+        description=notification.description,
+        created_at=notification.created_at,
+        read=False,
+        callerId=notification.callerId,
+        session_id=notification.session_id, # MUST BE ADDED TO DATABASE
     )
-    notification = notification.model_copy(update={"id": notification_id, "read": False})
+    async with session.begin():
+        session.add(record)
+
+    notification = notification.model_copy(
+        update={"id": record.id, "read": False}
+    )
     result = await send_to_presence(notification)
 
     return result
 
 
 @router.get("/users/{user_id}/notifications", response_model=list[Notification])
-async def get_notifications(user_id: int, request: Request):
-    rows = await request.app.state.pool.fetch(
-        """
-        SELECT id, userid AS user_id, type, title, description,
-               created_at, read, "callerId"
-        FROM notification
-        WHERE userid = $1
-        ORDER BY created_at DESC, id DESC
-        """,
-        user_id,
+async def get_notifications(user_id: int, session: AsyncSession = Depends(get_session)):
+    records = await session.scalars(
+        select(NotificationDB)
+        .where(NotificationDB.user_id == user_id)
+        .order_by(NotificationDB.created_at.desc(), NotificationDB.id.desc())
     )
-    return [dict(row) for row in rows]
+    return [Notification.model_validate(record, from_attributes=True) for record in records]
 
 
 @router.patch("/users/{user_id}/notifications/{notification_id}/read", response_model=Notification)
-async def mark_notification_read(user_id: int, notification_id: int, request: Request):
-    row = await request.app.state.pool.fetchrow(
-        """
-        UPDATE notification
-        SET read = TRUE
-        WHERE userid = $1 AND id = $2
-        RETURNING id, userid AS user_id, type, title, description,
-                  created_at, read, "callerId"
-        """,
-        user_id,
-        notification_id,
-    )
-    if row is None:
-        raise HTTPException(status_code=404, detail="Notification not found")
-    return dict(row)
+async def mark_notification_read(
+    user_id: int, notification_id: int, session: AsyncSession = Depends(get_session)
+):
+    async with session.begin():
+        record = await session.scalar(
+            select(NotificationDB).where(
+                NotificationDB.user_id == user_id,
+                NotificationDB.id == notification_id,
+            )
+        )
+        if record is None:
+            raise HTTPException(status_code=404, detail="Notification not found")
+        record.read = True
+    return Notification.model_validate(record, from_attributes=True)

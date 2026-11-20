@@ -1,4 +1,5 @@
 from typing import Literal
+from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, Field
 
@@ -9,9 +10,11 @@ class Notification(BaseModel):
     type: Literal[
         "partnerWannaSchedulePractice",
         "partnerWannaPracticeNow",
+        "sessionReminder",
+        "sessionReady",
         "scheduledPracticeAccepted",
         "scheduledPracticeDeclined",
-        "sessionReminder",
+        "partnerCancledPractice",
         "CallAccepted",
         "CallDeclined",
     ]
@@ -21,3 +24,5 @@ class Notification(BaseModel):
     read: bool = False
     callerId: int | None = None
     roomId: str | None = None
+    session_id: UUID | None = None
+    enable_at: AwareDatetime | None = None
