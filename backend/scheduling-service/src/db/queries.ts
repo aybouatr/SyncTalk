@@ -26,7 +26,8 @@ export const UPDATE_SESSION_STATUS = `
     WHERE id = $1
       AND (
         (status = 'pending' AND start_at + interval '5 minutes' > CURRENT_TIMESTAMP AND user_b = $3 AND $2 IN ('confirmed', 'declined'))
-        OR (status IN ('pending', 'confirmed') AND $3 IN (user_a, user_b) AND $2 = 'cancelled')
+        OR (status = 'pending' AND user_a = $3 AND $2 = 'cancelled')
+        OR (status = 'confirmed' AND $3 IN (user_a, user_b) AND $2 = 'cancelled')
       )
     RETURNING *;
 `

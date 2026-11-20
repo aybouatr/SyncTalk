@@ -12,7 +12,7 @@ import {
     getSessionStats
 } from '../db/db';
 
-import { sendAppointmentNotifications } from '../services/appointmentNotifications';
+import { sendAppointmentNotifications, sendCancellationNotifications } from '../services/appointmentNotifications';
 import { appointmentsWithPartners, getPartnerProfile, ProfileLookupError } from '../services/partnerProfiles';
 
 const router = Router();
@@ -123,7 +123,7 @@ router.get('/', async (req : Request, res : Response) => {
     }
 });
 
-// The invited student confirms/declines; either participant may cancel.
+// The invitee accepts or declines. The proposer can cancel while pending, and either can cancel once confirmed.
 router.patch('/:sessionId/status', async (req: Request, res: Response) => {
     const userId = req.user?.id;
     if (!userId) return Fail(res, 'Unauthorized', 401);
@@ -145,13 +145,17 @@ router.patch('/:sessionId/status', async (req: Request, res: Response) => {
         if (status !== 'cancelled' && userId !== session.user_b) {
             return Fail(res, 'Only the invited student can confirm or decline', 403);
         }
+        if (status === 'cancelled' && session.status === 'pending' && userId !== session.user_a) {
+            return Fail(res, 'Only the proposer can cancel a pending appointment', 403);
+        }
         const result = await updateSessionStatus(status, sessionId as UUID, userId);
         if (!result) return Fail(res, 'This status transition is no longer allowed', 409);
-        if (status === 'confirmed' || status === 'declined') {
-            await sendAppointmentNotifications(result.id).catch(error => {
-                console.error('Appointment response notification delivery check failed:', error);
-            });
-        }
+        const notification = status === 'cancelled'
+            ? sendCancellationNotifications(result, userId)
+            : sendAppointmentNotifications(result.id);
+        await notification.catch(error => {
+            console.error('Appointment status notification delivery check failed:', error);
+        });
         return Success(res, 'Session status updated successfully.', result, 200);
     } catch (error) {
         console.error('Failed to update session status:', error);

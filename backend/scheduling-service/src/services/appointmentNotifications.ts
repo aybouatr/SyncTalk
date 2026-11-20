@@ -1,5 +1,5 @@
 import type { UUID } from 'node:crypto';
-import type { AppointmentNotification } from '../utils/types';
+import type { AppointmentNotification, SessionDataGet, StudentId } from '../utils/types';
 import { getDueNotifications } from '../db/db';
 
 function appointmentMessage(notification: AppointmentNotification) {
@@ -26,6 +26,11 @@ function appointmentMessage(notification: AppointmentNotification) {
                 title: 'Practice invitation declined',
                 description: `${partner} declined your practice session at ${startAt} (UTC).`,
             };
+        case 'partnerCancledPractice':
+            return {
+                title: 'Practice session cancelled',
+                description: `Your practice session at ${startAt} (UTC) was cancelled.`,
+            };
         case 'sessionReminder':
             return {
                 expiresAt: startTime,
@@ -42,16 +47,11 @@ function appointmentMessage(notification: AppointmentNotification) {
     }
 }
 
-export async function sendAppointmentNotifications(sessionId?: UUID): Promise<void> {
-    const serviceUrl = process.env.NOTIFICATION_SERVICE_URL;
-    if (!serviceUrl) return;
-
-    const url = new URL('/notifications', serviceUrl);
-    const notifications = await getDueNotifications(sessionId);
+async function postAppointmentNotifications(url: URL, notifications: AppointmentNotification[]): Promise<void> {
     await Promise.all(notifications.map(async notification => {
         try {
             const { expiresAt, ...message } = appointmentMessage(notification);
-            if (expiresAt <= Date.now()) return;
+            if (expiresAt !== undefined && expiresAt <= Date.now()) return;
             const response = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -74,4 +74,25 @@ export async function sendAppointmentNotifications(sessionId?: UUID): Promise<vo
             console.error(`Appointment notification for ${notification.session_id}, student ${notification.user_id} failed:`, error);
         }
     }));
+}
+
+export async function sendAppointmentNotifications(sessionId?: UUID): Promise<void> {
+    const serviceUrl = process.env.NOTIFICATION_SERVICE_URL;
+    if (!serviceUrl) return;
+    const notifications = await getDueNotifications(sessionId);
+    await postAppointmentNotifications(new URL('/notifications', serviceUrl), notifications);
+}
+
+export async function sendCancellationNotifications(session: SessionDataGet, cancelledBy: StudentId): Promise<void> {
+    const serviceUrl = process.env.NOTIFICATION_SERVICE_URL;
+    if (!serviceUrl) return;
+    const notifications: AppointmentNotification[] = [session.user_a, session.user_b].map(userId => ({
+        session_id: session.id,
+        user_id: userId,
+        type: 'partnerCancledPractice',
+        start_at: session.start_at,
+        duration_minutes: session.duration_minutes,
+        partner_id: cancelledBy,
+    }));
+    await postAppointmentNotifications(new URL('/notifications', serviceUrl), notifications);
 }

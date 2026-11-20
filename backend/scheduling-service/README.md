@@ -185,7 +185,8 @@ const updated: Appointment = body.data;
 |---|---|---|
 | pending | confirmed | Invited student (`user_b`) |
 | pending | declined | Invited student (`user_b`) |
-| pending or confirmed | cancelled | Either participant |
+| pending | cancelled | Proposer (`user_a`) |
+| confirmed | cancelled | Either participant |
 
 Outsiders cannot read or change an appointment. Only the three requested
 statuses above are accepted by PATCH; the frontend cannot mark a call completed.
@@ -255,7 +256,8 @@ Automatic call reporting and assignment of `started`/`missed` remain pending.
   simultaneous attempts. Notification pushes only on a new insert. Presence
   forwards `session_id` and `enable_at` so the frontend can use
   `sessionReminder` as a heads-up and `sessionReady` for the call button.
-- Cancellation notifications are not implemented.
+- After a manual cancellation, Scheduling sends `partnerCancledPractice` to both
+  participants. Automatic expiry only updates the status.
 - Confirming an appointment does not start a call. The frontend's Signaling
   flow starts calls separately. A Scheduling UUID is not automatically a
   Signaling room ID; appointment-to-call mapping is not implemented.
@@ -272,7 +274,7 @@ The gateway can also reject a request before it reaches Scheduling.
 |---|---|
 | 400 | Invalid body, numeric partner ID, date, appointment UUID or requested status |
 | 401 | Login/verified identity missing or Profile authentication rejected |
-| 403 | No previous match, outsider access, or proposer trying to accept/decline |
+| 403 | No previous match, outsider access, or a participant trying an action reserved for the other participant |
 | 404 | Appointment or partner not found |
 | 409 | Overlap, stale status, invalid transition or confirmation deadline passed |
 | 500 | Unexpected backend/database failure |
