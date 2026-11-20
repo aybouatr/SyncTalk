@@ -23,6 +23,9 @@ const getChannelForMessage = (msg: any): string => {
   if (
     msg?.type === 'partnerWannaSchedulePractice' ||
     msg?.type === 'partnerWannaPracticeNow' ||
+    msg?.type === 'scheduledPracticeAccepted' ||
+    msg?.type === 'scheduledPracticeDeclined' ||
+    msg?.type === 'partnerCancledPractice' ||
     msg?.type === 'sessionReminder' ||
     msg?.type === 'CallAccepted' ||
     msg?.type === 'CallDeclined' ||

@@ -85,7 +85,7 @@ router.get('/:sessionId', async (req : Request, res : Response) => {
             !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
             return Fail(res, 'invalid session id', 400);
         }
-        
+
         const session : SessionDataGet | null = await getSessionById(id as UUID);
 
         if (!session) {

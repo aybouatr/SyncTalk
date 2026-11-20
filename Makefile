@@ -15,7 +15,7 @@ help:
 	@echo "  make logs    - Tail container logs"
 	@echo "  make ps      - List running containers"
 	@echo "  make ps-all  - List all containers"
-	@echo "  make clean   - Stop and remove project containers/volumes"
+	@echo "  make clean   - Remove project containers, volumes, networks and images only"
 	@echo "  make re      - Clean, rebuild, and start containers"
 
 build:
@@ -39,11 +39,8 @@ ps-all:
 	$(DOCKER_COMPOSE) ps -a
 
 clean:
-	@containers="$$(docker ps -a -q)"; \
-	if [ -n "$$containers" ]; then docker rm -f $$containers; fi
-	@docker network rm $$(docker network ls -q) || true  
-	@docker rmi -f $$(docker images -a -q) || true
-	 @$(DOCKER_COMPOSE) down -v
+	@$(DOCKER_COMPOSE) down -v --rmi local --remove-orphans
+	@docker rmi -f signaling:latest 2>/dev/null || true
 
 re: clean down build  up
 

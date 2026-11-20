@@ -16,6 +16,15 @@ import type { DirectCallParams } from '../hooks/useVideo'
 import { acceptCallNotification, declineCallNotification } from '../services/CallActions'
 import { ProfileAvatar } from './ProfileAvatar'
 import { WaitingUi } from './WaitingAiFeedbacKView'
+import { useQueryClient } from '@tanstack/react-query'
+
+const SESSION_NOTIFICATION_TYPES: string[] = [
+  'sessionReminder',
+  'partnerWannaSchedulePractice',
+  'scheduledPracticeAccepted',
+  'scheduledPracticeDeclined',
+  'partnerCancledPractice',
+]
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -32,6 +41,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export default function Navbar() {
+  const queryClient = useQueryClient()
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [incomingCall, setIncomingCall] = useState<AppNotification | null>(null)
@@ -64,6 +74,11 @@ export default function Navbar() {
     return subscribe('notification', (newNotification: AppNotification) => {
       setNotifications((prev) => [newNotification, ...prev])
 
+      if (SESSION_NOTIFICATION_TYPES.includes(newNotification.type)) {
+        queryClient.invalidateQueries({ queryKey: ['session'] })
+        queryClient.invalidateQueries({ queryKey: ['sessionStats'] })
+      }
+
       if (newNotification.type === 'partnerWannaPracticeNow') {
         setIncomingCall(newNotification)
       } else if (newNotification.type === 'CallAccepted') {
@@ -73,7 +88,7 @@ export default function Navbar() {
         }
       }
     })
-  }, [])
+  }, [queryClient])
 
   useEffect(() => {
     if (!isNotificationsOpen) return

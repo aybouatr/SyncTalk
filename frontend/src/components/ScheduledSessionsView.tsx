@@ -9,6 +9,7 @@ import { type sessionsStatsDTO, type sessionsDTO } from "../types/sessionsDTO";
 import HeroImage from '../../public/synctalk_sessions_hero_extracted.png'
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ScheduleSessionButton } from "./scheduleSessionButton";
 import { useUserData } from "../services/student.Api";
 import { updateSessionStatus } from "../services/updateSessionStatus";
@@ -234,10 +235,13 @@ function SessionStatusBadge({ status }: { status: string }) {
 }
 
 function CancelSessionButton({ sessionId, partnerId }: { sessionId: number; partnerId: number }) {
+    const queryClient = useQueryClient();
     const handleCancel = () => {
         updateSessionStatus(sessionId, "cancelled")
             .then(() => {
                 console.log('Session cancelled successfully');
+                queryClient.invalidateQueries({ queryKey: ['session'] });
+                queryClient.invalidateQueries({ queryKey: ['sessionStats'] });
             })
             .catch((error) => {
                 console.error('Error cancelling session:', error);
@@ -259,8 +263,13 @@ function CancelSessionButton({ sessionId, partnerId }: { sessionId: number; part
 
 function SessionActions({ status , session }: { status: string; session: sessionsDTO }) {
 
+    const queryClient = useQueryClient();
     const {data : requester, isLoading: isRequesterLoading, isError: isRequesterError} = useUserData();
     const { partner } = session ;
+    const refreshSessions = () => {
+        queryClient.invalidateQueries({ queryKey: ['session'] });
+        queryClient.invalidateQueries({ queryKey: ['sessionStats'] });
+    };
     // const [sessionReady, setSessionReady] = useState(false);
 
     // useEffect(() => {
@@ -300,6 +309,7 @@ function SessionActions({ status , session }: { status: string; session: session
                         updateSessionStatus(session.id, "confirmed")
                         .then(() => {
                             console.log('Session accepted successfully');
+                            refreshSessions();
                         })
                         .catch((error) => {
                             console.error('Error accepting session:', error);
@@ -316,6 +326,7 @@ function SessionActions({ status , session }: { status: string; session: session
                         updateSessionStatus(session.id, "cancelled")
                         .then(() => {
                             console.log('Session declined successfully');
+                            refreshSessions();
                         })
                         .catch((error) => {
                             console.error('Error declining session:', error);

@@ -260,13 +260,18 @@ function PartnerCard({ partner, languages, onStartCall }: PartnerCardProps) {
                         <h3 className="truncate text-sm font-semibold text-[#141c3a]">
                             {partner.userName}
                         </h3>
-                        <button className="text-slate-400 hover:text-slate-500"
-                            onClick={() => {
-                                console.log('delete partner', partner.userId)
-                            }}
+                        <span
+                            className={`inline-flex shrink-0 items-center gap-1 text-[11px] font-medium ${
+                                partner.is_online ? 'text-emerald-600' : 'text-slate-400'
+                            }`}
                         >
-                            delete
-                        </button>
+                            <span
+                                className={`size-1.5 rounded-full ${
+                                    partner.is_online ? 'bg-emerald-500' : 'bg-slate-300'
+                                }`}
+                            />
+                            {partner.is_online ? 'Online' : 'Offline'}
+                        </span>
                     </div>
                     <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
                         <span className="flex items-center gap-1.5">
