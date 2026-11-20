@@ -202,6 +202,7 @@ function PartnerCard({ partner, languages }: PartnerCardProps) {
             </p>
 
             <div className="mt-auto flex gap-3 pt-5">
+
                 <ScheduleSessionButton partner={partner} Icon={CalendarClock} children='Schedule' />
             </div>
         </article>
@@ -266,7 +267,7 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
 
     const trimmedQuery = searchQuery.trim();
     const isSearching = trimmedQuery.length > 0;
-    const { data: searchResults, isFetching: isSearchFetching } = usePartnersByName(trimmedQuery)
+    const { data: searchResults } = usePartnersByName(trimmedQuery)
 
     if (isLoadingPartnersCount || isLoadingPartnersProfile) {
         return <Loading message="Loading partners..." />
@@ -297,7 +298,7 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
                 })}
             </div>
 
-            {isSearching && !isSearchFetching && displayedPartners.length === 0 && (
+            {isSearching && searchResults && displayedPartners.length === 0 && (
                 <p className="mt-6 text-center text-sm text-[#5576b5]">
                     No partner found matching "{trimmedQuery}".
                 </p>

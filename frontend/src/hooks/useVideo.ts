@@ -11,7 +11,6 @@ import { uploadAudio, extractTranscript } from '../services/audioUpload'
 import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { queryClient } from '../App'
-// import { updateLastAiFeedback } from '../services/last-AI-Feedback.API'
 import { fetchWithRefresh } from '../services/fetchWithRefresh'
 
 const CALL_DURATION_MS = 1 * 60 * 1000
@@ -100,12 +99,13 @@ async function openCamera(): Promise<MediaStream | null> {
 }
 
 async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
+    queryClient.setQueryData(['aiFeedbackError'], null)
     try {
         const blob = await stopRecordingLocalStream()
         if (!blob || blob.size === 0) throw new Error('No audio recorded')
 
         let opened = false
-        await uploadAudio(blob, (partialJson) => {
+        const aiFeedback = await uploadAudio(blob, (partialJson) => {
             const transcript = extractTranscript(partialJson)
             if (transcript === null) return
             queryClient.setQueryData(['aiFeedbackStream'], transcript)
@@ -116,17 +116,20 @@ async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
             }
         })
 
-        // updateLastAiFeedback(aiFeedback).catch((error) => {
-        //     console.error('Failed to update last AI feedback:', error)
-        // }).finally(() => {
-        //     queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
-        //     queryClient.removeQueries({ queryKey: ['aiFeedbackStream'] })
-        //     ui.onWaitingChange(false)
-        //     ui.openFeedback()
-        // })
+        queryClient.removeQueries({ queryKey: ['aiFeedbackStream'] })
+        queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
+        if (!opened) {
+            ui.onWaitingChange(false)
+            ui.openFeedback()
+        }
     } catch (error) {
         queryClient.removeQueries({ queryKey: ['aiFeedbackStream'] })
+        queryClient.setQueryData(
+            ['aiFeedbackError'],
+            error instanceof Error ? error.message : 'AI feedback failed. Please try again later.'
+        )
         ui.onWaitingChange(false)
+        ui.openFeedback()
         console.error('AI feedback failed:', error)
     }
 }

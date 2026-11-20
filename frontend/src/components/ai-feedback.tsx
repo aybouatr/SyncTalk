@@ -8,10 +8,15 @@ interface AiFeedbackProps {
 
 export default function AiFeedback({ onClose }: AiFeedbackProps) {
     const { data: feedback, isLoading, error } = useLastAiFeedback();
-    // Transcript text that arrives while the AI is still answering (set in useVideo).
     const { data: streamingTranscript } = useQuery<string>({
         queryKey: ['aiFeedbackStream'],
         queryFn: () => '',
+        enabled: false,
+    });
+
+    const { data: requestError } = useQuery<string | null>({
+        queryKey: ['aiFeedbackError'],
+        queryFn: () => null,
         enabled: false,
     });
 
@@ -42,7 +47,11 @@ export default function AiFeedback({ onClose }: AiFeedbackProps) {
                     </button>
                 </div>
 
-                {streamingTranscript !== undefined ? (
+                {requestError ? (
+                    <p role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+                        {requestError}
+                    </p>
+                ) : streamingTranscript !== undefined ? (
                     <div className="mt-5 space-y-5">
                         <div className="rounded-xl bg-slate-50 p-4">
                             <h3 className="text-sm font-semibold text-slate-900">Session transcript</h3>
