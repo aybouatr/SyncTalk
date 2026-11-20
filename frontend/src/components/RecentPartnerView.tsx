@@ -1,6 +1,5 @@
 import HeroImage from '../../public/synctalk_partners_hero_crop.png'
 import { ProfileAvatar } from './ProfileAvatar';
-import type { LucideIcon } from 'lucide-react'
 import useLanguages from '../services/languages.API'
 import { usePartnersCount } from '../services/user-partners.API'
 import { usePartnersByPages } from '../services/user-partners.API'
@@ -16,10 +15,7 @@ import { Search,
     Clock,
     ChevronLeft, 
     ChevronRight, 
-    Globe, 
-    ChartNoAxesColumn, 
     Video, 
-    ChevronDown, 
     ArrowLeftRight, 
     Flag, 
     UserSearch, 
@@ -39,15 +35,6 @@ type PaginationProps = {
     page: number
     totalPages: number
     onChange: (page: number) => void
-}
-
-type FilterOption = string | { value: string; label: string; flag?: string }
-
-type FilterSelectProps = {
-    icon: LucideIcon | string
-    label: string
-    options: FilterOption[]
-    onChange?: (value: string) => void
 }
 
 interface PartnerCardProps {
@@ -97,61 +84,7 @@ function HeroSection() {
     )
 }
 
-function FilterSelect({ icon: Icon, label, options = [], onChange }: FilterSelectProps) {
-    const [selected, setSelected] = useState('');
-
-    return (
-        <div className="relative sm:w-60">
-            {typeof Icon === 'string' ? (
-                <span
-                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg leading-none"
-                    aria-hidden
-                >
-                    {Icon}
-                </span>
-            ) : (
-                <Icon
-                    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-indigo-700"
-                    aria-hidden
-                />
-            )}
-            <select
-                aria-label={label}
-                className="h-11 w-full appearance-none rounded-lg border border-blue-200 bg-white pl-12 pr-10 text-[15px] text-[#2a3470] outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                value={selected}
-                onChange={(e) => {
-                    setSelected(e.target.value);
-                    onChange?.(e.target.value);
-                }}
-            >
-                <option value=""> {label.toLowerCase() === 'level' ? 'Any' : 'All' } {label.toLowerCase()}</option>
-                {options.map((option) => {
-                    const { value, label: text, flag } =
-                        typeof option === 'string' ? { value: option, label: option, flag: undefined } : option;
-                    return (
-                        <option key={value} value={value}>
-                            {flag && value !== selected ? `${flag}  ${text}` : text}
-                        </option>
-                    );
-                })}
-            </select>
-            <ChevronDown
-                className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#2a3470]"
-                aria-hidden
-            />
-        </div>
-    );
-}
-
-function SearchBar({ languages, searchQuery, setSearchQuery }: { languages: LanguagesDTO[] | null | undefined; searchQuery: string; setSearchQuery: (query: string) => void }) {
-    const [selectedLanguage, setSelectedLanguage] = useState<string>('');
-
-    const languageOptions = (languages ?? []).map((lang) => ({
-        value: lang.language,
-        label: lang.language,
-        flag: lang.flag,
-    }));
-
+function SearchBar({ searchQuery, setSearchQuery }: { searchQuery: string; setSearchQuery: (query: string) => void }) {
     return (
         <div
             role="search"
@@ -161,27 +94,12 @@ function SearchBar({ languages, searchQuery, setSearchQuery }: { languages: Lang
                 <Search className="h-5 w-5 shrink-0 text-[#2a3470] transition-colors group-focus-within:text-indigo-600" aria-hidden />
                 <input
                     type="search"
-                    placeholder="Search by name, language or level..."
+                    placeholder="Search by name..."
                     className="h-11 w-full bg-transparent text-[15px] text-[#141c3a] outline-none placeholder:text-[#5576b5]"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                 />
             </label>
-
-            <FilterSelect
-                icon={selectedLanguage ? getLanguageFlags(selectedLanguage, languages) : Globe}
-                label="Languages"
-                options={languageOptions}
-                onChange={(value) => {
-                    setSelectedLanguage(value)
-                    setSearchQuery(value)
-                }}
-            />
-            <FilterSelect
-                icon={ChartNoAxesColumn}
-                label="Level"
-                options={['Beginner', 'Intermediate', 'Advanced', 'Native']}
-            />
         </div>
     );
 }
@@ -373,12 +291,7 @@ function PartnersSectionView({ languages, searchQuery, onStartCall }: { language
 
     const filteredPartners = partners?.filter((partner) => {
         const query = searchQuery.toLowerCase();
-        return (
-            partner.userName.toLowerCase().includes(query) ||
-            partner.nativeLanguage.toLowerCase().includes(query) ||
-            partner.targetLanguage.toLowerCase().includes(query) ||
-            partner.languageLevel.toLowerCase().includes(query)
-        );
+        return partner.userName.toLowerCase().includes(query);
     });
 
     if (isLoadingPartnersCount || isLoadingPartnersProfile) {
@@ -565,7 +478,7 @@ export default function RecentPartnersView() {
     return (
         <main className="mx-auto max-w-7xl px-5 sm:px-8">
             <HeroSection />
-            <SearchBar languages={languages} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+            <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
             <PartnersSectionView 
                 languages={languages} 
                 searchQuery={searchQuery}

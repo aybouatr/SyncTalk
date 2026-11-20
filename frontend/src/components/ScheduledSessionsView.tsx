@@ -441,7 +441,7 @@ function SpecifiedSessionsStatus({status , filteredSessions, selectedStatusCount
                 {selectedStatusCount === 0 || filteredSessions.length === 0 ? (
                     <NoSessionsFound status={status} search={search} />
                 ) : (
-                    <ul className="flex flex-col gap-3">
+                    <ul className="flex max-h-[28rem] flex-col gap-3 overflow-y-auto rounded-xl border border-blue-200 bg-white/50 p-3">
                         {filteredSessions.map((session) => (
                             <SessionRow key={session.id} session={session} languages={languages} />
                         ))}
