@@ -10,9 +10,11 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import App from "./App";
 import "./index.css";
 
-const googleClientId =
-  import.meta.env.VITE_GOOGLE_CLIENT_ID ??
-  "37833377307-h0qctrib9g9v4n8gave7u1dlpokukait.apps.googleusercontent.com";
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+if (!googleClientId) {
+  throw new Error("VITE_GOOGLE_CLIENT_ID is missing at build time");
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
