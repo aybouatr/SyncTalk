@@ -9,6 +9,7 @@ from fastapi.responses import StreamingResponse
 from app.ai import AI_SERVICE_UNAVAILABLE_MESSAGE, analyze_audio, stream_audio
 from app.config import Settings, get_settings
 from app.rate_limit import check_rate_limit
+from app.saveFeedack import save_feedback
 from app.schemas import ErrorResponse, FeedbackResponse, HealthResponse, ProcessingInfo
 
 app = FastAPI(title="AI Speech Feedback API", version="0.1.0")
@@ -61,14 +62,19 @@ def create_feedback_stream(
         try:
             audio_type = (audio.content_type or "").lower()
             chunks = stream_audio(audio_bytes, audio_type, settings)
+            response_chunks = []
 
             for chunk in chunks:
+                response_chunks.append(chunk)
                 message = {"type": "delta", "text": chunk}
                 json_message = json.dumps(message)
                 yield json_message + "\n"  # One message per line.
 
             message = {"type": "done"}
             yield json.dumps(message) + "\n"
+            save_feedback(
+                "".join(response_chunks), request.headers["X-User-Id"], settings.user_management_url
+            )
         except HTTPException as exc:
             logger.warning("AI feedback stream failed: %s", exc.detail)
             message = {"type": "error", "detail": AI_SERVICE_UNAVAILABLE_MESSAGE}

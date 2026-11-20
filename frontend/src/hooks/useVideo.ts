@@ -11,7 +11,7 @@ import { uploadAudio, extractTranscript } from '../services/audioUpload'
 import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { queryClient } from '../App'
-import { updateLastAiFeedback } from '../services/last-AI-Feedback.API'
+// import { updateLastAiFeedback } from '../services/last-AI-Feedback.API'
 import { fetchWithRefresh } from '../services/fetchWithRefresh'
 
 const CALL_DURATION_MS = 1 * 60 * 1000
@@ -105,7 +105,7 @@ async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
         if (!blob || blob.size === 0) throw new Error('No audio recorded')
 
         let opened = false
-        const aiFeedback = await uploadAudio(blob, (partialJson) => {
+        await uploadAudio(blob, (partialJson) => {
             const transcript = extractTranscript(partialJson)
             if (transcript === null) return
             queryClient.setQueryData(['aiFeedbackStream'], transcript)
@@ -116,14 +116,14 @@ async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
             }
         })
 
-        updateLastAiFeedback(aiFeedback).catch((error) => {
-            console.error('Failed to update last AI feedback:', error)
-        }).finally(() => {
-            queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
-            queryClient.removeQueries({ queryKey: ['aiFeedbackStream'] })
-            ui.onWaitingChange(false)
-            ui.openFeedback()
-        })
+        // updateLastAiFeedback(aiFeedback).catch((error) => {
+        //     console.error('Failed to update last AI feedback:', error)
+        // }).finally(() => {
+        //     queryClient.setQueryData(['lastAiFeedback'], aiFeedback)
+        //     queryClient.removeQueries({ queryKey: ['aiFeedbackStream'] })
+        //     ui.onWaitingChange(false)
+        //     ui.openFeedback()
+        // })
     } catch (error) {
         queryClient.removeQueries({ queryKey: ['aiFeedbackStream'] })
         ui.onWaitingChange(false)
