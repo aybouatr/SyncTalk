@@ -1,157 +1,176 @@
-# Notification and Presence Integration
-  
-> TODO: Write 2-3 sentences here. What does the app do, and who uses it?
-> Example: "ft_transcendence is a ___ that lets ___ do ___."
+*This project has been created as part of the 42 curriculum by aybouatr, eazmir, oukhiar, ibennaje, sel-jari.*
 
-The project is split into a **frontend**, a single **nginx** server, and **backend microservices**.
-Docker Compose runs everything together.
+# SyncTalk
 
----
+## Description
 
-## Architecture
+**SyncTalk** is a language exchange app for students who want to practise speaking with another learner.
 
-```
-                    ┌────────────────────────┐
-  Browser ─────────▶│  nginx                 │  :8080  serves the web app + routes /api
-                    └───────────┬────────────┘
-                                │ routes /api by URL
-                                ▼
-                    ┌────────────────────────┐
-                    │  auth-service (.NET)   │  login, JWT, Google sign-in
-                    └───────────┬────────────┘
-                                │ HTTP
-                                ▼
-                    ┌────────────────────────┐
-                    │ user-profile-service   │  user profiles, feedback, languages
-                    │ (.NET)                 │
-                    └───────────┬────────────┘
-                                ▼
-                    ┌────────────────────────┐
-                    │  postgres 16           │  auth_db + userprofiledb
-                    └────────────────────────┘
+Create a profile with your languages, level and interests. SyncTalk uses those preferences to find a partner for a browser video call. After practice, you can read AI feedback on your speech, find your partner again and book a seven-minute follow-up. Both students get a reminder before the session starts.
+
+## Instructions
+
+### Prerequisites
+
+- Git, GNU Make and a shell such as Bash or Zsh for the commands below.
+- A running Docker Engine or Docker Desktop with BuildKit and Docker Compose **2.17.0 or newer**. The frontend build uses an additional build context for Nginx. [Docker Compose build reference](https://docs.docker.com/reference/compose-file/build/#additional_contexts)
+- Port **8080** available on the host and internet access to download images and dependencies on the first build.
+- Current stable Google Chrome. To try a video call, allow camera and microphone access.
+
+Docker supplies Node.js, Python, .NET 8, PostgreSQL 16 and Nginx inside the containers.
+
+### Run locally
+
+**1. Get the project.** From a new directory, clone the development branch. If you already have the clone, open its root directory.
+
+```sh
+git clone --branch develop https://github.com/eazmir/ft_transcendence.git
+cd ft_transcendence
 ```
 
----
+**2. Copy the environment examples.** Run this loop from the project root. The `-n` flag keeps existing `.env` files.
 
-## Services
+```sh
+for dir in . frontend backend/Auth-Service backend/UserManagement-Service \
+           backend/scheduling-service backend/notification-service \
+           backend/AIFeedbackService backend/cloudflare; do
+    cp -n "$dir/.env.example" "$dir/.env"
+done
+```
 
-| Service | Technology | Host port | Role |
-|---|---|---|---|
-| `nginx` | nginx + built frontend | 8080 | Serves the web app and proxies `/api` to the backend |
-| `auth-service` | ASP.NET Core | 5001 | Authentication, issues JWT tokens |
-| `user-profile-service` | ASP.NET Core | 5155 | User profile data |
-| `postgres` | PostgreSQL 16 | 5433 | Databases for both services |
+**TODO:** Include the six remaining `.env.example` files in the submission so this loop works from a fresh checkout.
 
----
+**3. Fill in your settings.** Open the local `.env` files and replace the example credentials with your own.
 
-## The nginx server
-
-One nginx server (`nginx`) does both jobs:
-
-- **Static files:** the frontend is built into static files (HTML, CSS, JS) inside the nginx image
-  (multi-stage build) and served on port `8080`. Unknown paths fall back to `index.html` so
-  client-side routes work.
-- **Reverse proxy:** the browser calls `/api/...` on the same origin, and nginx forwards each
-  request to the right service. The .NET services stay inside `backend-network`.
-- Config: `devops/nginx/nginx.conf`
-- Dockerfile: `frontend/Dockerfile` (builds the frontend and serves it with nginx; pulls the config via the `nginx` build context)
-
-| URL prefix | Forwarded to |
+| Where | What to set |
 |---|---|
-| `/api/auth/` | `auth-service:8080` |
-| `/api/` | `user-profile-service:8080` |
-| `/health` | answered by nginx |
-| everything else | static frontend files |
+| Root `.env` | Set `POSTGRES_DB=userprofiledb`, `POSTGRES_USER` and `POSTGRES_PASSWORD`. Use the same credentials in service connection strings and `postgres` as the database host. |
+| Auth and User Management | Point Auth at `auth_db` and User Management at `userprofiledb`. Use the same JWT issuer, audience and public key. Configure SMTP for account email. This checkout tracks a private signing key. Rotate it and supply a fresh pair through Compose secrets before using real accounts. |
+| Scheduling and Notification | Set `DATABASE_URL` for both. Scheduling calls the profile and notification services. Notification uses `PRESENCE_SERVICE_URL` to reach connected students. |
+| Google sign-in and speech feedback | Set the same Google client ID in Auth’s `Google__ClientId` and the frontend’s `VITE_GOOGLE_CLIENT_ID`. Register the HTTPS origin with Google. Set `GEMINI_API_KEY` in `backend/AIFeedbackService/.env`. |
+| Avatar storage | Set the Cloudflare account ID and API token in `backend/cloudflare/.env`. Starting the stack deploys the image worker to that account. |
 
----
+**4. Build and start the app.** On the first run, Compose builds the service images and starts the containers in the background.
 
-## Folder structure
-
-```
-.
-├── frontend/                      # Frontend source + Dockerfile (built and served by nginx)
-├── backend/
-│   ├── Auth-Service/              # ASP.NET Core auth API
-│   │   ├── AuthService.Api/       # API project + Dockerfile
-│   │   ├── database/              # SQL init scripts for auth_db
-│   │   └── Keys/                  # private.pem / public.pem (JWT keys, do NOT commit)
-│   └── UserManagement-Service/    # ASP.NET Core user profile API
-│       └── database/              # SQL init, seed, and migration scripts
-└── infra/
-    ├── nginx/                     # nginx config + Dockerfile (frontend + API routing)
-    └── ...                        # docker-compose.yml (TODO: check the real path)
+```sh
+make up
 ```
 
-> TODO: Adjust this tree to match your real project (`tree -L 2`).
+**5. Check the deployment.** Run `make ps` to see the containers, then open [SyncTalk on localhost](https://localhost:8080). The local gateway generates a self-signed certificate. To try a call, use two accounts in separate browser profiles and allow camera and microphone access.
 
----
+Use `make logs` to follow service logs and `make down` to stop the app while keeping the database. After changing code, run `make build` followed by `make up`. [Privacy Policy](https://localhost:8080/privacy) · [Terms of Service](https://localhost:8080/terms)
 
-## Authentication
+## Team information
 
-- `auth-service` signs JWT tokens with a **private key**.
-- `user-profile-service` only verifies tokens with the **public key**.
-- Keys are passed to the containers as Docker **secrets**, not baked into images.
-- Google sign-in is supported through `Google__ClientId`.
-
----
-
-## Database
-
-- One PostgreSQL container hosts the databases for both services.
-- SQL files in `database/` folders run automatically the **first time** the volume is created (`/docker-entrypoint-initdb.d`).
-- Data is stored in the `postgres_data` volume.
-- To re-run the init scripts, remove the volume: `docker compose down -v`
-
----
-
-## Run locally
-
-**Requirements:** Docker and Docker Compose.
-
-1. Generate the JWT keys (once):
-   ```bash
-   openssl genrsa -out backend/Auth-Service/Keys/private.pem 2048
-   openssl rsa -in backend/Auth-Service/Keys/private.pem -pubout -out backend/Auth-Service/Keys/public.pem
-   ```
-2. (Optional) Set your Google client ID:
-   ```bash
-   export GOOGLE_CLIENT_ID=your-client-id
-   ```
-3. Start everything:
-   ```bash
-   docker compose up --build
-   ```
-4. Open:
-   - App: http://localhost:8080
-   - Authentication and user profile APIs are accessed through the Nginx gateway at `http://localhost:8080`.
-   - PostgreSQL is available only to services on the Docker network.
-
-> TODO: Replace the `docker compose` command with the correct folder and `-f` path if needed.
-
----
-
-## Configuration
-
-| Variable | Used by | Purpose |
+| 42 login | Role | Responsibility |
 |---|---|---|
-| `GOOGLE_CLIENT_ID` | auth-service | Google sign-in |
-| `Jwt__PrivateKeyPath` | auth-service | Path to the private key secret |
-| `Jwt__PublicKeyPath` | auth-service, user-profile-service | Path to the public key secret |
-| `ConnectionStrings__*` | both services | Database connection |
-| `UserProfileService__BaseUrl` | auth-service | Internal URL of the profile service |
+| sel-jari | Project Manager, Developer | Coordinates service integration and builds matchmaking and scheduling. |
+| eazmir | Developer | Develops the frontend and avatar storage, and handles DevOps with Docker Compose and Nginx. |
+| aybouatr | | Accounts, authentication and student profiles. |
+| oukhiar | | WebRTC signaling, recent partners and the dashboard. |
+| ibennaje | | Speech feedback, streaming and the notification inbox. |
 
-> **Warning:** The database password in `docker-compose.yml` (`postgres`/`postgres`) is for **local development only**. Never use it in production.
+**TODO:** Confirm the roles for `aybouatr`, `oukhiar` and `ibennaje`. Record who acted as Product Owner and Technical Lead.
 
----
+## Project management
 
-## Networks
+We split work by service and frontend feature, use GitHub feature branches, and bring changes together on `develop`. Most coordination happened in person when we were on site together. We also used Discord to stay in touch. A booking is one example of the coordination involved. Scheduling sends the appointment ID, Notification stores it, and the frontend uses it to identify the invitation.
 
-- `backend-network`: network shared by nginx, the backend services, and the database.
+**TODO:** Add how we tracked tasks and progress and how we used on-site meetings to make decisions.
 
----
+## Features
 
-## Troubleshooting
+| Feature | How it works | Contributors |
+|---|---|---|
+| Accounts and profiles | Students register, sign in with a password or Google, recover their account and edit their avatar and language preferences. | aybouatr |
+| Matching | The queue considers language, level, interests and recent partners. It reserves both students together. If delivery to Signaling times out, retrying reuses the same match. | sel-jari |
+| Video calls | Signaling connects two browsers to the same room. The browsers exchange connection details and use WebRTC for audio and video. | oukhiar |
+| Practice appointments | A student proposes a time to a previous partner. The invitee can accept or decline. The sender can withdraw a pending invitation and either student can cancel a confirmed booking. | sel-jari, oukhiar |
+| Presence and notifications | The other student receives the invitation, response or cancellation. Both students receive a five-minute reminder and a readiness event carrying the scheduled start time. The inbox keeps events for later. | ibennaje |
+| Recent partners and dashboard | Students browse previous partners by page, search the displayed names and review appointments and feedback. | oukhiar, eazmir |
+| Speech feedback | The feedback service accepts recorded speech and streams Gemini’s response. The UI assembles the pieces into a transcript and feedback the learner can review. | ibennaje |
+| Deployment | One Nginx gateway serves the built frontend and routes API and socket traffic. Docker Compose starts the services together. | eazmir |
 
-- **Services start before the database is ready:** check the `postgres` healthcheck with `docker compose ps`.
-- **SQL changes are ignored:** init scripts only run on a fresh volume. Use `docker compose down -v`.
-- **401 errors:** check that both services mount the same key pair.
+## Individual contributions
+
+| Team member | Work | Challenge and solution |
+|---|---|---|
+| sel-jari | Built matchmaking and practice appointments. | Match delivery can time out. Retrying reuses the existing reservation so the same learners are not assigned twice. |
+| eazmir | Built frontend features, integrated avatar storage and worked on Docker Compose and Nginx deployment. | TODO: Add the challenge and how it was solved. |
+| aybouatr | Built account and profile features and worked on database queries and service integration. | TODO: Add the challenge and how it was solved. |
+| oukhiar | Built WebRTC signaling, the recent-partners view and the dashboard. | TODO: Add the challenge and how it was solved. |
+| ibennaje | Built streaming speech feedback and worked on Presence and Notifications, including adding SQLAlchemy to the inbox. | TODO: Add the challenge and how it was solved. |
+
+## Technical stack
+
+React, TypeScript and Tailwind CSS provide the screens and reusable components. Vite builds the frontend. ASP.NET Core on .NET 8 handles accounts and profiles. Auth uses BCrypt for passwords and signed JWTs for sessions.
+
+The matcher keeps its waiting queue in Python. The Express scheduling service writes appointments to PostgreSQL so they survive restarts. Notification uses FastAPI and SQLAlchemy for the inbox. WebSockets deliver presence and signaling events, while WebRTC carries call media. The AI service uses FastAPI to stream feedback as newline-delimited JSON.
+
+PostgreSQL gives the app a durable store for bookings and notifications. Its unique constraint on the booking, recipient and event type prevents duplicate notification rows.
+
+**TODO:** Add the team’s reasons for the other major technology choices.
+
+## Database schema
+
+PostgreSQL 16 hosts two databases. An account ID identifies a login. A student ID identifies the profile used for matching, bookings and notifications. PostgreSQL runs the initialization scripts on a fresh data volume. [Account schema](backend/Auth-Service/database/init-auth.sql) · [Profile and scheduling schema](backend/UserManagement-Service/database/init.sql)
+
+| Tables | What they store |
+|---|---|
+| `auth_student`, `refresh_token`, `password_reset_codes` in `auth_db` | Accounts have a `BIGINT` ID, unique email and password hash. Auth stores refresh-token hashes, expiry times and password recovery codes. |
+| `student`, `person` in `userprofiledb` | Each student has a profile ID and a unique `auth_student_id` linking the profile to its account. |
+| `nationality`, `languages`, `lavel_languge`, `info_Target_languge`, `interests` | Profile details and preferences. A target-language record pairs a language with a proficiency level. |
+| `match_interactions`, `feedbackforstudent` | Previous pairings with their timestamps, and feedback associated with a student. |
+| `scheduled_sessions` | A booking has a UUID, two student IDs, a `TIMESTAMPTZ` start, duration and status. Actual start and end times track completed calls. |
+| `notification` | Each inbox row has a recipient, event type, message and read flag. An optional `session_id` links it to a booking. A unique constraint on `(session_id, userid, type)` prevents duplicate events for the same booking and recipient. |
+
+**TODO:** Add the exact field names and types for the remaining key fields. Spell out the main relationships, including which links the database enforces.
+
+## Modules
+
+Our plan totals **18 points**. The table shows what the team intends to demonstrate. A module earns its points when its full requirements pass peer evaluation.
+
+### Web — 9 planned points
+
+| Module | Points | What to show | Contributors |
+|---|---:|---|---|
+| React · Web minor | 1 | Open the sessions page and follow a booking from the form into the React view. | (eazmir, oukhiar) |
+| Express · Web minor | 1 | Follow the same request through the Scheduling route and its database query. | (sel-jari, oukhiar) |
+| WebSockets · Web major | 2 | Sign in as two students, deliver a live invitation and reconnect one browser. | (oukhiar, ibennaje, eazmir) |
+| User interaction · Web major | 2 | Planned. Profiles exist. The module also requires basic chat and a friends system with add, remove and list. | Profiles (aybouatr). TODO: Confirm chat and friends contributors. |
+| ORM · Web minor | 1 | Trace an inbox request through Notification’s SQLAlchemy model and async database session. | (ibennaje) |
+| Complete notification system · Web minor | 1 | Planned. Appointment notifications exist. The module requires coverage of all creation, update and deletion actions. | Appointment notifications (ibennaje). TODO: Credit remaining coverage. |
+| Advanced search · Web minor | 1 | The target is filtering, sorting and pagination. Recent Partners currently filters names on the loaded page and supports paging. | Recent Partners (oukhiar, eazmir). TODO: Confirm remaining search work. |
+
+### User Management — 3 points
+
+| Module | Points | What to show | Contributors |
+|---|---:|---|---|
+| User management · major | 2 | Demonstrate profile editing, avatars, profiles, adding friends and online status. The checkout includes profile and presence features. | Profiles (aybouatr). Presence (ibennaje). TODO: Confirm friends contributor. |
+| Google OAuth 2.0 · minor | 1 | Sign in with Google and open the linked student profile. | (aybouatr, eazmir, oukhiar) |
+
+### Artificial Intelligence — 4 planned points
+
+| Module | Points | What to show | Contributors |
+|---|---:|---|---|
+| LLM system interface · major | 2 | Generate text feedback from submitted practice audio. Demonstrate streamed responses, error handling and rate limiting. | (ibennaje) |
+| Voice/speech integration · minor | 1 | Record speech in the browser and submit it for practice feedback. | (ibennaje) |
+| Sentiment analysis · minor | 1 | Planned analysis of sentiment in user-generated content. | TODO: Confirm implementation and contributors. |
+
+### DevOps — 2 points
+
+| Module | Points | What to show | Contributors |
+|---|---:|---|---|
+| Backend microservices · DevOps major | 2 | Trace one match across the matching and signaling services, then one booking across Scheduling and Notification. | Deployment (eazmir). Service implementation credits are listed under Features. |
+
+**5 majors × 2 + 8 minors × 1 = 18 planned points.**
+
+**TODO:** For each claimed module, explain why we chose it and how it works. Verify the implementation and contributor credits, then update the claimed total. Evaluation requires at least 14 points from fully working modules.
+
+## Resources
+
+- Service guides — [Matchmaking](backend/MatchmakingService/README.md), [Scheduling](backend/scheduling-service/README.md), [Notification](backend/notification-service/README.md), [Presence](backend/presence-service/README.md) and [speech feedback](backend/AIFeedbackService/README.md).
+- Frontend components, Python API routes and the reverse proxy — [React tutorial](https://react.dev/learn), [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/) and [NGINX beginner’s guide](https://nginx.org/en/docs/beginners_guide.html).
+- Calls and storage — [MDN’s WebRTC guide](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API), [PostgreSQL constraints](https://www.postgresql.org/docs/16/ddl-constraints.html) and [SQLAlchemy’s ORM guide](https://docs.sqlalchemy.org/en/20/orm/).
+
+**How we used AI.** We used AI to debug scheduling and notification issues, understand database relationships, and discuss the application design. One design question was how to pass a booking ID from Scheduling to Notification so the frontend could identify the right session. AI also helped draft this README. In the app itself, Gemini analyses recorded speech and generates practice feedback.

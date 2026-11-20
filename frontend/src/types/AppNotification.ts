@@ -6,6 +6,7 @@ export type NotificationType =
   | 'partnerCancledPractice'
   | 'sessionReminder'
   | 'sessionReady'
+  | 'sessionMissed'
   | 'CallAccepted'
   | 'CallDeclined'
 

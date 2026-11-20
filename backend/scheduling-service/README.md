@@ -194,8 +194,8 @@ There is no reschedule endpoint: cancel the old booking and create a new one.
 
 **Five-minute grace:** for an 18:00 booking, confirmation/decline is allowed until
 just before 18:05. Confirmation is rejected at 18:05. An unanswered invitation
-is cancelled at the next five-second scan or read. Confirmed bookings are not
-automatically cancelled. The reserved slot still ends at 18:07.
+is cancelled at the next five-second scan or read. A booking still confirmed at
+18:05 becomes `missed` and both students receive `sessionMissed`.
 
 Refresh/invalidate appointment and stats queries after POST/PATCH. Refresh when
 the page regains focus and periodically while showing pending invitations;
@@ -225,7 +225,9 @@ Values above are illustrative. Counts concern appointments containing the caller
 `upcoming` means confirmed with a future start. `totalSessions` includes all
 statuses, including declined, so it need not equal the displayed counters' sum.
 `totalSpeakingMinutes` uses actual completed-call seconds, not reserved duration.
-Automatic call reporting and assignment of `started`/`missed` remain pending.
+Scheduling does not yet receive call-start events from Signaling. A trusted
+completion report can correct a missed booking if the call started within the
+five-minute grace period.
 
 ## 5. Time zones, notifications and calls
 
@@ -233,12 +235,14 @@ Automatic call reporting and assignment of `started`/`missed` remain pending.
   sending. Display response timestamps with the browser's local date/time format.
 - Scheduling sends `partnerWannaSchedulePractice` to the invited student after
   saving. The scheduler checks every five seconds for two events on confirmed
-  bookings. Both students receive the reminder and readiness events.
+  bookings and for a missed event on missed bookings. Both students receive
+  these events.
 
   | Event | Eligible from | Eligible until |
   |---|---|---|
   | `sessionReminder` | Five minutes before `start_at` | `start_at` |
-  | `sessionReady` | Five seconds before `start_at` | The end of the booked slot |
+  | `sessionReady` | Five seconds before `start_at` | Five minutes after `start_at` |
+  | `sessionMissed` | When the booking becomes missed | Until the event is stored for each student |
 
 - Scheduling looks up each due event in `notification` by
   `(session_id, userid, type)` and submits events that are still missing.
@@ -247,7 +251,7 @@ Automatic call reporting and assignment of `started`/`missed` remain pending.
 - Scheduling adds `session_id` to each appointment notification. `sessionReady`
   also carries `enable_at`, copied from `start_at` as an ISO UTC timestamp.
   The browser can match `session_id` to the booking and enable **Call** at
-  `enable_at`, or immediately if the event arrives during the slot.
+  `enable_at`, or immediately if the event arrives within the grace period.
 - When the invitee confirms or declines, Scheduling sends
   `scheduledPracticeAccepted` or `scheduledPracticeDeclined` to the original
   proposer (`user_a`), with the invitee (`user_b`) as `callerId`. The saved
@@ -257,7 +261,7 @@ Automatic call reporting and assignment of `started`/`missed` remain pending.
   forwards `session_id` and `enable_at` so the frontend can use
   `sessionReminder` as a heads-up and `sessionReady` for the call button.
 - After a manual cancellation, Scheduling sends `partnerCancledPractice` to the other
-  participant only. Automatic expiry only updates the status.
+  participant only. Expiring a pending invitation does not send a notification.
 - Confirming an appointment does not start a call. The frontend's Signaling
   flow starts calls separately. A Scheduling UUID is not automatically a
   Signaling room ID; appointment-to-call mapping is not implemented.

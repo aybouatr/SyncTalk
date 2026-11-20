@@ -10,7 +10,7 @@ import {
     SELECT_SESSION_STATS,
     COMPLETE_SESSION,
     SELECT_COMPLETION_RETRY,
-    CANCEL_EXPIRED_PENDING,
+    EXPIRE_APPOINTMENTS,
     SELECT_DUE_NOTIFICATIONS
 } from './queries' 
 
@@ -71,7 +71,7 @@ export async function createNewSession(session: SessionDataInsert): Promise<Sess
 }
 
 export async function getSessionById(sessionId : UUID): Promise<SessionDataGet | null> {
-    await cancelExpiredPending();
+    await expireAppointments();
     try {
         const response = await pool.query(SELECT_SESSION_BY_ID, [sessionId]);
         console.log(`Session id ${sessionId}:`, JSON.stringify(response.rows));
@@ -90,7 +90,7 @@ export async function getSessionById(sessionId : UUID): Promise<SessionDataGet |
 }
 
 export async function getAllSessionsBelongsToUserId(userId: StudentId): Promise<SessionDataGet[]> {
-    await cancelExpiredPending();
+    await expireAppointments();
     try {
         const response  = await pool.query(SELECT_SESSIONS_BELONG_TO_USER_ID, [userId]);
         console.log(`Sessions belongs_to ${userId}:`, JSON.stringify(response.rows));
@@ -110,7 +110,7 @@ export async function updateSessionStatus(
 }
 
 export async function getSessionStats(userId: StudentId): Promise<SessionStats> {
-    await cancelExpiredPending();
+    await expireAppointments();
     const result = await pool.query<SessionStats>(SELECT_SESSION_STATS, [userId]);
     return result.rows[0];
 }
@@ -124,8 +124,8 @@ export async function completeSession(id: UUID, startedAt: Date, endedAt: Date):
     return retry.rows[0] ?? null;
 }
 
-export async function cancelExpiredPending(): Promise<void> {
-    await pool.query(CANCEL_EXPIRED_PENDING);
+export async function expireAppointments(): Promise<void> {
+    await pool.query(EXPIRE_APPOINTMENTS);
 }
 
 export async function getDueNotifications(sessionId?: UUID): Promise<AppointmentNotification[]> {
