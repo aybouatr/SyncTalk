@@ -222,38 +222,58 @@ namespace BusinessLogicLayer
             // return false;
         }
 
-        public static bool DeletePartner(long studentId, long partnerId)
+        public static bool GetPartnerByName(long studentId, string name, out List<StudentPartnerDTO> partners)
         {
+            partners = new List<StudentPartnerDTO>();
+
             try
             {
-                if (!MatchInteractions.IsExistingMatchInteractions(studentId, partnerId))
+                if (string.IsNullOrWhiteSpace(name))
                 {
                     return false;
                 }
-                return MatchInteractions.DeleteMatchInteractions(studentId, partnerId);
+
+                if (!MatchInteractions.GetAllPartnersIDByStudentId(studentId, out List<long>? partnerIds) ||
+                    partnerIds == null)
+                {
+                    return false;
+                }
+
+                string prefix = name.Trim();
+                foreach (long partnerId in partnerIds)
+                {
+                    StudentResponseDTO? matchedStudent = StudentService.FindSTO(partnerId);
+                    if (matchedStudent == null ||
+                        ((!matchedStudent.FirstName?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ?? false) == false &&
+                         (!matchedStudent.LastName?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ?? false) == false))
+                    {
+                        continue;
+                    }
+
+                    partners.Add(SerializeToStudentPartner(matchedStudent));
+                }
+
+                return partners.Count > 0;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in DeletePartner: {ex.Message}");
+                Console.WriteLine($"Error in GetPartnerByName: {ex.Message}");
+                partners.Clear();
                 return false;
             }
         }
+
         public static bool GetAllPartnersIDByStudentId(long studentId, out List<long> partnerIds)
         {
-            partnerIds = new List<long>();
-            try
+            if (!MatchInteractions.GetAllPartnersIDByStudentId(studentId, out List<long>? matchedPartnerIds) ||
+                matchedPartnerIds == null)
             {
-                if (!MatchInteractions.GetAllPartnersIDByStudentId(studentId, out partnerIds))
-                {
-                    return false;
-                }
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error in GetAllPartnersIDByStudentId: {ex.Message}");
+                partnerIds = new List<long>();
                 return false;
             }
+
+            partnerIds = matchedPartnerIds;
+            return true;
         }
 
     }

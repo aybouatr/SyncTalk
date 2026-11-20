@@ -470,7 +470,6 @@ namespace DataAccesLayer
 
             return false;
         }
-    
 
         public static bool GetAllPartnersIDByStudentId(long studentId, out List<long>? partnerIds)
         {

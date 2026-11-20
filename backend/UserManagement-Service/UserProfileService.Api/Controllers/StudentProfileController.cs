@@ -196,47 +196,7 @@ public class StudentController : ControllerBase
 
     }
 
-    // [Authorize(Roles = "Student")]
-    [HttpDelete("DeleteStudentById")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult DeleteStudent(long id)
-    {
-        if (id <= 0)
-        {
-            return BadRequest("Invalid student ID.");
-        }
-
-        if (StudentService.IsExistingStudent(id) == false)
-        {
-            return NotFound($"Student with ID {id} not found.");
-        }
-
-        try
-        {
-
-            if (!StudentAccess.CanAccess(User, id))
-            {
-                return StatusCode(StatusCodes.Status403Forbidden);
-            }
-
-            if (StudentService.Delete(id))
-            {
-                return Ok($"Student with ID {id} has been deleted successfully.");
-            }
-            else
-            {
-                return StatusCode(StatusCodes.Status404NotFound, "Failed to delete the student.");
-            }
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(StatusCodes.Status500InternalServerError, $"Error deleting student: {ex.Message}");
-        }
-        
-    }
+    
 
 
 
