@@ -1,9 +1,14 @@
+from collections.abc import Iterator
+
 from fastapi import HTTPException
 from google import genai
 from google.genai import errors, types
 
 from app.config import Settings
 from app.schemas import GeminiFeedbackResult
+
+
+AI_SERVICE_UNAVAILABLE_MESSAGE = "AI Service is unavailable right now."
 
 
 FEEDBACK_PROMPT = """
@@ -83,3 +88,38 @@ def analyze_audio(audio_bytes: bytes, mime_type: str, settings: Settings) -> Gem
     if isinstance(response.parsed, GeminiFeedbackResult):
         return response.parsed
     return GeminiFeedbackResult.model_validate_json(response.text)
+
+
+def _handle_stream_client_error(exc: errors.ClientError) -> None:
+    details = exc.details.get("error", exc.details).get("details", [])
+    if exc.code in (401, 403) or any(
+        detail.get("reason", "").startswith("API_KEY_") for detail in details
+    ):
+        raise HTTPException(
+            status_code=502, detail=AI_SERVICE_UNAVAILABLE_MESSAGE
+        ) from exc
+
+
+def stream_audio(audio_bytes: bytes, mime_type: str, settings: Settings) -> Iterator[str]:
+    """Yield pieces of Gemini's JSON response as they arrive."""
+    api_key = (settings.gemini_api_key or "").strip()
+
+    try:
+        with genai.Client(api_key=api_key) as client:
+            stream = client.models.generate_content_stream(
+                model=settings.gemini_model,
+                contents=[
+                    FEEDBACK_PROMPT,
+                    types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
+                ],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=GeminiFeedbackResult,
+                ),
+            )
+            for chunk in stream:
+                if chunk.text:
+                    yield chunk.text
+    except errors.ClientError as exc:
+        _handle_stream_client_error(exc)
+        raise

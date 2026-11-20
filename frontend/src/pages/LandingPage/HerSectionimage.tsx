@@ -1,12 +1,12 @@
-import Here_image from "../../../public/HeroSection.png";
+import heroImage from "../../../public/HeroSection.png";
 
 export default function HerSectionimage() {
   return (
-    <div className="relative flex items-center justify-center h-[520px] w-full max-w-xl mx-auto lg:ml-auto lg:mr-0 ml-900">
+    <div className="mx-auto flex w-full max-w-xl items-center justify-center md:ml-auto md:mr-0">
       <img
-          className="max-w-full object-contain"
-        src={Here_image}
-        alt="Here"
+        src={heroImage}
+        alt="SyncTalk video call on a laptop and a phone"
+        className="h-auto w-full object-contain"
       />
     </div>
   );

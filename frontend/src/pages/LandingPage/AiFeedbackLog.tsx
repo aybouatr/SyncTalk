@@ -4,7 +4,7 @@ import SyncTalkFeedback from "./SyncTalkFeedback";
 import type { Feedback } from "../../types/feedback";
 
 const items = [
-  "Structured 3-to-10 minute focused conversations",
+  "Structured 1-to-7 minute focused conversations",
   "Real-time audio check & echo cancellation",
   "Private, encrypted, and distraction-free environment",
 ];

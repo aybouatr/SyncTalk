@@ -15,14 +15,14 @@ help:
 	@echo "  make logs    - Tail container logs"
 	@echo "  make ps      - List running containers"
 	@echo "  make ps-all  - List all containers"
-	@echo "  make clean   - Remove project containers, volumes, networks and images only"
-	@echo "  make re      - Clean, rebuild, and start containers"
+	@echo "  make clean   - Stop and remove containers"
+	@echo "  make fclean  - Stop, remove containers and volumes"
 
 build:
 	$(DOCKER_COMPOSE) build
 
 up:
-	$(DOCKER_COMPOSE) up -d
+	$(DOCKER_COMPOSE) up
 
 down:
 	$(DOCKER_COMPOSE) down
@@ -39,9 +39,12 @@ ps-all:
 	$(DOCKER_COMPOSE) ps -a
 
 clean:
-	@$(DOCKER_COMPOSE) down -v --rmi local --remove-orphans
-	@docker rmi -f signaling:latest 2>/dev/null || true
+	@$(DOCKER_COMPOSE) stop
+	@$(DOCKER_COMPOSE) rm -f
+
+fclean:clean
+	@$(DOCKER_COMPOSE) down -v
 
 re: clean down build  up
 
-.PHONY: help build up down restart logs ps ps-all clean re
+.PHONY: help build up down restart logs ps ps-all clean re fclean

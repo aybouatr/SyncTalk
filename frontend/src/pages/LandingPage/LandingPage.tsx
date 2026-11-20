@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Navbar from "../../components/Navbar/LandingPageNavbar";
 import HeroSection from "./HeroSection";
 import Explore from "./Explore";
 import AudioCheck from "./AudioCheck";
@@ -13,7 +12,6 @@ function LandingPage() {
 
     return (
         <>
-            <Navbar />
             <HeroSection />
             <Explore />
             <AudioCheck />
