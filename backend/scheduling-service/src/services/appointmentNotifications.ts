@@ -86,13 +86,13 @@ export async function sendAppointmentNotifications(sessionId?: UUID): Promise<vo
 export async function sendCancellationNotifications(session: SessionDataGet, cancelledBy: StudentId): Promise<void> {
     const serviceUrl = process.env.NOTIFICATION_SERVICE_URL;
     if (!serviceUrl) return;
-    const notifications: AppointmentNotification[] = [session.user_a, session.user_b].map(userId => ({
+    const notification: AppointmentNotification = {
         session_id: session.id,
-        user_id: userId,
+        user_id: cancelledBy === session.user_a ? session.user_b : session.user_a,
         type: 'partnerCancledPractice',
         start_at: session.start_at,
         duration_minutes: session.duration_minutes,
         partner_id: cancelledBy,
-    }));
-    await postAppointmentNotifications(new URL('/notifications', serviceUrl), notifications);
+    };
+    await postAppointmentNotifications(new URL('/notifications', serviceUrl), [notification]);
 }

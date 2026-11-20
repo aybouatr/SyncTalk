@@ -233,7 +233,7 @@ Automatic call reporting and assignment of `started`/`missed` remain pending.
   sending. Display response timestamps with the browser's local date/time format.
 - Scheduling sends `partnerWannaSchedulePractice` to the invited student after
   saving. The scheduler checks every five seconds for two events on confirmed
-  bookings. Notification stores each event once per participant.
+  bookings. Both students receive the reminder and readiness events.
 
   | Event | Eligible from | Eligible until |
   |---|---|---|
@@ -256,8 +256,8 @@ Automatic call reporting and assignment of `started`/`missed` remain pending.
   simultaneous attempts. Notification pushes only on a new insert. Presence
   forwards `session_id` and `enable_at` so the frontend can use
   `sessionReminder` as a heads-up and `sessionReady` for the call button.
-- After a manual cancellation, Scheduling sends `partnerCancledPractice` to both
-  participants. Automatic expiry only updates the status.
+- After a manual cancellation, Scheduling sends `partnerCancledPractice` to the other
+  participant only. Automatic expiry only updates the status.
 - Confirming an appointment does not start a call. The frontend's Signaling
   flow starts calls separately. A Scheduling UUID is not automatically a
   Signaling room ID; appointment-to-call mapping is not implemented.
