@@ -49,6 +49,3 @@ fclean:clean
 re: clean down build  up
 
 .PHONY: help build up down restart logs ps ps-all clean re fclean
-
-# merge with iliass streaming feedback 
-# merge search with ayoub

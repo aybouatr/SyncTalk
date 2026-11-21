@@ -7,12 +7,12 @@ const app = express();
 app.use(express.json());
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
-    path: "/ws/signaling",
+    path: process.env.SOCKET_PATH,
 });
 
-const NOTIFICATION_URL = "http://notification-service:8001/notifications";
-const SCHEDULING_URL = "http://scheduling-service:8080";
-const MATCHING_URL = "http://matching-service:8000";
+const NOTIFICATION_URL = process.env.NOTIFICATION_URL;
+const SCHEDULING_URL = process.env.SCHEDULING_URL;
+const MATCHING_URL = process.env.MATCHING_URL;
 
 function matchingRequest(path: string, method: "POST" | "DELETE", body?: object) {
     fetch(`${MATCHING_URL}${path}`, {
@@ -57,7 +57,7 @@ async function startSession(sessionId: string, userIds: [number, number]) {
         });
         if (response.ok) return;
         console.error("scheduling service start:", response.status, await response.text());
-    } catch (err) {
+        } catch (err) {
         console.error("scheduling service unreachable:", err);
     }
     startedSessions.delete(sessionId);
@@ -88,7 +88,7 @@ async function finalizeSession(sessionId: string): Promise<{ ok: boolean; detail
 
 async function pushNotification(payload: AppNotification) {
     try {
-        const response = await fetch(NOTIFICATION_URL, {
+        const response = await fetch(NOTIFICATION_URL as string, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -312,7 +312,7 @@ io.on("connection", (socket: Socket) => {
     });
 });
 
-const PORT = 8080;
+const PORT = process.env.PORT || 8080;
 httpServer.listen(PORT, () => {
     console.log(`server listening on port ${PORT}`);
 });
