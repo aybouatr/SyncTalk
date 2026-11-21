@@ -239,7 +239,7 @@ function SessionStatusBadge({ status }: { status: string }) {
     );
 }
 
-function CancelSessionButton({ sessionId }: { sessionId: number}) {
+function CancelSessionButton({ sessionId }: { sessionId: string }) {
     const queryClient = useQueryClient();
     const handleCancel = () => {
         updateSessionStatus(sessionId, "cancelled")

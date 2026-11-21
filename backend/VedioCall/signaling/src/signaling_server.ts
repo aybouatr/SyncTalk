@@ -10,6 +10,21 @@ const io = new Server(httpServer, {
     path: "/ws/signaling",
 });
 
+const NOTIFICATION_URL = "http://notification-service:8001/notifications";
+const SCHEDULING_URL = "http://scheduling-service:8080";
+
+type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined' | 'CallCancelled';
+
+type AppNotification = {
+    user_id: number
+    type: NotificationType
+    title: string
+    description: string
+    created_at?: string
+    read?: boolean
+    callerId?: number
+    roomId?: string
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -23,19 +38,26 @@ const onlineUsers = new Map<number, string>();
 
 const startedSessions = new Map<string, { userIds: [number, number] }>();
 
-const DISCONNECT_GRACE_MS = 15_000;
-const graceTimers = new Map<string, NodeJS.Timeout>(); // key: `${sessionId}:${userId}`
+const connectedUsers = new Map<string, Set<number>>();
+
+async function startSession(sessionId: string, userIds: [number, number]) {
+    startedSessions.set(sessionId, { userIds });
+    try {
+        const response = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/start`, {
+            method: 'POST',
+        });
+        if (response.ok) return;
+        console.error("scheduling service start:", response.status, await response.text());
+    } catch (err) {
+        console.error("scheduling service unreachable:", err);
+    }
+    startedSessions.delete(sessionId);
+}
 
 async function finalizeSession(sessionId: string): Promise<{ ok: boolean; detail?: string }> {
     const started = startedSessions.get(sessionId);
     if (!started) return { ok: true };
     startedSessions.delete(sessionId);
-
-    for (const userId of started.userIds) {
-        const key = `${sessionId}:${userId}`;
-        clearTimeout(graceTimers.get(key));
-        graceTimers.delete(key);
-    }
 
     try {
         const response = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/complete`, {
@@ -53,22 +75,6 @@ async function finalizeSession(sessionId: string): Promise<{ ok: boolean; detail
         startedSessions.set(sessionId, started);
         return { ok: false, detail: "Scheduling service unreachable" };
     }
-}
-
-const NOTIFICATION_URL = "http://notification-service:8001/notifications";
-const SCHEDULING_URL = "http://scheduling-service:8080";
-
-type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined' | 'CallCancelled';
-
-type AppNotification = {
-    user_id: number
-    type: NotificationType
-    title: string
-    description: string
-    created_at?: string
-    read?: boolean
-    callerId?: number
-    roomId?: string
 }
 
 async function pushNotification(payload: AppNotification) {
@@ -160,22 +166,6 @@ app.post("/api/call/accept", async (req: Request, res: Response) => {
     }
     const roomId = sessionId ?? randomUUID();
 
-    if (sessionId) {
-        try {
-            const startResponse = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/start`, {
-                method: 'POST',
-            });
-            if (!startResponse.ok) {
-                console.error("scheduling service start:", startResponse.status, await startResponse.text());
-                return res.status(502).json({ message: "Failed to start the scheduled session" });
-            }
-            startedSessions.set(sessionId, { userIds: [requesterUserId, targetUserId] });
-        } catch (err) {
-            console.error("scheduling service unreachable:", err);
-            return res.status(502).json({ message: "Scheduling service unreachable" });
-        }
-    }
-
     const result = await pushNotification({
         user_id: requesterUserId,
         type: 'CallAccepted',
@@ -257,9 +247,20 @@ io.on("connection", (socket: Socket) => {
     socket.on("join-direct-room", ({ roomId }: { roomId: string }) => {
         if (isValidSessionId(roomId)) {
             socket.join(roomId);
-            const key = `${roomId}:${userId}`;
-            clearTimeout(graceTimers.get(key));
-            graceTimers.delete(key);
+        }
+    });
+
+    socket.on("call-connected", ({ roomId }: { roomId: string }) => {
+        if (!isValidSessionId(roomId) || !socket.rooms.has(roomId)) return;
+        if (startedSessions.has(roomId)) return;
+
+        const users = connectedUsers.get(roomId) ?? new Set<number>();
+        users.add(userId);
+        connectedUsers.set(roomId, users);
+
+        if (users.size === 2) {
+            connectedUsers.delete(roomId);
+            void startSession(roomId, [...users] as [number, number]);
         }
     });
 
@@ -277,23 +278,16 @@ io.on("connection", (socket: Socket) => {
     relay("webrtc-answer", "Answer");
     relay("webrtc-ice-candidate", "Ice");
 
-    socket.on("disconnecting", (reason: string) => {
+    socket.on("disconnecting", () => {
         for (const room of socket.rooms) {
             if (room === socket.id) continue;
             socket.to(room).emit("peer-left", { userId });
 
+            connectedUsers.get(room)?.delete(userId);
+
             const started = startedSessions.get(room);
             if (started?.userIds.includes(userId)) {
-                if (reason === "client namespace disconnect") {
-                    void finalizeSession(room);
-                    continue;
-                }
-                const key = `${room}:${userId}`;
-                clearTimeout(graceTimers.get(key));
-                graceTimers.set(key, setTimeout(() => {
-                    graceTimers.delete(key);
-                    void finalizeSession(room);
-                }, DISCONNECT_GRACE_MS));
+                void finalizeSession(room);
             }
         }
     });

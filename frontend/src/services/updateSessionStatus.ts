@@ -1,6 +1,6 @@
 import { fetchWithRefresh } from "./fetchWithRefresh";
 
-export async function updateSessionStatus(sessionId: number, status: string): Promise<void> {
+export async function updateSessionStatus(sessionId: string, status: string): Promise<void> {
     const response = await fetchWithRefresh(`/api/appointments/${sessionId}/status`, {
         method: "PATCH",
         headers: {

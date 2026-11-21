@@ -33,7 +33,7 @@ export async function declineCallNotification(requesterUserId: number, targetUse
 }
 
 
-export const invitePartnerToCall = async (partnerId: number, userId: number, sessionId?: number | string): Promise<{ roomId: string }> => {
+export const invitePartnerToCall = async (partnerId: number, userId: number, sessionId?: string): Promise<{ roomId: string }> => {
     const response = await fetchWithRefresh('/api/call/invite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
