@@ -1,10 +1,10 @@
 export interface userDTO {
   id: number;
-  joinDate: string; // ISO date string from JSON
+  joinDate: string;
   interest: number;
   firstName: string;
   lastName: string;
-  dateOfBirth: string; // ISO date string or null
+  dateOfBirth: string;
   nativeLanguage: string;
   levelTargetLanguage: string;
   targetLanguage: string;

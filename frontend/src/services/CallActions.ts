@@ -1,5 +1,4 @@
 import { fetchWithRefresh } from './fetchWithRefresh'
-import { fetchUser } from './student.Api'
 
 export async function acceptCallNotification(requesterUserId: number, targetUserId: number, sessionId?: string | null) {
   const response = await fetchWithRefresh('/api/call/accept', {
@@ -65,19 +64,5 @@ export async function cancelCallInvite(requesterUserId: number, targetUserId: nu
     if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || 'Failed to cancel call');
-    }
-}
-
-export async function endScheduledCall(roomId: string) {
-    const user = await fetchUser();
-    const response = await fetchWithRefresh('/api/call/end', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: roomId, requesterUserId: Number(user.id) }),
-    });
-
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        throw new Error(errorData?.message || 'Failed to end scheduled call');
     }
 }
