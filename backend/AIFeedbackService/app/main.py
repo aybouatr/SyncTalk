@@ -1,16 +1,15 @@
 import json
 import logging
-from time import perf_counter
-from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
-from app.ai import AI_SERVICE_UNAVAILABLE_MESSAGE, analyze_audio, stream_audio
+from app.ai import AI_SERVICE_UNAVAILABLE_MESSAGE, stream_audio
+from app.aiAudioValidator import validate_audio
 from app.config import Settings, get_settings
 from app.rate_limit import check_rate_limit
 from app.saveFeedack import save_feedback
-from app.schemas import ErrorResponse, FeedbackResponse, HealthResponse, ProcessingInfo
+from app.schemas import HealthResponse
 
 app = FastAPI(title="AI Speech Feedback API", version="0.1.0")
 logger = logging.getLogger(__name__)
@@ -19,29 +18,6 @@ logger = logging.getLogger(__name__)
 @app.get("/health", response_model=HealthResponse, tags=["health"])
 def health() -> HealthResponse:
     return HealthResponse(status="ok")
-
-
-@app.post(
-    "/api/v1/feedback",
-    response_model=FeedbackResponse,
-    responses={502: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
-    tags=["feedback"],
-)
-def create_feedback(
-    audio: UploadFile = File(description="Original recorded audio file."),
-    settings: Settings = Depends(get_settings),
-) -> FeedbackResponse:
-    with audio.file:
-        audio_bytes = audio.file.read()
-    started = perf_counter()
-    result = analyze_audio(audio_bytes, (audio.content_type or "").lower(), settings)
-    return FeedbackResponse(
-        request_id=str(uuid4()),
-        **result.model_dump(),
-        processing=ProcessingInfo(
-            duration_ms=int((perf_counter() - started) * 1000), model=settings.gemini_model
-        ),
-    )
 
 
 @app.post("/api/v1/feedback/stream", response_class=StreamingResponse, tags=["feedback"])
@@ -56,12 +32,17 @@ def create_feedback_stream(
         raise HTTPException(status_code=503, detail=AI_SERVICE_UNAVAILABLE_MESSAGE)
 
     user_id = request.headers["X-Auth-User-Id"]
+    target_language = request.headers.get("X-Target-Language", "").strip()
+    if not target_language:
+        raise HTTPException(status_code=422, detail="X-Target-Language is required.")
     check_rate_limit(user_id)
+
+    audio_type = (audio.content_type or "").lower()
+    validate_audio(audio_bytes, audio_type, settings, target_language)
 
     def generate_messages():
         try:
-            audio_type = (audio.content_type or "").lower()
-            chunks = stream_audio(audio_bytes, audio_type, settings)
+            chunks = stream_audio(audio_bytes, audio_type, settings, target_language)
             response_chunks = []
 
             for chunk in chunks:
