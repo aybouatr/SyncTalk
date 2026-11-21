@@ -136,7 +136,7 @@ Our plan totals **19 points**. The table shows what the team intends to demonstr
 | Frontend and backend frameworks · Web major | 2 | Follow an appointment from the React form through the Express Scheduling API to PostgreSQL. | (aybouatr, eazmir, oukhiar, ibennaje, sel-jari) |
 | WebSockets · Web major | 2 | Sign in as two students, deliver a live invitation and reconnect one browser. | (oukhiar, ibennaje, eazmir) |
 | ORM · Web minor | 1 | Trace an inbox request through Notification’s SQLAlchemy model and async database session. | (ibennaje) |
-| Complete notification system · Web minor | 1 | Planned. Appointment notifications exist. The module requires coverage of all creation, update and deletion actions. | Appointment notifications (ibennaje). TODO: Credit remaining coverage. |
+| Complete notification system · Web minor | 1 | Planned. Appointment notifications exist. The module requires coverage of all creation, update and deletion actions. | Appointment notifications (ibennaje, oukhiar). TODO: Credit remaining coverage. |
 | Advanced search · Web minor | 1 | The target is filtering, sorting and pagination. Recent Partners currently filters names on the loaded page and supports paging. | Recent Partners (oukhiar, eazmir). TODO: Confirm remaining search work. |
 
 ### User Management — 3 points
