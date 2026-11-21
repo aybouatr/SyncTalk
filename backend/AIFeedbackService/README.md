@@ -21,12 +21,18 @@ Send `multipart/form-data` with a file field named `audio` and the header
 `Content-Type` and boundary.
 
 After applying its per-user rate limit, the backend calls `aiAudioValidator.py`.
-It makes a Gemini preflight request to check for intelligible human speech and
-whether the target language is predominant. Occasional words in another language
-are allowed.
+It makes a Gemini preflight request to check for intelligible human speech, an
+understandable message, and whether the target language is predominant. The check
+requires a short verbatim excerpt of audible speech as evidence. Occasional words
+in another language are allowed, as are learner grammar mistakes, accents,
+hesitation, and background noise when the message remains understandable.
 
-Silence, noise, unintelligible audio, and speech mainly in another language return
-HTTP `422` with a JSON `detail` before streaming starts. Rejected audio is not saved.
+Empty recordings, silence, noise alone, fully or mostly unintelligible audio,
+random unrelated words, meaningless repetition, and speech mainly in another
+language return HTTP `422` with a JSON `detail` before streaming starts. Brief
+meaningful phrases and lists with clear intent are accepted; there is no minimum
+word count. Rejected audio is not saved. These audio judgments are model-based,
+so the preflight is not a guarantee of transcription or classification accuracy.
 Valid audio uses two Gemini requests: the preflight, then the feedback stream.
 
 The feedback request also receives the target language. Its prompt limits assessment
