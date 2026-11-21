@@ -74,7 +74,6 @@ export async function getSessionById(sessionId : UUID): Promise<SessionDataGet |
     await expireAppointments();
     try {
         const response = await pool.query(SELECT_SESSION_BY_ID, [sessionId]);
-        console.log(`Session id ${sessionId}:`, JSON.stringify(response.rows));
 
         if(response.rows.length == 0) {
             return null;
@@ -93,7 +92,6 @@ export async function getAllSessionsBelongsToUserId(userId: StudentId): Promise<
     await expireAppointments();
     try {
         const response  = await pool.query(SELECT_SESSIONS_BELONG_TO_USER_ID, [userId]);
-        console.log(`Sessions belongs_to ${userId}:`, JSON.stringify(response.rows));
         return response.rows || [];
     }
     catch(error) {

@@ -12,10 +12,6 @@ import "./index.css";
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-// if (!googleClientId) {
-//   throw new Error("VITE_GOOGLE_CLIENT_ID is missing at build time");
-// }
-
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>

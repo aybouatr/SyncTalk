@@ -239,19 +239,17 @@ function SessionStatusBadge({ status }: { status: string }) {
     );
 }
 
-function CancelSessionButton({ sessionId, partnerId }: { sessionId: number; partnerId: number }) {
+function CancelSessionButton({ sessionId }: { sessionId: number}) {
     const queryClient = useQueryClient();
     const handleCancel = () => {
         updateSessionStatus(sessionId, "cancelled")
             .then(() => {
-                console.log('Session cancelled successfully');
                 queryClient.invalidateQueries({ queryKey: ['session'] });
                 queryClient.invalidateQueries({ queryKey: ['sessionStats'] });
             })
             .catch((error) => {
                 console.error('Error cancelling session:', error);
             });
-        console.log('cancel session', sessionId, partnerId)
     };
 
     return (
@@ -358,7 +356,7 @@ function SessionActions({ status , session }: { status: string; session: session
                     <Video className="h-4 w-4" strokeWidth={1.8} />
                     Call now
                 </button>
-                <CancelSessionButton sessionId={session.id} partnerId={partner.userId} />
+                <CancelSessionButton sessionId={session.id} />
                 <CallingModal partner={isCalling ? partner : null} onCancel={handleCancelCall} />
                 {callFailed && (
                     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#050548]/60 p-4 backdrop-blur-xs">
@@ -384,7 +382,7 @@ function SessionActions({ status , session }: { status: string; session: session
     }
     if (status === "pending" && session.user_a === requester.id) {
         return (
-            <CancelSessionButton sessionId={session.id} partnerId={partner.userId} />
+            <CancelSessionButton sessionId={session.id} />
         );
     }
     if (status === "pending") {
@@ -394,13 +392,11 @@ function SessionActions({ status , session }: { status: string; session: session
                     onClick={() => {
                         updateSessionStatus(session.id, "confirmed")
                         .then(() => {
-                            console.log('Session accepted successfully');
                             refreshSessions();
                         })
                         .catch((error) => {
                             console.error('Error accepting session:', error);
                         });
-                        console.log('accept session', session.id, partner.userId)
                     }}
                     disabled={session.user_a === requester.id}
                 >
@@ -411,13 +407,11 @@ function SessionActions({ status , session }: { status: string; session: session
                     onClick={() => {
                         updateSessionStatus(session.id, "declined")
                         .then(() => {
-                            console.log('Session declined successfully');
                             refreshSessions();
                         })
                         .catch((error) => {
                             console.error('Error declining session:', error);
                         });
-                        console.log('decline session', session.id, partner.userId)
                     }}
                     disabled={session.user_a === requester.id}
                 >

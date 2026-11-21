@@ -44,8 +44,7 @@ const fetchPartnerPage = async (page: number = 1, pageSize: number = 4): Promise
 	return data.allStudentMatched;
 }
 
-export function usePartnersByPages(partnersCount: number, page: number, pageSize: number = 4) {
-	console.log('partnersCount is:', partnersCount);
+export function usePartnersByPages(page: number, pageSize: number = 4) {
 	return useQuery<partnerDTO[]>({
 		queryKey: ['partners', page],
 		queryFn: () => fetchPartnerPage(page, pageSize),

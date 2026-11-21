@@ -15,8 +15,5 @@ export async function loginUser(credentials: LoginCredentials): Promise<AuthToke
         : body?.message ?? body?.error ?? body?.title;
     throw new Error(message ?? "Could not sign you in.");
   }
-  if (response.status === 200) {
-    console.log("login successful, response body is:", body);
-  }
   return body as AuthTokens;
 }

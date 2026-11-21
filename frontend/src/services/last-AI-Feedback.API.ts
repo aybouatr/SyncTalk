@@ -43,7 +43,6 @@ const fetchLastAiFeedback = async (): Promise<LastAiFeedback | null> => {
         throw new Error('Failed to fetch last AI feedback');
 
     if (res.status === 204) {
-        console.log('No last AI feedback found for studentId:', studentId);
         return null;
     }
 

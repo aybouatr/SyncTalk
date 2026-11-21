@@ -61,7 +61,6 @@ const createSocketUrl = (): string => {
 };
 
 const handleSocketMessage = (event: MessageEvent) => {
-  console.log('RAW WebSocket Message received from backend:', event.data);
 
   let msg: AppNotification;
   try {
@@ -72,7 +71,6 @@ const handleSocketMessage = (event: MessageEvent) => {
   }
 
   const channel = getChannelForMessage(msg);
-  console.log(`Routed message to channel [${channel}]`, msg);
 
   listeners.get(channel)?.forEach((l) => {
     try {
@@ -86,7 +84,6 @@ const handleSocketMessage = (event: MessageEvent) => {
 const createConnectionPromise = (socket: WebSocket): Promise<void> => {
   return new Promise<void>((resolve, reject) => {
     socket.onopen = () => {
-      console.log('Presence WebSocket connected successfully!');
       connectionPromise = null;
       resolve();
     };

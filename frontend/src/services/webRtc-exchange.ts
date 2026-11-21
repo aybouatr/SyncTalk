@@ -195,7 +195,6 @@ export async function startDirectCall(roomIdToJoin: string, partnerId: number, i
             partnerId: partnerId,
         });
 
-        console.log(`Successfully joined direct call room: ${roomIdToJoin} (Initiator: ${isInitiator})`);
     } catch (error) {
         console.error("Failed to start direct call signaling:", error);
         failCall(error);
@@ -242,11 +241,9 @@ function registerCallListeners(s: Socket) {
 
     s.on("peer-left", () => {
         endCall("peer-left");
-        console.log("peer-left");
     });
 
-    s.on("disconnect", (reason) => {
-        console.log("disconnect:", reason);
+    s.on("disconnect", () => {
         endCall("signaling-lost");
     });
 
@@ -293,7 +290,6 @@ export function connectToSignalingServer(): Promise<Socket> {
 }
 
 export function disconnectSignaling() {
-    console.log('websocket to the signaling server disconnected');
     endCall();
     socket?.disconnect();
     socket = null;

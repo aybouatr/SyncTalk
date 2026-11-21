@@ -263,7 +263,7 @@ function PartnersSectionView({ languages, searchQuery }: { languages: LanguagesD
         });
     }, []);
     const { data: partnersCount, isLoading: isLoadingPartnersCount } = usePartnersCount()
-    const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(partnersCount ?? 0, page, PAGE_SIZE)
+    const { data: partners, isLoading: isLoadingPartnersProfile } = usePartnersByPages(page, PAGE_SIZE)
 
     const trimmedQuery = searchQuery.trim();
     const isSearching = trimmedQuery.length > 0;

@@ -23,7 +23,6 @@ export function ScheduleSessionButton({ partner, Icon, children}: { partner: par
                     partner={schedulePartner}
                     onClose={() => setSchedulePartner(null)}
                     onSubmit={({ startAtISO }) => {
-                        console.log('schedule request', schedulePartner, startAtISO)
                         createSession(partner.userId, startAtISO)
                         setSchedulePartner(null)
                     }}

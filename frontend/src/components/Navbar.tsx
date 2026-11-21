@@ -139,8 +139,7 @@ export default function Navbar() {
     if (!incomingCall) return
     markAsRead(incomingCall.id!)
     try {
-      const message = await declineCallNotification(Number(incomingCall.callerId), Number(incomingCall.user_id))
-      console.log('Call declined:', message)
+      await declineCallNotification(Number(incomingCall.callerId), Number(incomingCall.user_id))
     } catch (err) {
       console.error('Failed to decline call', err)
     } finally {

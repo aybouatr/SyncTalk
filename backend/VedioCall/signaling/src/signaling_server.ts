@@ -21,7 +21,11 @@ const isValidUserId = (value: unknown): value is number =>
 
 const onlineUsers = new Map<number, string>();
 
+// Scheduled sessions whose call has started and is not completed yet.
+const startedSessions = new Map<string, { startedAt: Date; userIds: [number, number] }>();
+
 const NOTIFICATION_URL = "http://notification-service:8001/notifications";
+const SCHEDULING_URL = "http://scheduling-service:8080";
 
 type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined' | 'CallCancelled';
 
@@ -72,7 +76,6 @@ app.post("/internal/match-created", (req: Request, res: Response) => {
     const sockB = io.sockets.sockets.get(onlineUsers.get(userBId) ?? "");
 
     if (!sockA || !sockB) {
-        console.log(`Not online. userA: ${userAId} (${!!sockA}), userB: ${userBId} (${!!sockB})`);
         return res.status(409).json({ message: "One or both users are not online" });
     }
 
@@ -114,7 +117,30 @@ app.post("/api/call/accept", async (req: Request, res: Response) => {
         return res.status(400).json({ message: "Invalid payload structure" });
     }
 
-    const roomId = randomUUID();
+    const sessionId = req.body?.sessionId;
+    if (sessionId !== undefined && !isValidSessionId(sessionId)) {
+        return res.status(400).json({ message: "Invalid sessionId" });
+    }
+    const roomId = sessionId ?? randomUUID();
+
+    if (sessionId) {
+        const startedAt = new Date();
+        try {
+            const startResponse = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/start`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ started_at: startedAt.toISOString() }),
+            });
+            if (!startResponse.ok) {
+                console.error("scheduling service start:", startResponse.status, await startResponse.text());
+                return res.status(502).json({ message: "Failed to start the scheduled session" });
+            }
+            startedSessions.set(sessionId, { startedAt, userIds: [requesterUserId, targetUserId] });
+        } catch (err) {
+            console.error("scheduling service unreachable:", err);
+            return res.status(502).json({ message: "Scheduling service unreachable" });
+        }
+    }
 
     const result = await pushNotification({
         user_id: requesterUserId,
@@ -126,10 +152,48 @@ app.post("/api/call/accept", async (req: Request, res: Response) => {
     });
 
     if (!result.ok) return res.status(502).json({ message: "Failed to send notification", detail: result.detail });
+    
     return res.status(200).json({ message: "Call accepted successfully", roomId });
 });
 
-app.post("/api/call/decline", async (req: Request, res: Response) => {
+app.post("/api/call/end", async (req: Request, res: Response) => {
+    const { sessionId, requesterUserId } = req.body ?? {};
+
+    if (!isValidSessionId(sessionId) || !isValidUserId(requesterUserId)) {
+        return res.status(400).json({ message: "Invalid payload structure" });
+    }
+
+    const started = startedSessions.get(sessionId);
+    if (!started) return res.status(200).json({ message: "Session already ended or not started" });
+    if (!started.userIds.includes(requesterUserId)) {
+        return res.status(403).json({ message: "You are not part of this session" });
+    }
+    startedSessions.delete(sessionId);
+
+    try {
+        const completeResponse = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/complete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                started_at: started.startedAt.toISOString(),
+                ended_at: new Date().toISOString(),
+            }),
+        });
+        if (!completeResponse.ok) {
+            console.error("scheduling service complete:", completeResponse.status, await completeResponse.text());
+            return res.status(502).json({ message: "Failed to complete the session" });
+        }
+    } catch (err) {
+        console.error("scheduling service unreachable:", err);
+        return res.status(502).json({ message: "Scheduling service unreachable" });
+    }
+
+    return res.status(200).json({ message: "Session completed successfully" });
+});
+
+app.post("/api/call/decline",async (req: Request, res: Response) => {
     const { requesterUserId, targetUserId } = req.body ?? {};
 
     if (!isValidUserId(requesterUserId) || !isValidUserId(targetUserId)) {

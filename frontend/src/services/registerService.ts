@@ -1,6 +1,5 @@
 import type { RegisterData } from "../types/register";
 
-// Single request that sends everything collected during the register steps
 export async function registerUser(data: RegisterData): Promise<void> {
   const response = await fetch("/api/auth/register", {
     method: "POST",
@@ -8,14 +7,8 @@ export async function registerUser(data: RegisterData): Promise<void> {
     body: JSON.stringify(data),
   });
 
-  // if (!response.ok) {
-  //   const body = await response.json().catch(() => null);
-  //   throw new Error(body?.message ?? "Could not create your account.");
-  // }
-
       if (!response.ok) {
       const text = await response.text();
-      console.log("register failed:", response.status, text);
 
       let message = "Could not create your account.";
       try {
@@ -26,5 +19,5 @@ export async function registerUser(data: RegisterData): Promise<void> {
         if (text) message = text;
       }
       throw new Error(message);
-}
+  }
 }
