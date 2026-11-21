@@ -61,8 +61,6 @@ services:
         condition: service_healthy
       user-profile-service:
         condition: service_started
-      # coturn:
-      #   condition: service_started
       signaling:
         condition: service_started
     networks:
@@ -117,14 +115,16 @@ services:
     networks:
       - app-network
 
-  # coturn:
-  #   build:
-  #     context: ../../backend/VedioCall/coturn
-  #     dockerfile: Dockerfile
-  #   image: coturn-img
-  #   container_name: coturn-server
-  #   restart: unless-stopped
-  #   network_mode: host
+  coturn:
+    build:
+      context: ../../backend/VedioCall/coturn
+      dockerfile: Dockerfile
+    image: coturn-img
+    container_name: coturn-server
+    env_file:
+      - ../../backend/VedioCall/coturn/.env
+    restart: unless-stopped
+    network_mode: host
 
   signaling:
     build:

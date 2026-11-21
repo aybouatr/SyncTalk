@@ -72,26 +72,39 @@ function endCall(reason?: CallEndReason) {
         callHandlers.onCallEnded?.(reason);
 }
 
-function getIceServers(): RTCIceServer[] {
-    const servers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
-    // const { VITE_TURN_URL, VITE_TURN_USERNAME, VITE_TURN_CREDENTIAL } = import.meta.env;
-    // if (VITE_TURN_URL) {
-    //     servers.push({
-    //         urls: VITE_TURN_URL,
-    //         username: VITE_TURN_USERNAME,
-    //         credential: VITE_TURN_CREDENTIAL,
-    //     });
-    // }
-    return servers;
-}
-
 // function getIceServers(): RTCIceServer[] {
-//     return [{
-//         urls: ["stun:10.13.3.2:3478", "turn:10.13.3.2:3478"],
-//         username: "turnuser",
-//         credential: "turnpassword",
-//     }];
+//     const servers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
+// //     // const { VITE_TURN_URL, VITE_TURN_USERNAME, VITE_TURN_CREDENTIAL } = import.meta.env;
+// //     // if (VITE_TURN_URL) {
+// //     //     servers.push({
+// //     //         urls: VITE_TURN_URL,
+// //     //         username: VITE_TURN_USERNAME,
+// //     //         credential: VITE_TURN_CREDENTIAL,
+// //     //     });
+// //     // }
+//     return servers;
 // }
+
+function getIceServers(): RTCIceServer[] {
+    const host = import.meta.env.VITE_TURN_HOST;
+    const port = import.meta.env.VITE_TURN_TLS_PORT;
+
+    return [{
+        urls: [`stuns:${host}:${port}`, `turns:${host}:${port}`],
+        username: import.meta.env.VITE_TURN_USER,
+        credential: import.meta.env.VITE_TURN_PASSWORD,
+    }];
+    // return [{
+    //     urls: ["stuns:10.13.4.7:5349","turns:10.13.4.7:5349"],
+    //     username: "turnuser",
+    //     credential: "turnpassword",
+    // }];
+    // return [{
+    //     urls: ["stun:10.13.3.2:3478", "turn:10.13.3.2:3478"],
+    //     username: "turnuser",
+    //     credential: "turnpassword",
+    // }];
+}
 
 function failCall(error: unknown) {
     console.error("WebRTC call failed:", error);
