@@ -8,6 +8,7 @@ import {
     UPDATE_SESSION_STATUS,
     SELECT_BOOKING_CONFLICT,
     SELECT_SESSION_STATS,
+    START_SESSION,
     COMPLETE_SESSION,
     SELECT_COMPLETION_RETRY,
     EXPIRE_APPOINTMENTS,
@@ -115,8 +116,17 @@ export async function getSessionStats(userId: StudentId): Promise<SessionStats> 
     return result.rows[0];
 }
 
-export async function completeSession(id: UUID, startedAt: Date, endedAt: Date): Promise<SessionDataGet | null> {
-    const values = [id, startedAt, endedAt];
+export async function startSession(
+    id: UUID, userA: StudentId, userB: StudentId, startedAt: Date
+): Promise<SessionDataGet | null> {
+    const result = await pool.query<SessionDataGet>(START_SESSION, [id, userA, userB, startedAt]);
+    return result.rows[0] ?? null;
+}
+
+export async function completeSession(
+    id: UUID, endedAt: Date, legacyStartedAt: Date | null = null
+): Promise<SessionDataGet | null> {
+    const values = [id, endedAt, legacyStartedAt];
     const result = await pool.query(COMPLETE_SESSION, values);
     if (result.rows[0]) return result.rows[0];
     // Identical retries acknowledge the already-recorded result without adding time.

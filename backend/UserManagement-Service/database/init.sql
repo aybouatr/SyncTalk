@@ -53,7 +53,8 @@ ALTER TABLE "scheduled_sessions"
 ALTER TABLE "scheduled_sessions"
     ADD CONSTRAINT "scheduled_sessions_actual_time_check"
     CHECK (
-        ("status" <> 'completed' AND "actual_started_at" IS NULL
+        ("status" <> 'completed'
+         AND ("status" = 'started' OR "actual_started_at" IS NULL)
          AND "actual_ended_at" IS NULL AND "speaking_seconds" = 0)
         OR
         ("status" = 'completed' AND "actual_started_at" IS NOT NULL
