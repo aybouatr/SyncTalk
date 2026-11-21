@@ -66,11 +66,10 @@ Use `make logs` to follow service logs and `make down` to stop the app while kee
 |---|---|---|
 | sel-jari | Project Manager, Developer | Coordinates service integration and builds matchmaking and scheduling. |
 | eazmir | Developer | Develops the frontend and avatar storage, and handles DevOps with Docker Compose and Nginx. |
-| aybouatr | | Accounts, authentication and student profiles. |
-| oukhiar | | WebRTC signaling, recent partners and the dashboard. |
-| ibennaje | | Speech feedback, streaming and the notification inbox. |
+| aybouatr | Developer | Accounts, authentication and student profiles. |
+| oukhiar | Technical Lead, Developer  | WebRTC signaling, recent partners and the dashboard. |
+| ibennaje | Product Owner, Developer | Speech feedback, streaming and the notification inbox. |
 
-**TODO:** Confirm the roles for `aybouatr`, `oukhiar` and `ibennaje`. Record who acted as Product Owner and Technical Lead.
 
 ## Project management
 
@@ -99,7 +98,7 @@ We split work by service and frontend feature, use GitHub feature branches, and 
 | eazmir | Built frontend features, integrated avatar storage and worked on Docker Compose and Nginx deployment. | TODO: Add the challenge and how it was solved. |
 | aybouatr | Built account and profile features and worked on database queries and service integration. | TODO: Add the challenge and how it was solved. |
 | oukhiar | Built WebRTC signaling, the recent-partners view and the dashboard. | TODO: Add the challenge and how it was solved. |
-| ibennaje | Built streaming speech feedback and worked on Presence and Notifications, including adding SQLAlchemy to the inbox. | TODO: Add the challenge and how it was solved. |
+| ibennaje | Built streaming speech feedback and worked on Presence and Notifications, including adding SQLAlchemy to the inbox. | Challenge: Keeping users’ online status accurate across multiple browser tabs. Solution: Tracked each WebSocket connection separately and marked users offline only when their last connection closed. |
 
 ## Technical stack
 
