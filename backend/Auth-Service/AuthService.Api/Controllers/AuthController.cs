@@ -5,6 +5,7 @@ using AuthService.Data.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Logging;
 
 namespace AuthService.Api.Controllers
 {
@@ -56,7 +57,10 @@ namespace AuthService.Api.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
-        public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> ForgotPassword(
+            ForgotPasswordRequest request,
+            CancellationToken cancellationToken,
+            [FromServices] ILogger<AuthController> logger)
         {
             if (string.IsNullOrWhiteSpace(request.Email))
             {
@@ -70,6 +74,7 @@ namespace AuthService.Api.Controllers
             }
             catch (RegistrationException error)
             {
+                logger.LogError(error.InnerException, "Forgot-password email submission failed.");
                 return StatusCode(error.StatusCode, new { error = error.Message });
             }
         }

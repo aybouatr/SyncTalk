@@ -4,7 +4,8 @@ namespace AuthService.Busniss.Services
     {
         public int StatusCode { get; }
 
-        public RegistrationException(int statusCode, string message) : base(message)
+        public RegistrationException(int statusCode, string message, Exception? innerException = null)
+            : base(message, innerException)
         {
             StatusCode = statusCode;
         }

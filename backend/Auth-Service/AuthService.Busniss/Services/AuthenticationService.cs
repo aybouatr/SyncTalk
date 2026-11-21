@@ -67,68 +67,59 @@ namespace AuthService.Busniss.Services
 
 
 
-        private static async Task SendVerificationCodeAsync(string toEmail, string verificationCode,
-            CancellationToken cancellationToken)
+        private static async Task SendVerificationCodeAsync(
+        string toEmail,
+        string verificationCode,
+        CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(AuthSettings.EmailHost) ||
-                AuthSettings.EmailPort <= 0 ||
+                AuthSettings.EmailPort is < 1 or > 65535 ||
                 string.IsNullOrWhiteSpace(AuthSettings.EmailUsername) ||
                 string.IsNullOrWhiteSpace(AuthSettings.EmailPassword) ||
                 string.IsNullOrWhiteSpace(AuthSettings.EmailFrom))
             {
                 throw new InvalidOperationException("EmailSettings are not configured.");
             }
-
-            // Create email
-            var message = new MimeMessage();
-
-            message.From.Add(
-                new MailboxAddress(
-                    AuthSettings.EmailFromName,
-                    AuthSettings.EmailFrom
-                )
-            );
-
-            message.To.Add(MailboxAddress.Parse(toEmail));
-
-            message.Subject = "Your Verification Code";
-
-            message.Body = new TextPart("plain")
+    
+            var message = new MimeMessage
             {
-                Text = $"""
-                    Hello,
-
-                    Your verification code is: {verificationCode}
-
-                    This code expires in 5 minutes.
-
-                    If you didn't request this code, ignore this email.
-
-                    EffortLessLanguage Team
-                    """
+                Subject = "Your password reset code",
+                Body = new TextPart("plain")
+                {
+                    Text = $"""
+                        Hello,
+    
+                        Your password reset code is {verificationCode}.
+    
+                        This code expires in 5 minutes.
+                        If you didn't request a password reset, you can ignore this email.
+    
+                        EffortLessLanguage Team
+                        """
+                }
             };
-
-            // Send email
-            using SmtpClient client = new SmtpClient();
-
+    
+            message.From.Add(new MailboxAddress(
+                AuthSettings.EmailFromName, AuthSettings.EmailFrom));
+    
+            message.To.Add(MailboxAddress.Parse(toEmail));
+    
+            using var client = new SmtpClient();
+    
             await client.ConnectAsync(
                 AuthSettings.EmailHost,
                 AuthSettings.EmailPort,
                 SecureSocketOptions.StartTls,
-                cancellationToken
-            );
-
+                cancellationToken);
+    
             await client.AuthenticateAsync(
                 AuthSettings.EmailUsername,
                 AuthSettings.EmailPassword,
-                cancellationToken
-            );
-
+                cancellationToken);
+    
             await client.SendAsync(message, cancellationToken);
-
             await client.DisconnectAsync(true, cancellationToken);
         }
-
         private static string GenerateNumber()
         {
             return RandomNumberGenerator.GetInt32(100000, 999999).ToString();
@@ -152,7 +143,10 @@ namespace AuthService.Busniss.Services
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {
-                throw new RegistrationException(503, "The verification email could not be sent. Try again later.");
+                throw new RegistrationException(
+                    503,
+                    "The verification email could not be sent. Try again later.",
+                    error);
             }
 
         }

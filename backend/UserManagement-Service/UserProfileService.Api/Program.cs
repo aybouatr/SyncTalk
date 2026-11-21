@@ -71,21 +71,9 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 
-// if (app.Environment.IsDevelopment())
-// {
-//     app.UseSwagger();
-//     app.UseSwaggerUI(options =>
-//     {
-//         options.SwaggerEndpoint("/swagger/v1/swagger.json", "User profiles");
-//         options.SwaggerEndpoint("/swagger/auth/v1/swagger.json", "Authentication");
-//     });
-// }
-
-
 app.UseCors("StudentApiCorsPolicy");
 
 app.UseAuthentication();
-
 
 app.Use(async (context, next) =>
 {
@@ -112,6 +100,8 @@ app.Use(async (context, next) =>
 });
 
 app.UseAuthorization();
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
 app.MapControllers();
 
