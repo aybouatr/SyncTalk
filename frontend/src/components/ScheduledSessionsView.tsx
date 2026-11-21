@@ -533,6 +533,12 @@ export default function ScheduledSessionsView() {
   const [status, setStatus] = useState<SessionStatus>(STATUSES.some((s) => s.key === fromUrl) ? (fromUrl as SessionStatus) : 'upcoming');
   const [search, setSearch] = useState("");
 
+  useEffect(() => {
+    if (fromUrl && STATUSES.some((s) => s.key === fromUrl)) {
+      setStatus(fromUrl as SessionStatus);
+    }
+  }, [fromUrl]);
+
   if (isLoadingSessions || isLoadingSessionStats) {
     return <Loading message="Loading sessions data..." />;
   }

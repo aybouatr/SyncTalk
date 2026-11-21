@@ -199,7 +199,7 @@ export default function VideoCall({ matchRequest, direct, onClose, openFeedback,
         setCallHandlers({
             setPartnerId: (id) => onPartnerSelected?.(id),
             onRemoteStream: setRemoteStream,
-            onMatchFound: (sessionId) => handleMatchFound(ctx, sessionId),
+            onMatchFound: () => handleMatchFound(ctx),
             onConnected: () => handleConnected(ctx),
             onCallEnded: (reason) => handleCallEnded(ctx, reason),
         })

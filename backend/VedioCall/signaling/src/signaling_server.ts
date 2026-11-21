@@ -12,6 +12,15 @@ const io = new Server(httpServer, {
 
 const NOTIFICATION_URL = "http://notification-service:8001/notifications";
 const SCHEDULING_URL = "http://scheduling-service:8080";
+const MATCHING_URL = "http://matching-service:8000";
+
+function matchingRequest(path: string, method: "POST" | "DELETE", body?: object) {
+    fetch(`${MATCHING_URL}${path}`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body && JSON.stringify(body),
+    }).catch((err) => console.error("matching service unreachable:", err));
+}
 
 type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined' | 'CallCancelled';
 
@@ -279,9 +288,13 @@ io.on("connection", (socket: Socket) => {
     relay("webrtc-ice-candidate", "Ice");
 
     socket.on("disconnecting", () => {
+        matchingRequest(`/matches/${userId}`, "DELETE");
+
         for (const room of socket.rooms) {
             if (room === socket.id) continue;
             socket.to(room).emit("peer-left", { userId });
+
+            matchingRequest(`/sessions/${room}/end`, "POST", { student_id: userId });
 
             connectedUsers.get(room)?.delete(userId);
 

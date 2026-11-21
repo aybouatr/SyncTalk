@@ -11,7 +11,6 @@ import { uploadAudio, extractTranscript } from '../services/audioUpload'
 import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { queryClient } from '../App'
-import { fetchWithRefresh } from '../services/fetchWithRefresh'
 
 const CALL_DURATION_MS = 1 * 60 * 1000
 const TIMER_DIFFERENCE_MS = 15 * 1000
@@ -41,7 +40,6 @@ export interface CallContext {
         hasLeft: boolean
         mediaStream: MediaStream | null
         startPromise: Promise<void> | null
-        releaseMatch: (() => void) | null
     }
     ui: {
         setLocalStream: (s: MediaStream | null) => void
@@ -70,23 +68,12 @@ export function createCallContext(
             hasLeft: false,
             mediaStream: null,
             startPromise: null,
-            releaseMatch: null,
         },
     }
 }
 
 function stopStream(stream: MediaStream) {
     stream.getTracks().forEach((track) => track.stop())
-}
-
-function sendMatchmakingRequest(path: string, method: string, body?: object) {
-    fetchWithRefresh(`/api/${path}`, {
-        method,
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: body && JSON.stringify(body),
-    }).catch((error) => console.error('Matchmaking request failed:', error))
 }
 
 async function openCamera(): Promise<MediaStream | null> {
@@ -164,9 +151,6 @@ function finishCall(ctx: CallContext, message: string | null, completed: boolean
 
     if (message) ctx.ui.setEndMessage(message)
     stopLocalMedia(ctx)
-
-    ctx.state.releaseMatch?.()
-    ctx.state.releaseMatch = null
 }
 
 export function handleTimeUp(ctx: CallContext) {
@@ -174,14 +158,8 @@ export function handleTimeUp(ctx: CallContext) {
     disconnectSignaling()
 }
 
-export function handleMatchFound(ctx: CallContext, sessionId: string) {
+export function handleMatchFound(ctx: CallContext) {
     ctx.ui.setIsMatched(true)
-    if (!ctx.matchRequest) return
-    const studentId = ctx.matchRequest.student_id
-    ctx.state.releaseMatch = () =>
-        sendMatchmakingRequest(`sessions/${sessionId}/end`, 'POST', {
-            student_id: studentId,
-        })
 }
 
 export function handleConnected(ctx: CallContext) {
@@ -205,9 +183,7 @@ export function handleCallEnded(ctx: CallContext, reason: CallEndReason) {
 }
 
 async function findPartner(ctx: CallContext, matchRequest: MatchRequestDTO) {
-    const studentId = matchRequest.student_id
     try {
-        ctx.state.releaseMatch = () => sendMatchmakingRequest(`matches/${studentId}`, 'DELETE')
         await FindMatchedPartnerToPractice(matchRequest)
     } catch (error) {
         console.error('Could not find a partner:', error)
