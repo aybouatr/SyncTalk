@@ -153,7 +153,7 @@ Our plan totals **19 points**. The table shows what the team intends to demonstr
 |---|---:|---|---|
 | LLM system interface · major | 2 | Generate text feedback from submitted practice audio. Demonstrate streamed responses, error handling and rate limiting. | (ibennaje) |
 | Voice/speech integration · minor | 1 | Record speech in the browser and submit it for practice feedback. | (ibennaje) |
-| Sentiment analysis · minor | 1 | Planned analysis of sentiment in user-generated content. | TODO: Confirm implementation and contributors. |
+| Sentiment analysis · minor | 1 | Planned analysis of sentiment in user-generated content. | (ibennaje). |
 
 ### DevOps — 2 points
 

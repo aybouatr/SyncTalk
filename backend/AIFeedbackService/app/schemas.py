@@ -45,19 +45,5 @@ class GeminiFeedbackResult(BaseModel):
     emotion: EmotionFeedback
 
 
-class ProcessingInfo(BaseModel):
-    duration_ms: int = Field(ge=0)
-    model: str
-
-
-class FeedbackResponse(GeminiFeedbackResult):
-    request_id: str
-    processing: ProcessingInfo
-
-
 class HealthResponse(BaseModel):
     status: Literal["ok"]
-
-
-class ErrorResponse(BaseModel):
-    detail: str
