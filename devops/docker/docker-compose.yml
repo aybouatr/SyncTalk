@@ -124,6 +124,8 @@ services:
     image: signaling:latest
     container_name: signaling-server
     restart: unless-stopped
+    env_file:
+      - ../../backend/VedioCall/signaling/.env
     networks:
       - app-network
 
