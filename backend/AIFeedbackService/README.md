@@ -67,6 +67,7 @@ HTTP status.
 | --- | --- |
 | Missing API key | HTTP `424` with JSON `detail` |
 | Missing audio or target language | HTTP `422` with JSON `detail` |
+| Missing or blank `X-Auth-User-Id` | HTTP `422` with `detail: "X-Auth-User-Id is required."` |
 | Rate limit exceeded | HTTP `429` with JSON `detail` and `Retry-After` |
 | Audio rejected by preflight | HTTP `422` with an explanation in JSON `detail` |
 | Gemini API error or invalid structured preflight result | HTTP `424` with the generic AI service message |

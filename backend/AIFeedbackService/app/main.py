@@ -31,7 +31,10 @@ def create_feedback_stream(
     if not (settings.gemini_api_key or "").strip():
         raise HTTPException(status_code=424, detail=AI_SERVICE_UNAVAILABLE_MESSAGE)
 
-    user_id = request.headers["X-Auth-User-Id"]
+    user_id = request.headers.get("X-Auth-User-Id", "").strip()
+    if not user_id:
+        raise HTTPException(status_code=422, detail="X-Auth-User-Id is required.")
+
     target_language = request.headers.get("X-Target-Language", "").strip()
     if not target_language:
         raise HTTPException(status_code=422, detail="X-Target-Language is required.")
