@@ -6,7 +6,6 @@ import type { AlertState, AuthTokens } from "../types/auth";
 import { setTokens } from "./authStorage";
 import { checkEmail } from "../services/check-email";
 import { useRegisterData } from "../hooks/useRegisterData";
-// import { readGoogleProfile } from "./googleProfile";
 
 type GoogleProfile = { email?: string; given_name?: string; family_name?: string };
 
@@ -70,11 +69,8 @@ export default function GoogleLoginButton() {
       }
       const email = profile.email.toLowerCase();
 
-      // Does this user already exist?
       const exists = await checkEmail(email);
 
-      // New user: do the SAME thing as the Google sign-up button,
-      // save the Google data and go to the next registration step.
       if (!exists) {
         updateData({
           email,
