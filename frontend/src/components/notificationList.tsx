@@ -1,6 +1,16 @@
 import { useNavigate } from 'react-router-dom'
 import type { AppNotification } from '../types/AppNotification'
 import { formatTimeAgo } from '../utils/formatTimeAgo'
+import type { SessionStatus } from './ScheduledSessionsView'
+
+const STATUS_BY_TYPE: Record<string, SessionStatus> = {
+  partnerWannaSchedulePractice: 'pending',
+  scheduledPracticeAccepted:   'upcoming',
+  scheduledPracticeDeclined:   'cancelled',
+  sessionReminder:             'upcoming',
+  sessionReady:                'upcoming',
+  sessionMissed:               'missed',
+}
 
 
 export function NotificationsDropdown({
@@ -26,7 +36,7 @@ export function NotificationsDropdown({
         n.type === 'sessionMissed'
       ) {
         onClose?.()
-        navigate('/sessions')
+        navigate(`/sessions?status=${STATUS_BY_TYPE[n.type]}`)
     }
   }
 

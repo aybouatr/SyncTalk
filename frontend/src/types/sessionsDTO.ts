@@ -5,9 +5,9 @@ export type sessionsDTO = {
   	id: number;
     user_a: number;
     user_b: number;
-    start_at: string; // ISO date string from JSON
+    start_at: string;
     status: string;
-    created_at: string; // ISO date string from JSON
+    created_at: string;
     partner: partnerDTO;
 };
 

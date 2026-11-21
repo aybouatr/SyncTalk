@@ -3,9 +3,11 @@ import { useState } from "react";
 import  ScheduleModal from './ScheduleModal';
 import type { LucideIcon } from "lucide-react";
 import { createSession } from "../services/sessions.API";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function ScheduleSessionButton({ partner, Icon, children}: { partner: partnerDTO, Icon: LucideIcon, children: string}) {
     const [schedulePartner, setSchedulePartner] = useState<string | null>(null)
+    const queryClient = useQueryClient()
 
     return (
         <>
@@ -24,8 +26,14 @@ export function ScheduleSessionButton({ partner, Icon, children}: { partner: par
                     onClose={() => setSchedulePartner(null)}
                     onSubmit={({ startAtISO }) => {
                         createSession(partner.userId, startAtISO)
+                            .then(() => {
+                                queryClient.invalidateQueries({ queryKey: ['session'] })
+                                queryClient.invalidateQueries({ queryKey: ['sessionStats'] })
+                            })
+                            .catch((error) => console.error('Failed to create session:', error))
                         setSchedulePartner(null)
                     }}
+
                 />
             )}
         </>

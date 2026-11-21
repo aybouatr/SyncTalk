@@ -44,7 +44,7 @@ export const SELECT_BOOKING_CONFLICT = `
 export const SELECT_SESSION_STATS = `
     SELECT
         COUNT(*)::int AS "totalSessions",
-        COUNT(*) FILTER (WHERE status = 'confirmed' AND start_at > CURRENT_TIMESTAMP)::int AS upcoming,
+        COUNT(*) FILTER (WHERE status = 'confirmed')::int AS upcoming,
         COUNT(*) FILTER (WHERE status = 'pending')::int AS pending,
         COUNT(*) FILTER (WHERE status = 'completed')::int AS completed,
         COUNT(*) FILTER (WHERE status = 'cancelled')::int AS cancelled,

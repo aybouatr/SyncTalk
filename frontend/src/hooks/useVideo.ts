@@ -12,6 +12,7 @@ import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { queryClient } from '../App'
 import { fetchWithRefresh } from '../services/fetchWithRefresh'
+import { endScheduledCall } from '../services/CallActions'
 
 const CALL_DURATION_MS = 1 * 60 * 1000
 const TIMER_DIFFERENCE_MS = 15 * 1000
@@ -146,6 +147,17 @@ function finishCall(ctx: CallContext, message: string | null, completed: boolean
     ctx.state.hasFinished = true
 
     window.clearTimeout(ctx.state.callTimer)
+
+    if (ctx.direct && ctx.state.deadline !== null) {
+        endScheduledCall(ctx.direct.roomId)
+            .then(() => {
+                queryClient.invalidateQueries({ queryKey: ['session'] })
+                queryClient.invalidateQueries({ queryKey: ['sessionStats'] })
+            })
+            .catch((error) => {
+                console.error('Failed to end scheduled call:', error)
+            })
+    }
 
     if (completed) {
         ctx.ui.onWaitingChange(true)

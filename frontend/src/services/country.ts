@@ -1,11 +1,8 @@
-// Put this file in: src/services/nationality.API.ts
 import { useQuery } from "@tanstack/react-query";
 import { STALE_TIME } from "../utils/Stale-Time";
 
 export type NationalityOption = { value: string; label: string };
 
-// This is the shape the backend sends. Check it in the Network tab:
-// if the property is not "name", change it here and in the map below.
 type NationalityDTO = {
   id: number;
   name: string;

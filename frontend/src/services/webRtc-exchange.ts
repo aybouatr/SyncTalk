@@ -94,16 +94,6 @@ function getIceServers(): RTCIceServer[] {
         username: import.meta.env.VITE_TURN_USER,
         credential: import.meta.env.VITE_TURN_PASSWORD,
     }];
-    // return [{
-    //     urls: ["stuns:10.13.4.7:5349","turns:10.13.4.7:5349"],
-    //     username: "turnuser",
-    //     credential: "turnpassword",
-    // }];
-    // return [{
-    //     urls: ["stun:10.13.3.2:3478", "turn:10.13.3.2:3478"],
-    //     username: "turnuser",
-    //     credential: "turnpassword",
-    // }];
 }
 
 function failCall(error: unknown) {

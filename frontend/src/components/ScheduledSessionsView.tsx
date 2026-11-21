@@ -7,7 +7,7 @@ import Loading from "./LoadingData";
 import { LoadingError } from "./LoadingError";
 import { type sessionsStatsDTO, type sessionsDTO } from "../types/sessionsDTO";
 import HeroImage from '../../public/synctalk_sessions_hero_extracted.png'
-import { NavLink } from "react-router-dom";
+import { NavLink, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ScheduleSessionButton } from "./scheduleSessionButton";
@@ -57,7 +57,7 @@ const EMPTY_STATES: Record<SessionStatus, { icon: LucideIcon; title: string; tex
     cancelled: { icon: CircleX,      title: "No cancelled sessions",     text: "None of your sessions have been cancelled.", showCta: false },
 };
 
-type SessionStatus = (typeof STATUSES)[number]["key"];
+export type SessionStatus = (typeof STATUSES)[number]["key"];
 
 interface ScheduledSessionsListProps {
   status: SessionStatus;
@@ -265,26 +265,19 @@ function CancelSessionButton({ sessionId }: { sessionId: number}) {
 }
 
 function useIsSessionReady(session: sessionsDTO, onReadyNotification: () => void) {
-    const [now, setNow] = useState(() => Date.now());
+    const [, setTick] = useState(0);
     const start = new Date(session.start_at).getTime();
-
-    useEffect(() => {
-        const delay = start - READY_EARLY_MS - Date.now();
-        if (delay <= 0) return;
-        const timer = setTimeout(() => setNow(Date.now()), delay + 50);
-        return () => clearTimeout(timer);
-    }, [start]);
 
     useEffect(() => {
         return subscribe('notification', (msg) => {
             if (msg.type === 'sessionReady' && String(msg.session_id) === String(session.id)) {
                 onReadyNotification();
-                setNow(Date.now());
+                setTick((tick) => tick + 1);
             }
         });
     }, [session.id]);
 
-    return now >= start - READY_EARLY_MS;
+    return Date.now() >= start - READY_EARLY_MS;
 }
 
 function SessionActions({ status , session }: { status: string; session: sessionsDTO }) {
@@ -329,7 +322,7 @@ function SessionActions({ status , session }: { status: string; session: session
         if (!requester) return;
         setIsCalling(true);
         try {
-            await invitePartnerToCall(partnerId, requester.id);
+            await invitePartnerToCall(partnerId, requester.id, session.id);
         } catch (error) {
             console.error('Failed to send invite:', error);
             setIsCalling(false);
@@ -535,7 +528,9 @@ function SpecifiedSessionsStatus({status , filteredSessions, selectedStatusCount
 export default function ScheduledSessionsView() {
   const { data: sessions, isLoading: isLoadingSessions, isError: isErrorSessions } = useSession();
   const { data: sessionsStats, isLoading: isLoadingSessionStats, isError: isErrorSessionStats } = useSessionStats();
-  const [status, setStatus] = useState<SessionStatus>("upcoming");
+  const [params] = useSearchParams()
+  const fromUrl = params.get('status')
+  const [status, setStatus] = useState<SessionStatus>(STATUSES.some((s) => s.key === fromUrl) ? (fromUrl as SessionStatus) : 'upcoming');
   const [search, setSearch] = useState("");
 
   if (isLoadingSessions || isLoadingSessionStats) {

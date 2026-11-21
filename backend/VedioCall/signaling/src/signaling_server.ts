@@ -21,7 +21,6 @@ const isValidUserId = (value: unknown): value is number =>
 
 const onlineUsers = new Map<number, string>();
 
-// Scheduled sessions whose call has started and is not completed yet.
 const startedSessions = new Map<string, { startedAt: Date; userIds: [number, number] }>();
 
 const NOTIFICATION_URL = "http://notification-service:8001/notifications";
@@ -98,12 +97,18 @@ app.post("/api/call/invite", async (req: Request, res: Response) => {
         return res.status(400).json({ message: "You cannot invite yourself" });
     }
 
+    const sessionId = req.body?.sessionId;
+    if (sessionId !== undefined && !isValidSessionId(sessionId)) {
+        return res.status(400).json({ message: "Invalid sessionId" });
+    }
+
     const result = await pushNotification({
         user_id: targetUserId,
         type: 'partnerWannaPracticeNow',
         title: 'Practice Session Invitation',
         description: 'You have been invited to a practice session.',
         callerId: requesterUserId,
+        roomId: sessionId,
     });
 
     if (!result.ok) return res.status(502).json({ message: "Failed to send notification", detail: result.detail });
@@ -129,7 +134,11 @@ app.post("/api/call/accept", async (req: Request, res: Response) => {
             const startResponse = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/start`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ started_at: startedAt.toISOString() }),
+                body: JSON.stringify({
+                    started_at: startedAt.toISOString(),
+                    user_a: requesterUserId,
+                    user_b: targetUserId,
+                }),
             });
             if (!startResponse.ok) {
                 console.error("scheduling service start:", startResponse.status, await startResponse.text());
@@ -148,7 +157,7 @@ app.post("/api/call/accept", async (req: Request, res: Response) => {
         title: 'Call Accepted',
         description: 'Your practice session call was accepted.',
         callerId: targetUserId,
-        roomId, 
+        roomId,
     });
 
     if (!result.ok) return res.status(502).json({ message: "Failed to send notification", detail: result.detail });

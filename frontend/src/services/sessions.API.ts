@@ -49,14 +49,6 @@ export function useSessionStats() {
     });
 }
 
-// interface CreateAppointmentRequest {
-//   user_b: number;      // required: invited student's ID. Positive safe integer, and not your own ID.
-//   start_at: string;    // required: UTC ISO timestamp ending in "Z", in the future
-//   user_a?: number;     // optional: if sent, it must equal the authenticated user's ID, otherwise 403
-// }
-
-
-
 
 export function createSession(partnerId: number, startAtISO: string): Promise<void> {
     return fetchWithRefresh("/api/appointments", {

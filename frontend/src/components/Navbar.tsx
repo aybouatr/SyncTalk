@@ -126,7 +126,7 @@ export default function Navbar() {
     if (!incomingCall) return
     markAsRead(incomingCall.id!)
     try {
-      const roomId = await acceptCallNotification(Number(incomingCall.callerId), Number(incomingCall.user_id))
+      const roomId = await acceptCallNotification(Number(incomingCall.callerId), Number(incomingCall.user_id), incomingCall.roomId)
       setDirectCall({ roomId, partnerId: incomingCall.callerId!, isInitiator: false })
     } catch (err) {
       console.error('Failed to accept call', err)

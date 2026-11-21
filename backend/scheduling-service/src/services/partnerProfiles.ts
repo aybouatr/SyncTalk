@@ -6,7 +6,7 @@ export class ProfileLookupError extends Error {
 
 // This matches the frontend appointment mock, with numeric student IDs.
 export interface AppointmentPartner {
-    id: number;
+    userId: number;
     userName: string | null;
     nationality: string | null;
     pathToProfileImage: string | null;
@@ -33,7 +33,7 @@ function normalizeProfile(value: unknown, id: StudentId): AppointmentPartner {
         throw new ProfileLookupError('Invalid partner profile response');
     }
     return {
-        id, userName: data.userName as string | null, nationality: nationality as string | null,
+        userId: id, userName: data.userName as string | null, nationality: nationality as string | null,
         pathToProfileImage: data.pathToProfileImage as string | null,
         is_online: data.is_online, nativeLanguage: data.nativeLanguage as string | null,
         targetLanguage: data.targetLanguage as string | null, languageLevel: data.languageLevel as string | null,
