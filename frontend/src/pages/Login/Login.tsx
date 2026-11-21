@@ -1,6 +1,6 @@
 import { Eye, EyeOff, Zap } from "lucide-react";
 import Navbar from "../../components/Navbar/LoginNavbar";
-// import WeeklyActivityChart from "../../components/Register/WeeklyActivityChart";
+import WeeklyActivityChart from "../../components/Register/WeeklyActivityChart";
 import AlertMessage from "../../components/Register/AlertMessage";
 import GoogleLoginButton from "../../services/Googleloginbutton";
 import { useLoginActions } from "../../hooks/useLoginActions";
@@ -48,7 +48,7 @@ function Login() {
             </p>
 
             {/* weekly activity graph */}
-            {/* <div className="pt-2 max-w-md mx-auto lg:mx-0 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xl shadow-slate-100/80">
+           <div className="pt-2 max-w-md mx-auto lg:mx-0 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xl shadow-slate-100/80">
               <div className="flex items-center justify-between mb-3 text-xs">
                 <span className="font-bold text-slate-800">Weekly Practice Activity</span>
                 <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">
@@ -56,7 +56,7 @@ function Login() {
                 </span>
               </div>
 
-              {/* <div className="h-24 w-full relative pt-2">
+              <div className="h-24 w-full relative pt-2">
                 <WeeklyActivityChart />
                 <div className="flex justify-between text-[10px] text-slate-400 font-semibold pt-2 border-t border-slate-100">
                   <span>Mon</span>
@@ -66,8 +66,8 @@ function Login() {
                 </div>
               </div>
             </div>
-          </div> */}
-          </div>
+          </div> 
+
 
           {/* right column: auth card */}
           <div className="lg:col-span-6 flex justify-center">
