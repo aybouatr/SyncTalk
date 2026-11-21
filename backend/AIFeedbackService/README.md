@@ -21,12 +21,18 @@ Send `multipart/form-data` with a file field named `audio` and the header
 `Content-Type` and boundary.
 
 After applying its per-user rate limit, the backend calls `aiAudioValidator.py`.
-It makes a Gemini preflight request to check for intelligible human speech and
-whether the target language is predominant. Occasional words in another language
-are allowed.
+It makes a Gemini preflight request to check for intelligible human speech, an
+understandable message, and whether the target language is predominant. The check
+requires a short verbatim excerpt of audible speech as evidence. Occasional words
+in another language are allowed, as are learner grammar mistakes, accents,
+hesitation, and background noise when the message remains understandable.
 
-Silence, noise, unintelligible audio, and speech mainly in another language return
-HTTP `502` with a JSON `detail` before streaming starts. Rejected audio is not saved.
+Empty recordings, silence, noise alone, fully or mostly unintelligible audio,
+random unrelated words, meaningless repetition, and speech mainly in another
+language return HTTP `422` with a JSON `detail` before streaming starts. Brief
+meaningful phrases and lists with clear intent are accepted; there is no minimum
+word count. Rejected audio is not saved. These audio judgments are model-based,
+so the preflight is not a guarantee of transcription or classification accuracy.
 Valid audio uses two Gemini requests: the preflight, then the feedback stream.
 
 The feedback request also receives the target language. Its prompt limits assessment
@@ -65,11 +71,17 @@ HTTP status.
 
 | Failure before streaming | Response |
 | --- | --- |
-| Missing API key | HTTP `503` with JSON `detail` |
+| Missing API key | HTTP `424` with JSON `detail` |
 | Missing audio or target language | HTTP `422` with JSON `detail` |
+| Missing or blank `X-Auth-User-Id` | HTTP `422` with `detail: "X-Auth-User-Id is required."` |
 | Rate limit exceeded | HTTP `429` with JSON `detail` and `Retry-After` |
-| Audio rejected by preflight | HTTP `502` with an explanation in JSON `detail` |
-| Gemini API error or invalid structured preflight result | HTTP `502` with the generic AI service message |
+| Audio rejected by preflight | HTTP `422` with an explanation in JSON `detail` |
+| Gemini API error or invalid structured preflight result | HTTP `424` with the generic AI service message |
+
+The API uses `424 Failed Dependency` for handled AI dependency failures and `422`
+for rejected audio. These responses retain the JSON `detail` consumed by the frontend.
+Using 4xx statuses does not suppress browser network errors or frontend console logs.
+Unexpected unhandled exceptions and gateway failures can still produce 5xx responses.
 
 ## Files
 

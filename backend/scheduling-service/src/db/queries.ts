@@ -54,21 +54,14 @@ export const SELECT_SESSION_STATS = `
     WHERE user_a = $1 OR user_b = $1;
 `;
 
-// Keep an existing start timestamp so a retry cannot change the duration.
 export const START_SESSION = `
     UPDATE scheduled_sessions
-    SET status = 'started', actual_started_at = $4
+    SET status = 'started', actual_started_at = statement_timestamp()
     WHERE id = $1
-      AND ((user_a = $2 AND user_b = $3) OR (user_a = $3 AND user_b = $2))
-      AND (
-          (status = 'started' AND actual_started_at = $4)
-          OR (status IN ('confirmed', 'started')
-              AND actual_started_at IS NULL
-              AND $4::timestamptz >= start_at - interval '5 seconds'
-              AND $4::timestamptz < start_at + interval '5 minutes'
-              AND $4::timestamptz <= statement_timestamp()
-              AND (status = 'started' OR statement_timestamp() < start_at + interval '5 minutes'))
-      )
+      AND status IN ('confirmed', 'started')
+      AND actual_started_at IS NULL
+      AND statement_timestamp() >= start_at - interval '5 seconds'
+      AND statement_timestamp() < start_at + interval '5 minutes'
     RETURNING *;
 `;
 
@@ -76,27 +69,13 @@ export const START_SESSION = `
 export const COMPLETE_SESSION = `
     UPDATE scheduled_sessions
     SET status = 'completed',
-        actual_started_at = COALESCE(actual_started_at, $3::timestamptz),
-        actual_ended_at = $2,
-        speaking_seconds = FLOOR(EXTRACT(EPOCH FROM $2::timestamptz -
-            COALESCE(actual_started_at, $3::timestamptz)))::int
+        actual_ended_at = statement_timestamp(),
+        speaking_seconds = FLOOR(EXTRACT(EPOCH FROM statement_timestamp() - actual_started_at))::int
     WHERE id = $1
-      AND (
-        status IN ('confirmed', 'started')
-        OR (status = 'missed' AND $3::timestamptz >= start_at
-            AND $3::timestamptz < start_at + interval '5 minutes')
-      )
-      AND ($3::timestamptz IS NULL OR actual_started_at IS NULL OR actual_started_at = $3)
-      AND $2::timestamptz > COALESCE(actual_started_at, $3::timestamptz)
-      AND $2::timestamptz <= COALESCE(actual_started_at, $3::timestamptz) + interval '24 hours'
+      AND status = 'started'
+      AND statement_timestamp() > actual_started_at
+      AND statement_timestamp() <= actual_started_at + interval '24 hours'
     RETURNING *;
-`;
-
-export const SELECT_COMPLETION_RETRY = `
-    SELECT * FROM scheduled_sessions
-    WHERE id = $1 AND status = 'completed'
-      AND actual_ended_at = $2
-      AND ($3::timestamptz IS NULL OR actual_started_at = $3);
 `;
 
 export const EXPIRE_APPOINTMENTS = `

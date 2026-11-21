@@ -145,7 +145,7 @@ async function answerOffer(s: Socket, offer: RTCSessionDescriptionInit) {
     }
 }
 
-async function startCall(s: Socket, { roomId: room, isInitiator, partnerId }: MatchFound) {
+async function startCall(s: Socket, { roomId: room, isInitiator, partnerId }: MatchFound, reportConnected = false) {
     endCall();
 
     const peer = new RTCPeerConnection({ iceServers: getIceServers() });
@@ -165,8 +165,11 @@ async function startCall(s: Socket, { roomId: room, isInitiator, partnerId }: Ma
     };
 
     peer.onconnectionstatechange = () => {
-        if (peer.connectionState === "connected") 
+        if (peer.connectionState === "connected") {
+            if (reportConnected)
+                s.emit("call-connected", { roomId: room });
             callHandlers.onConnected?.();
+        }
         if (peer.connectionState === "failed") 
             endCall("connection-failed");
     };
@@ -196,7 +199,7 @@ export async function startDirectCall(roomIdToJoin: string, partnerId: number, i
             roomId: roomIdToJoin,
             isInitiator: isInitiator,
             partnerId: partnerId,
-        });
+        }, true);
 
     } catch (error) {
         console.error("Failed to start direct call signaling:", error);

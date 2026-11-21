@@ -13,7 +13,6 @@ export default function useLanguageLevel() {
   const { data, updateData, reset } = useRegisterData();
   const { data: languages = [], isLoading, isError, refetch } = useLanguages();
 
-  // Keep names in state; the full objects come from the list once it is loaded
   const [nativeName, setNativeName] = useState(data.nativeLanguage);
   const [targetName, setTargetName] = useState(data.targetLanguage);
   const findLanguage = (name: string) =>

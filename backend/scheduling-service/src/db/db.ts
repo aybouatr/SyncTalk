@@ -10,7 +10,6 @@ import {
     SELECT_SESSION_STATS,
     START_SESSION,
     COMPLETE_SESSION,
-    SELECT_COMPLETION_RETRY,
     EXPIRE_APPOINTMENTS,
     SELECT_DUE_NOTIFICATIONS
 } from './queries' 
@@ -114,22 +113,21 @@ export async function getSessionStats(userId: StudentId): Promise<SessionStats> 
     return result.rows[0];
 }
 
-export async function startSession(
-    id: UUID, userA: StudentId, userB: StudentId, startedAt: Date
-): Promise<SessionDataGet | null> {
-    const result = await pool.query<SessionDataGet>(START_SESSION, [id, userA, userB, startedAt]);
-    return result.rows[0] ?? null;
+async function recordCallTransition(query: string, id: UUID): Promise<SessionDataGet | null> {
+    const result = await pool.query<SessionDataGet>(query, [id]);
+    if (result.rows[0]) return result.rows[0];
+
+    // A retry returns the stored state without changing the original timestamp.
+    const existing = await pool.query<SessionDataGet>(SELECT_SESSION_BY_ID, [id]);
+    return existing.rows[0] ?? null;
 }
 
-export async function completeSession(
-    id: UUID, endedAt: Date, legacyStartedAt: Date | null = null
-): Promise<SessionDataGet | null> {
-    const values = [id, endedAt, legacyStartedAt];
-    const result = await pool.query(COMPLETE_SESSION, values);
-    if (result.rows[0]) return result.rows[0];
-    // Identical retries acknowledge the already-recorded result without adding time.
-    const retry = await pool.query(SELECT_COMPLETION_RETRY, values);
-    return retry.rows[0] ?? null;
+export function startSession(id: UUID): Promise<SessionDataGet | null> {
+    return recordCallTransition(START_SESSION, id);
+}
+
+export function completeSession(id: UUID): Promise<SessionDataGet | null> {
+    return recordCallTransition(COMPLETE_SESSION, id);
 }
 
 export async function expireAppointments(): Promise<void> {

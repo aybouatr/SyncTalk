@@ -66,11 +66,10 @@ Use `make logs` to follow service logs and `make down` to stop the app while kee
 |---|---|---|
 | sel-jari | Project Manager, Developer | Coordinates service integration and builds matchmaking and scheduling. |
 | eazmir | Developer | Develops the frontend and avatar storage, and handles DevOps with Docker Compose and Nginx. |
-| aybouatr | | Accounts, authentication and student profiles. |
-| oukhiar | | WebRTC signaling, recent partners and the dashboard. |
-| ibennaje | | Speech feedback, streaming and the notification inbox. |
+| aybouatr | Developer | Accounts, authentication and student profiles. |
+| oukhiar | Technical Lead, Developer  | WebRTC signaling, recent partners and the dashboard. |
+| ibennaje | Product Owner, Developer | Speech feedback, streaming and the notification inbox. |
 
-**TODO:** Confirm the roles for `aybouatr`, `oukhiar` and `ibennaje`. Record who acted as Product Owner and Technical Lead.
 
 ## Project management
 
@@ -99,7 +98,7 @@ We split work by service and frontend feature, use GitHub feature branches, and 
 | eazmir | Built frontend features, integrated avatar storage and worked on Docker Compose and Nginx deployment. | TODO: Add the challenge and how it was solved. |
 | aybouatr | Built account and profile features and worked on database queries and service integration. | TODO: Add the challenge and how it was solved. |
 | oukhiar | Built WebRTC signaling, the recent-partners view and the dashboard. | TODO: Add the challenge and how it was solved. |
-| ibennaje | Built streaming speech feedback and worked on Presence and Notifications, including adding SQLAlchemy to the inbox. | TODO: Add the challenge and how it was solved. |
+| ibennaje | Built streaming speech feedback and worked on Presence and Notifications, including adding SQLAlchemy to the inbox. | Challenge: Keeping users’ online status accurate across multiple browser tabs. Solution: Tracked each WebSocket connection separately and marked users offline only when their last connection closed. |
 
 ## Technical stack
 
@@ -137,7 +136,7 @@ Our plan totals **19 points**. The table shows what the team intends to demonstr
 | Frontend and backend frameworks · Web major | 2 | Follow an appointment from the React form through the Express Scheduling API to PostgreSQL. | (aybouatr, eazmir, oukhiar, ibennaje, sel-jari) |
 | WebSockets · Web major | 2 | Sign in as two students, deliver a live invitation and reconnect one browser. | (oukhiar, ibennaje, eazmir) |
 | ORM · Web minor | 1 | Trace an inbox request through Notification’s SQLAlchemy model and async database session. | (ibennaje) |
-| Complete notification system · Web minor | 1 | Planned. Appointment notifications exist. The module requires coverage of all creation, update and deletion actions. | Appointment notifications (ibennaje). TODO: Credit remaining coverage. |
+| Complete notification system · Web minor | 1 | Planned. Appointment notifications exist. The module requires coverage of all creation, update and deletion actions. | Appointment notifications (ibennaje, oukhiar). TODO: Credit remaining coverage. |
 | Advanced search · Web minor | 1 | The target is filtering, sorting and pagination. Recent Partners currently filters names on the loaded page and supports paging. | Recent Partners (oukhiar, eazmir). TODO: Confirm remaining search work. |
 
 ### User Management — 3 points

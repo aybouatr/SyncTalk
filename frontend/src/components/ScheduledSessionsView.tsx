@@ -239,7 +239,7 @@ function SessionStatusBadge({ status }: { status: string }) {
     );
 }
 
-function CancelSessionButton({ sessionId }: { sessionId: number}) {
+function CancelSessionButton({ sessionId }: { sessionId: string }) {
     const queryClient = useQueryClient();
     const handleCancel = () => {
         updateSessionStatus(sessionId, "cancelled")
@@ -532,6 +532,12 @@ export default function ScheduledSessionsView() {
   const fromUrl = params.get('status')
   const [status, setStatus] = useState<SessionStatus>(STATUSES.some((s) => s.key === fromUrl) ? (fromUrl as SessionStatus) : 'upcoming');
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    if (fromUrl && STATUSES.some((s) => s.key === fromUrl)) {
+      setStatus(fromUrl as SessionStatus);
+    }
+  }, [fromUrl]);
 
   if (isLoadingSessions || isLoadingSessionStats) {
     return <Loading message="Loading sessions data..." />;

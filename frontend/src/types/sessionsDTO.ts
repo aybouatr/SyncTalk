@@ -2,7 +2,7 @@
 import type {partnerDTO} from './partnerDTO';
 
 export type sessionsDTO = {
-  	id: number;
+  	id: string;
     user_a: number;
     user_b: number;
     start_at: string;

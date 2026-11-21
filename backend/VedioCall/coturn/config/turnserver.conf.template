@@ -1,6 +1,6 @@
 listening-port=${TURN_LISTENING_PORT}
 tls-listening-port=${TURN_TLS_LISTENING_PORT}
-external-ip=${PUBLIC_IP}
+external-ip=${TURN_EXTERNAL_IP}
 realm=${TURN_REALM}
 min-port=${TURN_MIN_PORT}
 max-port=${TURN_MAX_PORT}

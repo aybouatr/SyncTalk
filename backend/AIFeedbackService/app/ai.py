@@ -59,7 +59,7 @@ def _handle_stream_client_error(exc: errors.ClientError) -> None:
         detail.get("reason", "").startswith("API_KEY_") for detail in details
     ):
         raise HTTPException(
-            status_code=502, detail=AI_SERVICE_UNAVAILABLE_MESSAGE
+            status_code=424, detail=AI_SERVICE_UNAVAILABLE_MESSAGE
         ) from exc
 
 

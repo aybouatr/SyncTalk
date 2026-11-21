@@ -7,24 +7,20 @@ const app = express();
 app.use(express.json());
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
-    path: "/ws/signaling",
+    path: process.env.SOCKET_PATH,
 });
 
+const NOTIFICATION_URL = process.env.NOTIFICATION_URL;
+const SCHEDULING_URL = process.env.SCHEDULING_URL;
+const MATCHING_URL = process.env.MATCHING_URL;
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const isValidSessionId = (value: unknown): value is string =>
-    typeof value === "string" && UUID_RE.test(value);
-
-const isValidUserId = (value: unknown): value is number =>
-    typeof value === "number" && Number.isInteger(value) && value > 0;
-
-const onlineUsers = new Map<number, string>();
-
-const startedSessions = new Map<string, { startedAt: Date; userIds: [number, number] }>();
-
-const NOTIFICATION_URL = "http://notification-service:8001/notifications";
-const SCHEDULING_URL = "http://scheduling-service:8080";
+function matchingRequest(path: string, method: "POST" | "DELETE", body?: object) {
+    fetch(`${MATCHING_URL}${path}`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body && JSON.stringify(body),
+    }).catch((err) => console.error("matching service unreachable:", err));
+}
 
 type NotificationType = 'partnerWannaPracticeNow' | 'CallAccepted' | 'CallDeclined' | 'CallCancelled';
 
@@ -39,9 +35,60 @@ type AppNotification = {
     roomId?: string
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const isValidSessionId = (value: unknown): value is string =>
+    typeof value === "string" && UUID_RE.test(value);
+
+const isValidUserId = (value: unknown): value is number =>
+    typeof value === "number" && Number.isInteger(value) && value > 0;
+
+const onlineUsers = new Map<number, string>();
+
+const startedSessions = new Map<string, { userIds: [number, number] }>();
+
+const connectedUsers = new Map<string, Set<number>>();
+
+async function startSession(sessionId: string, userIds: [number, number]) {
+    startedSessions.set(sessionId, { userIds });
+    try {
+        const response = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/start`, {
+            method: 'POST',
+        });
+        if (response.ok) return;
+        console.error("scheduling service start:", response.status, await response.text());
+        } catch (err) {
+        console.error("scheduling service unreachable:", err);
+    }
+    startedSessions.delete(sessionId);
+}
+
+async function finalizeSession(sessionId: string): Promise<{ ok: boolean; detail?: string }> {
+    const started = startedSessions.get(sessionId);
+    if (!started) return { ok: true };
+    startedSessions.delete(sessionId);
+
+    try {
+        const response = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/complete`, {
+            method: 'POST',
+        });
+        if (!response.ok) {
+            const detail = await response.text();
+            console.error("scheduling service complete:", response.status, detail);
+            startedSessions.set(sessionId, started);
+            return { ok: false, detail };
+        }
+        return { ok: true };
+    } catch (err) {
+        console.error("scheduling service unreachable:", err);
+        startedSessions.set(sessionId, started);
+        return { ok: false, detail: "Scheduling service unreachable" };
+    }
+}
+
 async function pushNotification(payload: AppNotification) {
     try {
-        const response = await fetch(NOTIFICATION_URL, {
+        const response = await fetch(NOTIFICATION_URL as string, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -128,29 +175,6 @@ app.post("/api/call/accept", async (req: Request, res: Response) => {
     }
     const roomId = sessionId ?? randomUUID();
 
-    if (sessionId) {
-        const startedAt = new Date();
-        try {
-            const startResponse = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/start`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    started_at: startedAt.toISOString(),
-                    user_a: requesterUserId,
-                    user_b: targetUserId,
-                }),
-            });
-            if (!startResponse.ok) {
-                console.error("scheduling service start:", startResponse.status, await startResponse.text());
-                return res.status(502).json({ message: "Failed to start the scheduled session" });
-            }
-            startedSessions.set(sessionId, { startedAt, userIds: [requesterUserId, targetUserId] });
-        } catch (err) {
-            console.error("scheduling service unreachable:", err);
-            return res.status(502).json({ message: "Scheduling service unreachable" });
-        }
-    }
-
     const result = await pushNotification({
         user_id: requesterUserId,
         type: 'CallAccepted',
@@ -163,43 +187,6 @@ app.post("/api/call/accept", async (req: Request, res: Response) => {
     if (!result.ok) return res.status(502).json({ message: "Failed to send notification", detail: result.detail });
     
     return res.status(200).json({ message: "Call accepted successfully", roomId });
-});
-
-app.post("/api/call/end", async (req: Request, res: Response) => {
-    const { sessionId, requesterUserId } = req.body ?? {};
-
-    if (!isValidSessionId(sessionId) || !isValidUserId(requesterUserId)) {
-        return res.status(400).json({ message: "Invalid payload structure" });
-    }
-
-    const started = startedSessions.get(sessionId);
-    if (!started) return res.status(200).json({ message: "Session already ended or not started" });
-    if (!started.userIds.includes(requesterUserId)) {
-        return res.status(403).json({ message: "You are not part of this session" });
-    }
-    startedSessions.delete(sessionId);
-
-    try {
-        const completeResponse = await fetch(`${SCHEDULING_URL}/internal/appointments/${sessionId}/complete`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                started_at: started.startedAt.toISOString(),
-                ended_at: new Date().toISOString(),
-            }),
-        });
-        if (!completeResponse.ok) {
-            console.error("scheduling service complete:", completeResponse.status, await completeResponse.text());
-            return res.status(502).json({ message: "Failed to complete the session" });
-        }
-    } catch (err) {
-        console.error("scheduling service unreachable:", err);
-        return res.status(502).json({ message: "Scheduling service unreachable" });
-    }
-
-    return res.status(200).json({ message: "Session completed successfully" });
 });
 
 app.post("/api/call/decline",async (req: Request, res: Response) => {
@@ -272,6 +259,20 @@ io.on("connection", (socket: Socket) => {
         }
     });
 
+    socket.on("call-connected", ({ roomId }: { roomId: string }) => {
+        if (!isValidSessionId(roomId) || !socket.rooms.has(roomId)) return;
+        if (startedSessions.has(roomId)) return;
+
+        const users = connectedUsers.get(roomId) ?? new Set<number>();
+        users.add(userId);
+        connectedUsers.set(roomId, users);
+
+        if (users.size === 2) {
+            connectedUsers.delete(roomId);
+            void startSession(roomId, [...users] as [number, number]);
+        }
+    });
+
     const relay = (event: string, key: "Offer" | "Answer" | "Ice") => {
         socket.on(event, (data: { roomId: string } & Record<string, unknown>) => {
             if (!isValidSessionId(data?.roomId) || !socket.rooms.has(data.roomId)) return;
@@ -287,9 +288,19 @@ io.on("connection", (socket: Socket) => {
     relay("webrtc-ice-candidate", "Ice");
 
     socket.on("disconnecting", () => {
+        matchingRequest(`/matches/${userId}`, "DELETE");
+
         for (const room of socket.rooms) {
-            if (room !== socket.id) {
-                socket.to(room).emit("peer-left", { userId });
+            if (room === socket.id) continue;
+            socket.to(room).emit("peer-left", { userId });
+
+            matchingRequest(`/sessions/${room}/end`, "POST", { student_id: userId });
+
+            connectedUsers.get(room)?.delete(userId);
+
+            const started = startedSessions.get(room);
+            if (started?.userIds.includes(userId)) {
+                void finalizeSession(room);
             }
         }
     });
@@ -301,7 +312,7 @@ io.on("connection", (socket: Socket) => {
     });
 });
 
-const PORT = 8080;
+const PORT = process.env.PORT || 8080;
 httpServer.listen(PORT, () => {
     console.log(`server listening on port ${PORT}`);
 });
