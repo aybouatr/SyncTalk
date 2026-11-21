@@ -9,19 +9,20 @@ services:
       additional_contexts:
         nginx: ../nginx
     container_name: nginx
+    image: nginx
     ports:
       - "8080:443"
     depends_on:
       auth-service:
-        condition: service_healthy
+        condition: service_started
       user-profile-service:
         condition: service_started
       matching-service:
         condition: service_started
       speech-feedback-api:
-        condition: service_healthy
+        condition: service_started
       presence-service:
-        condition: service_healthy
+        condition: service_started
       notification-service:
         condition: service_started
       signaling:
@@ -36,6 +37,7 @@ services:
       context: ../../backend/cloudflare/image-worker
       dockerfile: Dockerfile
     container_name: image-worker
+    image: image-worker
     env_file:
       - ../../backend/cloudflare/.env
     command: ["npx", "wrangler", "deploy"]
@@ -46,23 +48,15 @@ services:
       context: ../../backend/Auth-Service
       dockerfile: AuthService.Api/Dockerfile
     container_name: auth-service
+    image: auth-service
     env_file:
       - ../../backend/Auth-Service/.env
     secrets:
       - jwt_private_key
       - jwt_public_key
-    healthcheck:
-      test: ["CMD-SHELL", "curl --fail --silent http://auth-service:8080/health || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
     depends_on:
       postgres:
         condition: service_healthy
-      user-profile-service:
-        condition: service_started
-      signaling:
-        condition: service_started
     networks:
       - app-network
 
@@ -71,6 +65,7 @@ services:
       context: ../../backend/UserManagement-Service
       dockerfile: Dockerfile
     container_name: user-profile-service
+    image: user-profile-service
     env_file:
       - ../../backend/UserManagement-Service/.env
     secrets:
@@ -86,11 +81,7 @@ services:
       context: ../../backend/MatchmakingService
       dockerfile: Dockerfile
     container_name: matching-service
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://matching-service:8000/health', timeout=3)"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+    image: matching-service
     restart: unless-stopped
     networks:
       - app-network
@@ -141,12 +132,7 @@ services:
       context: ../../backend/presence-service
       dockerfile: Dockerfile
     container_name: presence-service
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://presence-service:8000/health', timeout=3).close()"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+    image: presence-service
     restart: unless-stopped
     networks:
       - app-network
@@ -155,11 +141,12 @@ services:
     build:
       context: ../../backend/notification-service
     container_name: notification-service
+    image: notification-service
     env_file:
       - ../../backend/notification-service/.env
     depends_on:
       presence-service:
-        condition: service_healthy
+        condition: service_started
     restart: unless-stopped
     networks:
       - app-network
@@ -167,20 +154,16 @@ services:
   speech-feedback-api:
     build: ../../backend/AIFeedbackService
     container_name: speech-feedback-api
+    image: speech-feedback-api
     env_file:
       - ../../backend/AIFeedbackService/.env
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://speech-feedback-api:8010/health', timeout=3)"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
     networks:
       - app-network
 
   scheduling-service:
     build: ../../backend/scheduling-service
     container_name: scheduling-service
+    image: scheduling-service
     env_file:
       - ../../backend/scheduling-service/.env
     secrets:
