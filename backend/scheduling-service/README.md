@@ -225,9 +225,6 @@ Values above are illustrative. Counts concern appointments containing the caller
 `upcoming` means confirmed with a future start. `totalSessions` includes all
 statuses, including declined, so it need not equal the displayed counters' sum.
 `totalSpeakingMinutes` uses actual completed-call seconds, not reserved duration.
-Scheduling does not yet receive call-start events from Signaling. A trusted
-completion report can correct a missed booking if the call started within the
-five-minute grace period.
 
 ## 5. Time zones, notifications and calls
 
@@ -262,21 +259,20 @@ five-minute grace period.
   `sessionReminder` as a heads-up and `sessionReady` for the call button.
 - After a manual cancellation, Scheduling sends `partnerCancledPractice` to the other
   participant only. Expiring a pending invitation does not send a notification.
-- Confirming an appointment does not start a call. The frontend's Signaling
-  flow starts calls separately. A Scheduling UUID is not automatically a
-  Signaling room ID; appointment-to-call mapping is not implemented.
+- Signaling uses the appointment UUID as the room ID for scheduled calls.
+
 ### Internal call reports
 
 Base URL is `http://scheduling-service:8080/internal/appointments`.
 
-| POST | JSON body |
-|---|---|
-| `/:id/start` | `{"user_a": 1, "user_b": 2, "started_at": "2026-11-20T18:00:01Z"}` |
-| `/:id/complete` | `{"ended_at": "2026-11-20T18:07:01Z"}` |
+Both requests have an empty body. `:id` is the appointment UUID.
 
-Signaling sends `start` when both students join and `complete` when the call ends.
-Scheduling saves the start and calculates the duration on completion.
-Retries use the same timestamps.
+| Request | Result |
+|---|---|
+| `POST /:id/start` | Records `actual_started_at` from the database clock and marks the appointment `started` within the join window. |
+| `POST /:id/complete` | Records `actual_ended_at`, calculates `speaking_seconds` and marks a started appointment `completed`. |
+
+Signaling reports the start when the call invite is accepted and completion when a participant disconnects. Retries preserve the timestamps first recorded by Scheduling.
 
 For an existing `userprofiledb`, apply the [schema upgrade](../UserManagement-Service/database/allow_started_appointment_times.sql) before deploying Scheduling.
 
