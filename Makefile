@@ -17,6 +17,7 @@ help:
 	@echo "  make ps-all  - List all containers"
 	@echo "  make clean   - Stop and remove containers"
 	@echo "  make fclean  - Stop, remove containers and volumes"
+	@echo "  make re      - Stop, remove, build and start containers"
 
 build:
 	$(DOCKER_COMPOSE) build
