@@ -6,7 +6,6 @@ import LanguageSelect from "./../../components/LanguageSelect";
 import LevelCard from "./../../components/LevelCard";
 import { LEVELS } from "./../../utils/LanguageLevelHelpers";
 import useLanguageLevel from "../../hooks/UseLanguageLevel";
-// Change this path to where your legal file really is
 import { LegalModal, type LegalPage } from "../../pages/PrivacyPolicy/PrivacyPolicy";
 
 export default function LanguageLevel() {
@@ -17,8 +16,6 @@ export default function LanguageLevel() {
     isLoading,
     isError,
     refetch,
-    nativeName,
-    targetName,
     nativeLanguage,
     language,
     selected,
@@ -33,8 +30,8 @@ export default function LanguageLevel() {
   } = useLanguageLevel();
 
   const openLegal = (page: LegalPage) => (e: MouseEvent) => {
-    e.preventDefault();  // do not navigate to the page
-    e.stopPropagation(); // do not toggle the checkbox inside the label
+    e.preventDefault(); 
+    e.stopPropagation();
     setLegalPage(page);
   };
 
@@ -74,7 +71,6 @@ export default function LanguageLevel() {
               options={languages}
               isLoading={isLoading}
               value={nativeLanguage}
-              exclude={targetName}
               onChange={(option) => setNativeName(option?.language ?? "")}
             />
           </div>
@@ -87,7 +83,6 @@ export default function LanguageLevel() {
               options={languages}
               isLoading={isLoading}
               value={language}
-              exclude={nativeName}
               onChange={(option) => setTargetName(option?.language ?? "")}
             />
           </div>

@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Zap } from "lucide-react";
 import Navbar from "../../components/Navbar/LoginNavbar";
-import WeeklyActivityChart from "../../components/Register/WeeklyActivityChart";
 import AlertMessage from "../../components/Register/AlertMessage";
 import { useRegisterActions } from "../../hooks/useRegisterAction";
 import GoogleLoginButton from "../../services/Googleloginbutton";
@@ -36,7 +35,7 @@ function Register() {
           <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
             <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-indigo-50 border border-indigo-100 rounded-full text-xs font-bold text-indigo-700 shadow-sm">
               <Zap size={12} className="fill-indigo-600 text-indigo-600" />
-              <span>15-Min Structured Exchange</span>
+              <span>7-Min Structured Exchange</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
@@ -48,28 +47,7 @@ function Register() {
               Connect instantly with a fluent peer. Split your 7-minute session equally to
               practice natural conversation, build vocabulary, and gain fluency.
             </p>
-
-            {/* weekly activity graph */}
-           <div className="pt-2 max-w-md mx-auto lg:mx-0 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xl shadow-slate-100/80">
-              <div className="flex items-center justify-between mb-3 text-xs">
-                <span className="font-bold text-slate-800">Weekly Practice Activity</span>
-                <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">
-                  +24% vs last week
-                </span>
-              </div>
-
-              <div className="h-24 w-full relative pt-2">
-                <WeeklyActivityChart />
-                <div className="flex justify-between text-[10px] text-slate-400 font-semibold pt-2 border-t border-slate-100">
-                  <span>Mon</span>
-                  <span>Wed</span>
-                  <span>Fri</span>
-                  <span>Sun</span>
-                </div>
-              </div>
-            </div>
           </div> 
-          {/* </div> */}
           {/* right column: auth card */}
           <div className="lg:col-span-6 flex justify-center">
             <div className="max-w-md w-full bg-white border border-slate-200/80 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-slate-200/60 relative">
