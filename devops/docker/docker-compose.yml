@@ -8,7 +8,7 @@ services:
       dockerfile: Dockerfile
       additional_contexts:
         nginx: ../nginx
-    container_name: nginx
+    container_name: ft_nginx
     image: ft_transcendence_nginx
     ports:
       - "8080:443"
