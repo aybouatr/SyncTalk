@@ -26,7 +26,7 @@ whether the target language is predominant. Occasional words in another language
 are allowed.
 
 Silence, noise, unintelligible audio, and speech mainly in another language return
-HTTP `502` with a JSON `detail` before streaming starts. Rejected audio is not saved.
+HTTP `422` with a JSON `detail` before streaming starts. Rejected audio is not saved.
 Valid audio uses two Gemini requests: the preflight, then the feedback stream.
 
 The feedback request also receives the target language. Its prompt limits assessment
@@ -65,11 +65,16 @@ HTTP status.
 
 | Failure before streaming | Response |
 | --- | --- |
-| Missing API key | HTTP `503` with JSON `detail` |
+| Missing API key | HTTP `424` with JSON `detail` |
 | Missing audio or target language | HTTP `422` with JSON `detail` |
 | Rate limit exceeded | HTTP `429` with JSON `detail` and `Retry-After` |
-| Audio rejected by preflight | HTTP `502` with an explanation in JSON `detail` |
-| Gemini API error or invalid structured preflight result | HTTP `502` with the generic AI service message |
+| Audio rejected by preflight | HTTP `422` with an explanation in JSON `detail` |
+| Gemini API error or invalid structured preflight result | HTTP `424` with the generic AI service message |
+
+The API uses `424 Failed Dependency` for handled AI dependency failures and `422`
+for rejected audio. These responses retain the JSON `detail` consumed by the frontend.
+Using 4xx statuses does not suppress browser network errors or frontend console logs.
+Unexpected unhandled exceptions and gateway failures can still produce 5xx responses.
 
 ## Files
 

@@ -29,7 +29,7 @@ def create_feedback_stream(
     with audio.file:
         audio_bytes = audio.file.read()
     if not (settings.gemini_api_key or "").strip():
-        raise HTTPException(status_code=503, detail=AI_SERVICE_UNAVAILABLE_MESSAGE)
+        raise HTTPException(status_code=424, detail=AI_SERVICE_UNAVAILABLE_MESSAGE)
 
     user_id = request.headers["X-Auth-User-Id"]
     target_language = request.headers.get("X-Target-Language", "").strip()

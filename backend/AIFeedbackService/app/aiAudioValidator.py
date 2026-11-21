@@ -46,15 +46,15 @@ def validate_audio(
         if not isinstance(result, AudioValidationResult):
             result = AudioValidationResult.model_validate_json(response.text)
     except (errors.APIError, ValidationError) as exc:
-        raise HTTPException(status_code=502, detail=AI_SERVICE_UNAVAILABLE_MESSAGE) from exc
+        raise HTTPException(status_code=424, detail=AI_SERVICE_UNAVAILABLE_MESSAGE) from exc
 
     if not result.has_intelligible_speech:
         raise HTTPException(
-            status_code=502,
+            status_code=422,
             detail="No intelligible human speech was detected. ",
         )
     if not result.target_language_predominant:
         raise HTTPException(
-            status_code=502,
+            status_code=422,
             detail=f"Please speak mainly in {target_language}. The target language was not predominant.",
         )
