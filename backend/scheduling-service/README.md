@@ -265,8 +265,20 @@ five-minute grace period.
 - Confirming an appointment does not start a call. The frontend's Signaling
   flow starts calls separately. A Scheduling UUID is not automatically a
   Signaling room ID; appointment-to-call mapping is not implemented.
-- `/internal/appointments/:id/complete` is for trusted backend call reports,
-  not browser requests. Never put `SCHEDULING_INTERNAL_TOKEN` in frontend code.
+### Internal call reports
+
+Base URL is `http://scheduling-service:8080/internal/appointments`.
+
+| POST | JSON body |
+|---|---|
+| `/:id/start` | `{"user_a": 1, "user_b": 2, "started_at": "2026-11-20T18:00:01Z"}` |
+| `/:id/complete` | `{"ended_at": "2026-11-20T18:07:01Z"}` |
+
+Signaling sends `start` when both students join and `complete` when the call ends.
+Scheduling saves the start and calculates the duration on completion.
+Retries use the same timestamps.
+
+For an existing `userprofiledb`, apply the [schema upgrade](../UserManagement-Service/database/allow_started_appointment_times.sql) before deploying Scheduling.
 
 ## Errors
 
