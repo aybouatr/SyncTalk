@@ -145,7 +145,7 @@ function PronunciationCard({pronunciation} : PronunciationCardProps) {
     const theme = getScoreTheme(pronunciation.score);
 
     return (
-        <div className={`rounded-2xl border bg-gradient-to-br via-white to-white p-5 shadow-sm ${theme.card}`}>
+        <div className={`max-h-[32rem] overflow-y-auto rounded-2xl border bg-gradient-to-br via-white to-white p-5 shadow-sm ${theme.card}`}>
             <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                     <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${theme.iconBg}`}>
@@ -171,7 +171,7 @@ function PronunciationCard({pronunciation} : PronunciationCardProps) {
             {pronunciation.issues.length > 0 && (
                 <div className="mt-4 rounded-xl border border-slate-100 bg-white/80 p-4">
                     <p className="text-sm font-semibold text-[#141c3a]">Words to practice</p>
-                    <ul className="mt-2 max-h-72 divide-y divide-slate-100 overflow-y-auto pr-1">
+                    <ul className="mt-2 divide-y divide-slate-100">
                         {pronunciation.issues.map((item) => (
                             <li key={item.word}>
                                 <button
@@ -202,7 +202,7 @@ function GrammerCard({grammar}: GrammerCardProps) {
     const theme = getScoreTheme(grammar.score);
 
     return (
-        <div className={`rounded-2xl border bg-gradient-to-br via-white to-white p-5 shadow-sm ${theme.card}`}>
+        <div className={`max-h-[32rem] overflow-y-auto rounded-2xl border bg-gradient-to-br via-white to-white p-5 shadow-sm ${theme.card}`}>
             <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                     <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${theme.iconBg}`}>
@@ -231,7 +231,7 @@ function GrammerCard({grammar}: GrammerCardProps) {
             {grammar.issues.length > 0 && (
                 <div className="mt-4 rounded-xl border border-slate-100 bg-white/80 p-4">
                     <p className="text-sm font-semibold text-[#141c3a]">Corrections to remember</p>
-                    <ul className="mt-2 max-h-72 divide-y divide-slate-100 overflow-y-auto pr-1">
+                    <ul className="mt-2 divide-y divide-slate-100">
                         {grammar.issues.map((item) => (
                             <li key={item.original}>
                                 <button
