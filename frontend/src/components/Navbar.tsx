@@ -118,7 +118,6 @@ export default function Navbar() {
     try {
       await fetchWithRefresh(`/api/notifications/${id}/read`, { method: 'PATCH' })
     } catch (err) {
-      console.error('Failed to mark notification as read', err)
     }
   }
 
@@ -129,7 +128,6 @@ export default function Navbar() {
       const roomId = await acceptCallNotification(Number(incomingCall.callerId), Number(incomingCall.user_id), incomingCall.roomId)
       setDirectCall({ roomId, partnerId: incomingCall.callerId!, isInitiator: false })
     } catch (err) {
-      console.error('Failed to accept call', err)
     } finally {
       setIncomingCall(null)
     }
@@ -141,7 +139,6 @@ export default function Navbar() {
     try {
       await declineCallNotification(Number(incomingCall.callerId), Number(incomingCall.user_id))
     } catch (err) {
-      console.error('Failed to decline call', err)
     } finally {
       setIncomingCall(null)
     }

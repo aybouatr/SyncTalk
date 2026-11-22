@@ -1,7 +1,5 @@
 import type { LastAiFeedback } from './last-AI-Feedback.API'
 import { fetchWithRefresh } from './fetchWithRefresh'
-import { fetchUser } from './student.Api'
-
 
 export function extractTranscript(partialJson: string): string | null {
     const match = partialJson.match(/"transcript"\s*:\s*"((?:[^"\\]|\\.)*)/)
@@ -15,6 +13,7 @@ export function extractTranscript(partialJson: string): string | null {
 
 export async function uploadAudio(
     audioBlob: Blob,
+    targetLanguage: string,
     onDelta?: (partialJson: string) => void,
 ): Promise<LastAiFeedback> {
     const mimeType = audioBlob.type.split(';')[0]
@@ -22,17 +21,14 @@ export async function uploadAudio(
     const formData = new FormData()
     formData.append('audio', audioBlob.slice(0, audioBlob.size, mimeType), filename)
 
-    const user = await fetchUser()
-
     const response = await fetchWithRefresh('/api/v1/ai-feedback/stream', {
         method: 'POST',
-        headers: { 'X-Target-Language': user.targetLanguage },
+        headers: { 'X-Target-Language': targetLanguage },
         body: formData,
     })
 
     if (!response.ok) {
         const error = await response.json().catch(() => null)
-        console.error('Audio upload failed:', response.status, error);
         throw new Error(
             typeof error?.detail === 'string' ? error.detail : `Audio upload failed: ${response.status}`
         )

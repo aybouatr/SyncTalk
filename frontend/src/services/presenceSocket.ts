@@ -66,7 +66,6 @@ const handleSocketMessage = (event: MessageEvent) => {
   try {
     msg = JSON.parse(event.data);
   } catch (err) {
-    console.error('Failed to parse WebSocket message as JSON:', err);
     return;
   }
 
@@ -76,7 +75,6 @@ const handleSocketMessage = (event: MessageEvent) => {
     try {
       l(msg);
     } catch (listenerErr) {
-      console.error('Error in notification listener:', listenerErr);
     }
   });
 };
@@ -89,13 +87,11 @@ const createConnectionPromise = (socket: WebSocket): Promise<void> => {
     };
 
     socket.onerror = () => {
-      console.error('Presence WebSocket error');
       connectionPromise = null;
       reject(new Error('Presence WebSocket connection failed'));
     };
 
-    socket.onclose = (event) => {
-      console.warn('Presence WebSocket closed:', event.code, event.reason);
+    socket.onclose = () => {
       if (connectionPromise) {
         connectionPromise = null;
         reject(new Error('Presence WebSocket closed before connecting'));

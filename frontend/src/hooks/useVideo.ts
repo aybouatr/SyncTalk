@@ -8,6 +8,8 @@ import {
     stopRecordingLocalStream,
 } from '../services/webRtc-exchange'
 import { uploadAudio, extractTranscript } from '../services/audioUpload'
+import { fetchUser } from '../services/student.Api'
+import { STALE_TIME } from '../utils/Stale-Time'
 import type { CallEndReason } from '../types/webRtcTypes'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import { queryClient } from '../App'
@@ -80,7 +82,6 @@ async function openCamera(): Promise<MediaStream | null> {
     try {
         return await navigator.mediaDevices.getUserMedia({ audio: true, video: true })
     } catch (error) {
-        console.error('Could not open the camera and microphone:', error)
         return null
     }
 }
@@ -91,8 +92,14 @@ async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
         const blob = await stopRecordingLocalStream()
         if (!blob || blob.size === 0) throw new Error('No audio recorded')
 
+        const user = await queryClient.fetchQuery({
+            queryKey: ['userProfile'],
+            queryFn: fetchUser,
+            staleTime: STALE_TIME,
+        })
+
         let opened = false
-        const aiFeedback = await uploadAudio(blob, (partialJson) => {
+        const aiFeedback = await uploadAudio(blob, user.targetLanguage, (partialJson) => {
             const transcript = extractTranscript(partialJson)
             if (transcript === null) return
             queryClient.setQueryData(['aiFeedbackStream'], transcript)
@@ -117,7 +124,6 @@ async function stopRecordingAndUploadAudio(ui: CallContext['ui']) {
         )
         ui.onWaitingChange(false)
         ui.openFeedback()
-        console.error('AI feedback failed:', error)
     }
 }
 
@@ -186,7 +192,6 @@ async function findPartner(ctx: CallContext, matchRequest: MatchRequestDTO) {
     try {
         await FindMatchedPartnerToPractice(matchRequest)
     } catch (error) {
-        console.error('Could not find a partner:', error)
         finishCall(ctx, 'Could not find a partner. Please try again.', false)
     }
 }

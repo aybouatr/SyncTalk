@@ -247,9 +247,7 @@ function CancelSessionButton({ sessionId }: { sessionId: string }) {
                 queryClient.invalidateQueries({ queryKey: ['session'] });
                 queryClient.invalidateQueries({ queryKey: ['sessionStats'] });
             })
-            .catch((error) => {
-                console.error('Error cancelling session:', error);
-            });
+            .catch(() => {});
     };
 
     return (
@@ -313,9 +311,7 @@ function SessionActions({ status , session }: { status: string; session: session
     const handleCancelCall = () => {
         setIsCalling(false);
         if (!requester) return;
-        cancelCallInvite(requester.id, partnerId).catch((error) => {
-            console.error('Failed to cancel call:', error);
-        });
+        cancelCallInvite(requester.id, partnerId).catch(() => {});
     };
 
     const handleStartCall = async () => {
@@ -324,7 +320,6 @@ function SessionActions({ status , session }: { status: string; session: session
         try {
             await invitePartnerToCall(partnerId, requester.id, session.id);
         } catch (error) {
-            console.error('Failed to send invite:', error);
             setIsCalling(false);
             setCallFailed(true);
         }
@@ -387,9 +382,7 @@ function SessionActions({ status , session }: { status: string; session: session
                         .then(() => {
                             refreshSessions();
                         })
-                        .catch((error) => {
-                            console.error('Error accepting session:', error);
-                        });
+                        .catch(() => {});
                     }}
                     disabled={session.user_a === requester.id}
                 >
@@ -402,9 +395,7 @@ function SessionActions({ status , session }: { status: string; session: session
                         .then(() => {
                             refreshSessions();
                         })
-                        .catch((error) => {
-                            console.error('Error declining session:', error);
-                        });
+                        .catch(() => {});
                     }}
                     disabled={session.user_a === requester.id}
                 >

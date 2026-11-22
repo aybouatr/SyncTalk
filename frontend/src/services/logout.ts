@@ -14,7 +14,6 @@ export const logout = async () => {
       }),
     });
   } catch (e) {
-    console.error("Logout request failed:", e);
   } finally {
     clearTokens();
     queryClient.clear();

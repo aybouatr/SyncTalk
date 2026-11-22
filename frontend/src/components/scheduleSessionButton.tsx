@@ -30,7 +30,7 @@ export function ScheduleSessionButton({ partner, Icon, children}: { partner: par
                                 queryClient.invalidateQueries({ queryKey: ['session'] })
                                 queryClient.invalidateQueries({ queryKey: ['sessionStats'] })
                             })
-                            .catch((error) => console.error('Failed to create session:', error))
+                            .catch(() => {})
                         setSchedulePartner(null)
                     }}
 

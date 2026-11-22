@@ -94,7 +94,7 @@ function FindPartnerButton({user}: {user: userDTO}) {
             queryClient.invalidateQueries({ queryKey: ['partners', 1], exact: true })
             queryClient.invalidateQueries({ queryKey: ['recentPartners', 3], exact: true })
         })
-        .catch((error) => console.error('Error adding match interaction:', error))
+        .catch(() => {})
         .finally(() => setPartnerId(null))
 
     }, [isAifeedbackOpen, user, partnerId])

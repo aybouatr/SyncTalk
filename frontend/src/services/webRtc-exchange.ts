@@ -23,7 +23,6 @@ export function setLocalMediaStream(stream: MediaStream | null) {
 
 export function startRecordingLocalStream(stream: MediaStream | null) {
     if (!stream) {
-        console.warn("No local stream to record");
         return;
     }
     const audioStream = new MediaStream(stream?.getAudioTracks());
@@ -96,8 +95,7 @@ function getIceServers(): RTCIceServer[] {
     }];
 }
 
-function failCall(error: unknown) {
-    console.error("WebRTC call failed:", error);
+function failCall(_error: unknown) {
     endCall("error");
     disconnectSignaling();
 }
@@ -202,7 +200,6 @@ export async function startDirectCall(roomIdToJoin: string, partnerId: number, i
         }, true);
 
     } catch (error) {
-        console.error("Failed to start direct call signaling:", error);
         failCall(error);
     }
 }

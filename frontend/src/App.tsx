@@ -37,7 +37,6 @@ export default function App() {
         try {
           await connectToPresenceServer();
         } catch (error) {
-          console.error("Failed to connect to presence server:", error);
         }
       };
 
