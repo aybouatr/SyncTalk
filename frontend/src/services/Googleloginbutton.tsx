@@ -78,7 +78,7 @@ export default function GoogleLoginButton() {
     if (!gsiInitialized) {
       google.accounts.id.initialize({
         client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-        use_fedcm_for_button: true,
+        // use_fedcm_for_button: true,
         callback: (r: GoogleCredentialResponse) => handlerRef.current(r),
       });
       gsiInitialized = true;
