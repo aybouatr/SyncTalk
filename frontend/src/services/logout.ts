@@ -5,7 +5,7 @@ export const logout = async () => {
   const data = getStoredSession();
 
   try {
-    await fetch("/api/logout", {
+    await fetch("/api/auth/logout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

@@ -1,5 +1,4 @@
 import type { RegisterData } from "../types/register";
-import type { AuthTokens } from "../types/auth";
 
 const REGISTER_URL = "/api/auth/RegisterWithGoogle";
 
@@ -19,7 +18,7 @@ function capitalize(text: string): string {
   return text ? text.charAt(0).toUpperCase() + text.slice(1).toLowerCase() : text;
 }
 
-export async function registerWithGoogle(data: RegisterData): Promise<AuthTokens | null> {
+export async function registerWithGoogle(data: RegisterData): Promise<void> {
   if (data.authProvider !== "google" || !data.googleIdToken) {
     throw new Error("Your Google session is missing. Please sign up with Google again.");
   }
@@ -53,11 +52,6 @@ export async function registerWithGoogle(data: RegisterData): Promise<AuthTokens
     throw new Error(`Server error ${res.status}`);
   }
 
-  const text = await res.text();
-  if (!text) return null;
-  try {
-    return JSON.parse(text) as AuthTokens;
-  } catch {
-    return null;
-  }
+  // The server answers { id, profileId } with no tokens. The caller sends the
+  // user to /login, where they sign in with Google.
 }

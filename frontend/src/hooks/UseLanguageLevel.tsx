@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "./useRegisterData";
 import { registerUser } from "../services/registerService";
 import { registerWithGoogle } from "../services/Registerwithgoogle";
-import { setTokens } from "../services/authStorage";
 import type { AlertState } from "../types/auth";
 import useLanguages from "../services/languages.API";
 import { LEVELS } from "../utils/LanguageLevelHelpers";
@@ -57,13 +56,7 @@ export default function useLanguageLevel() {
       };
 
       if (data.authProvider === "google") {
-        const tokens = await registerWithGoogle(registrationData);
-        if (tokens) {
-          setTokens(tokens, data.email);
-          reset();
-          navigate("/login", { replace: true });
-          return;
-        }
+        await registerWithGoogle(registrationData);
       } else {
         await registerUser(registrationData);
       }
