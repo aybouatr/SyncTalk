@@ -44,7 +44,6 @@ clean:
 	@$(DOCKER_COMPOSE) rm -f
 
 fclean:clean
-	@$(DOCKER_COMPOSE) down -v
 	@$(DOCKER_COMPOSE) down -v --rmi all
 
 re: clean down build  up
