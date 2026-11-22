@@ -75,7 +75,6 @@ def validate_audio(
                     types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
                 ],
                 config=types.GenerateContentConfig(
-                    temperature=0,
                     response_mime_type="application/json",
                     response_schema=AudioValidationResult,
                 ),

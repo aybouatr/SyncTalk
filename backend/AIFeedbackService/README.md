@@ -98,8 +98,15 @@ Unexpected unhandled exceptions and gateway failures can still produce 5xx respo
 ## Configuration and deployment
 
 Set `GEMINI_API_KEY` in the service's `.env`. `GEMINI_MODEL` defaults to
-`gemini-2.5-flash`; `USER_MANAGEMENT_URL` defaults to
-`http://user-profile-service:8080`. Restart the service after changing settings.
+`gemini-3.1-pro-preview` for both audio validation and streamed feedback;
+`USER_MANAGEMENT_URL` defaults to `http://user-profile-service:8080`.
+The Pro preview model supports audio input and structured JSON output and requires
+paid Gemini API access. See the [model documentation](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview)
+and [pricing](https://ai.google.dev/gemini-api/docs/pricing/).
+Validation uses the model's default temperature. Model selection alone does not
+guarantee better speech assessments or resolve the gateway's 120-second timeout.
+Recreate the service after changing its environment configuration; existing `.env`
+files override the default model in code.
 
 From the repository root, rebuild the service and gateway to apply code and
 Nginx configuration changes:
