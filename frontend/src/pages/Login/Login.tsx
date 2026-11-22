@@ -1,7 +1,7 @@
 import { Eye, EyeOff, Zap } from "lucide-react";
 import Navbar from "../../components/Navbar/LoginNavbar";
 import AlertMessage from "../../components/Register/AlertMessage";
-import GoogleLoginButton from "../../services/Googleloginbutton";
+import GoogleLoginButton from "../../components/GoogleLoginButton";
 import { useLoginActions } from "../../hooks/useLoginActions";
 import { useNavigate } from "react-router-dom";
 

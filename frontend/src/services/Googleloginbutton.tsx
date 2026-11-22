@@ -3,170 +3,99 @@ import { useNavigate } from "react-router-dom";
 import AlertMessage from "../components/Register/AlertMessage";
 import type { AlertState, AuthTokens } from "../types/auth";
 import { setTokens } from "./authStorage";
-import { checkEmail } from "../services/check-email";
+import { checkEmail } from "./check-email";
 import { useRegisterData } from "../hooks/useRegisterData";
+import {readGoogleProfile ,readGoogleCallback } from "../types/googleAuth";
 
-type GoogleCredentialResponse = { credential?: string };
-
-declare const google: {
-  accounts: {
-    id: {
-      initialize: (config: object) => void;
-      renderButton: (parent: HTMLElement, options: object) => void;
-    };
-  };
-};
-
-let gsiInitialized = false;
-
-type GoogleProfile = { email?: string; given_name?: string; family_name?: string };
-
+const CALLBACK_ROUTE = "/auth/google/callback";
 const LOGIN_URL = "/api/auth/LoginWithGoogle";
-const HOME_ROUTE = "/";
-const NEXT_ROUTE = "/completeprofile";
 
-
-function readGoogleProfile(idToken: string): GoogleProfile | null {
-  try {
-    const payload = idToken.split(".")[1];
-    const binary = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes)) as GoogleProfile;
-  } catch {
-    return null;
-  }
-}
 
 type GoogleLoginResult = AuthTokens & {
-  isNewUser?: boolean;
   requiresAccountLink?: boolean;
   email?: string;
 };
 
-export default function GoogleLoginButton() {
+export function GoogleRedirectCatcher() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash.includes("id_token=") || hash.includes("error=")) {
+      navigate(CALLBACK_ROUTE + hash, { replace: true });
+    }
+  }, [navigate]);
+
+  return null;
+}
+
+export function GoogleCallback() {
   const navigate = useNavigate();
   const { updateData } = useRegisterData();
-  const [notice, setNotice] = useState<AlertState>(null);
-  const busy = notice?.kind === "loading";
-
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(320);
-
+  const [notice, setNotice] = useState<AlertState>({ kind: "loading", text: "Signing you in..." });
+  const started = useRef(false); 
   useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el) return;
+    if (started.current) return;
+    started.current = true;
 
-    const update = () =>
-      setWidth(Math.min(400, Math.max(200, Math.floor(el.clientWidth))));
+    (async () => {
+      try {
+        const credential = readGoogleCallback();
+        const profile = readGoogleProfile(credential);
+        if (!profile?.email) throw new Error("We could not read your Google account. Please try again.");
+        const email = profile.email.toLowerCase();
 
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+        if (!(await checkEmail(email))) {
+          updateData({
+            email,
+            password: "",
+            firstName: profile.given_name ?? "",
+            lastName: profile.family_name ?? "",
+            authProvider: "google",
+            googleIdToken: credential,
+          });
+          navigate("/completeprofile", { replace: true });
+          return;
+        }
 
-  const buttonRef = useRef<HTMLDivElement>(null);
-  const handlerRef = useRef<(response: GoogleCredentialResponse) => void>(() => {});
-
-  useEffect(() => {
-    handlerRef.current = handleSuccess;
-  });
-
-  useEffect(() => {
-    if (!buttonRef.current) return;
-
-    if (!gsiInitialized) {
-      google.accounts.id.initialize({
-        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-        // use_fedcm_for_button: true,
-        callback: (r: GoogleCredentialResponse) => handlerRef.current(r),
-      });
-      gsiInitialized = true;
-    }
-
-    buttonRef.current.innerHTML = "";
-    google.accounts.id.renderButton(buttonRef.current, {
-      text: "signin_with",
-      theme: "outline",
-      size: "large",
-      shape: "rectangular",
-      logo_alignment: "center",
-      width,
-    });
-  }, [width]);
-
-  async function handleSuccess(response: GoogleCredentialResponse) {
-    const credential = response.credential;
-    if (!credential) {
-      setNotice({ kind: "warning", text: "Google did not send a login token. Please try again." });
-      return;
-    }
-
-    setNotice({ kind: "loading", text: "Signing you in..." });
-
-    try {
-      const profile = readGoogleProfile(credential);
-      if (!profile?.email) {
-        throw new Error("We could not read your Google account. Please try again.");
-      }
-      const email = profile.email.toLowerCase();
-
-      const exists = await checkEmail(email);
-
-      if (!exists) {
-        updateData({
-          email,
-          password: "",
-          firstName: profile.given_name ?? "",
-          lastName: profile.family_name ?? "",
-          authProvider: "google",
-          googleIdToken: credential,
+        const res = await fetch(LOGIN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: credential }),
         });
-        setNotice(null);
-        navigate(NEXT_ROUTE);
-        return;
-      }
+        if (!res.ok) {
+          throw new Error(
+            res.status === 401 || res.status === 404
+              ? "We could not log you in with this Google account."
+              : `Server error ${res.status}`
+          );
+        }
 
-      const res = await fetch(LOGIN_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: credential }),
-      });
+        const result: GoogleLoginResult = await res.json();
+        if (result.requiresAccountLink) {
+          throw new Error("This email already has an account. Log in with your password first, then link Google.");
+        }
+        if (!result.accessToken || !result.refreshToken) throw new Error("Login failed. Please try again.");
 
-      if (!res.ok) {
-        throw new Error(
-          res.status === 401 || res.status === 404
-            ? "We could not log you in with this Google account."
-            : `Server error ${res.status}`
-        );
+        setTokens(result, result.email ?? email);
+        navigate("/", { replace: true });
+      } catch (err) {
+        setNotice({
+          kind: "warning",
+          text: err instanceof Error ? err.message : "Something went wrong. Please try again.",
+        });
       }
-
-      const result: GoogleLoginResult = await res.json();
-      if (result.requiresAccountLink) {
-        throw new Error("This email already has an account. Log in with your password first, then link Google.");
-      }
-      if (!result.accessToken || !result.refreshToken) {
-        throw new Error("Login failed. Please try again.");
-      }
-
-      setTokens(result, result.email ?? email);
-      setNotice({ kind: "success", text: "Welcome back!" });
-      navigate(HOME_ROUTE);
-    } catch (err) {
-      setNotice({
-        kind: "warning",
-        text: err instanceof Error ? err.message : "Something went wrong. Please try again.",
-      });
-    }
-  }
+    })();
+  }, [navigate, updateData]);
 
   return (
-    <div ref={wrapperRef} className="space-y-2">
-      <div className={`flex justify-center transition ${busy ? "pointer-events-none opacity-60" : ""}`}>
-        <div ref={buttonRef} />
-      </div>
-
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
       <AlertMessage notice={notice} />
+      {notice?.kind === "warning" && (
+        <button onClick={() => navigate("/login")} className="text-xs font-bold text-indigo-600 underline">
+          Back to login
+        </button>
+      )}
     </div>
   );
 }

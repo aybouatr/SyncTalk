@@ -3,7 +3,7 @@ import { Eye, EyeOff, Zap } from "lucide-react";
 import Navbar from "../../components/Navbar/LoginNavbar";
 import AlertMessage from "../../components/Register/AlertMessage";
 import { useRegisterActions } from "../../hooks/useRegisterAction";
-import GoogleLoginButton from "../../services/Googleloginbutton";
+import GoogleLoginButton from "../../components/GoogleLoginButton";
 
 const labelClass = "block text-xs font-semibold text-slate-700 mb-1.5";
 const inputClass =
