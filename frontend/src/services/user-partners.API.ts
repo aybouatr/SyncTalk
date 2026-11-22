@@ -119,7 +119,8 @@ export async function addNewPartner(partnerId: number): Promise<string> {
     return response.text()
 }
 const fetchPartnersByName = async (name: string): Promise<partnerDTO[]> => {
-	const res = await fetchWithRefresh(`/api/GetPartnerByName?name=${name}`, {
+	const params = new URLSearchParams({ name });
+	const res = await fetchWithRefresh(`/api/GetPartnerByName?${params.toString()}`, {
 		method: 'GET',
 	});
 

@@ -8,13 +8,11 @@ using System.Security.Claims;
 
 namespace StudentProfileService.Api.Controllers;
 
-// [Authorize]
 [Route("api/[controller]")]
 [ApiController]
 public class StudentController : ControllerBase
 {
 
-    // [Authorize(Roles = "Student")]
     [HttpGet("GetStudentById")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -42,7 +40,6 @@ public class StudentController : ControllerBase
     }
 
 
-    // [Authorize(Roles = "Student")]
     [HttpGet("me")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -137,7 +134,6 @@ public class StudentController : ControllerBase
 
     }
 
-    // [Authorize(Roles = "Student")]
     [HttpPut("UpdateStudent")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

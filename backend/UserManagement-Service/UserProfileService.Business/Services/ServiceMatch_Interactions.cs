@@ -248,9 +248,14 @@ namespace BusinessLogicLayer
                         continue;
                     }
 
-                    bool firstMatches = matchedStudent.FirstName?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ?? false;
-                    bool lastMatches = matchedStudent.LastName?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ?? false;
-                    if (!firstMatches && !lastMatches)
+                    string firstName = matchedStudent.FirstName?.Trim() ?? string.Empty;
+                    string lastName = matchedStudent.LastName?.Trim() ?? string.Empty;
+                    string fullName = $"{firstName} {lastName}".Trim();
+
+                    bool firstMatches = firstName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+                    bool lastMatches = lastName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+                    bool fullNameMatches = fullName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+                    if (!firstMatches && !lastMatches && !fullNameMatches)
                     {
                         continue;
                     }
