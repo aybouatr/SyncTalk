@@ -15,7 +15,7 @@ interface LastAiFeedbackProps {
 
 interface NextFocusCardProps {
     lastAiFeedback : LastAiFeedback;
-    user? : userDTO;
+    user : userDTO;
 }
 
 interface FocusSuggestion {
@@ -171,7 +171,7 @@ function PronunciationCard({pronunciation} : PronunciationCardProps) {
             {pronunciation.issues.length > 0 && (
                 <div className="mt-4 rounded-xl border border-slate-100 bg-white/80 p-4">
                     <p className="text-sm font-semibold text-[#141c3a]">Words to practice</p>
-                    <ul className="mt-2 divide-y divide-slate-100">
+                    <ul className="mt-2 max-h-72 divide-y divide-slate-100 overflow-y-auto pr-1">
                         {pronunciation.issues.map((item) => (
                             <li key={item.word}>
                                 <button
@@ -231,7 +231,7 @@ function GrammerCard({grammar}: GrammerCardProps) {
             {grammar.issues.length > 0 && (
                 <div className="mt-4 rounded-xl border border-slate-100 bg-white/80 p-4">
                     <p className="text-sm font-semibold text-[#141c3a]">Corrections to remember</p>
-                    <ul className="mt-2 divide-y divide-slate-100">
+                    <ul className="mt-2 max-h-72 divide-y divide-slate-100 overflow-y-auto pr-1">
                         {grammar.issues.map((item) => (
                             <li key={item.original}>
                                 <button
@@ -371,6 +371,8 @@ function getFocusSuggestions({grammar, pronunciation} : LastAiFeedback) : FocusS
 function NextFocusCard({lastAiFeedback, user} : NextFocusCardProps) {
 
     const suggestions = getFocusSuggestions(lastAiFeedback);
+    const totalHours = Math.floor(user.numberofhours / 60);
+    const totalMinutes = Math.floor(user.numberofhours % 60);
 
     return (
         <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
@@ -419,7 +421,7 @@ function NextFocusCard({lastAiFeedback, user} : NextFocusCardProps) {
                         <p className="text-sm font-semibold text-[#141c3a]">Keep the momentum!</p>
                         <p className="mt-1 text-sm leading-relaxed text-slate-600">
                             You&rsquo;ve had <span className="font-semibold text-[#141c3a]">{user.numberofcallsIntiracte} conversations</span> and{" "}
-                            <span className="font-semibold text-[#141c3a]">{user.numberofhours}h</span> of speaking time.
+                            <span className="font-semibold text-[#141c3a]">{totalHours}h {totalMinutes}m</span> of speaking time.
                             Keep practicing to see even more progress.
                         </p>
                     </div>

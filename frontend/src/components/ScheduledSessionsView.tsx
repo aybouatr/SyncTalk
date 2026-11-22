@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, CalendarX, CircleX, CalendarPlus, Check, ChevronRight, CircleCheck, Clock, Ellipsis, Plus, RotateCcw, Search, UserRound, Video, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, CalendarDays, CalendarX, CircleX, CalendarPlus, Check, ChevronRight, CircleCheck, Clock, Plus, RotateCcw, Search, UserRound, Video, X, type LucideIcon } from "lucide-react";
 import useLanguages from "../services/languages.API";
 import { getLanguageFlags } from "../utils/language-flages";
 import type { LanguagesDTO } from "../types/languagesDTO";
@@ -454,10 +454,6 @@ function SessionRow({ session, languages }: { session: sessionsDTO; languages: L
             </div>
 
             <SessionStatusBadge status={session.status} />
-
-            <button type="button" aria-label="More options" className="hidden h-9 w-9 items-center justify-center rounded-full text-[#2a3470] transition hover:bg-slate-100 md:flex">
-                <Ellipsis className="h-5 w-5" />
-            </button>
 
             <div className="md:justify-self-end">
                 <SessionActions status={session.status} session={session} />
