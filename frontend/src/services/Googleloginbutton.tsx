@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 import { useNavigate } from "react-router-dom";
 import AlertMessage from "../components/Register/AlertMessage";
 import type { AlertState, AuthTokens } from "../types/auth";
@@ -7,11 +6,24 @@ import { setTokens } from "./authStorage";
 import { checkEmail } from "../services/check-email";
 import { useRegisterData } from "../hooks/useRegisterData";
 
+type GoogleCredentialResponse = { credential?: string };
+
+declare const google: {
+  accounts: {
+    id: {
+      initialize: (config: object) => void;
+      renderButton: (parent: HTMLElement, options: object) => void;
+    };
+  };
+};
+
+let gsiInitialized = false;
+
 type GoogleProfile = { email?: string; given_name?: string; family_name?: string };
 
 const LOGIN_URL = "/api/auth/LoginWithGoogle";
 const HOME_ROUTE = "/";
-const NEXT_ROUTE = "/completeprofile"; // same step the Google sign-up button uses
+const NEXT_ROUTE = "/completeprofile";
 
 
 function readGoogleProfile(idToken: string): GoogleProfile | null {
@@ -53,7 +65,37 @@ export default function GoogleLoginButton() {
     return () => observer.disconnect();
   }, []);
 
-  async function handleSuccess(response: CredentialResponse) {
+  const buttonRef = useRef<HTMLDivElement>(null);
+  const handlerRef = useRef<(response: GoogleCredentialResponse) => void>(() => {});
+
+  useEffect(() => {
+    handlerRef.current = handleSuccess;
+  });
+
+  useEffect(() => {
+    if (!buttonRef.current) return;
+
+    if (!gsiInitialized) {
+      google.accounts.id.initialize({
+        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        use_fedcm_for_button: true,
+        callback: (r: GoogleCredentialResponse) => handlerRef.current(r),
+      });
+      gsiInitialized = true;
+    }
+
+    buttonRef.current.innerHTML = "";
+    google.accounts.id.renderButton(buttonRef.current, {
+      text: "signin_with",
+      theme: "outline",
+      size: "large",
+      shape: "rectangular",
+      logo_alignment: "center",
+      width,
+    });
+  }, [width]);
+
+  async function handleSuccess(response: GoogleCredentialResponse) {
     const credential = response.credential;
     if (!credential) {
       setNotice({ kind: "warning", text: "Google did not send a login token. Please try again." });
@@ -74,7 +116,7 @@ export default function GoogleLoginButton() {
       if (!exists) {
         updateData({
           email,
-          password: "", // a Google user has no password
+          password: "",
           firstName: profile.given_name ?? "",
           lastName: profile.family_name ?? "",
           authProvider: "google",
@@ -85,7 +127,6 @@ export default function GoogleLoginButton() {
         return;
       }
 
-      // Existing user: normal Google login
       const res = await fetch(LOGIN_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -122,21 +163,7 @@ export default function GoogleLoginButton() {
   return (
     <div ref={wrapperRef} className="space-y-2">
       <div className={`flex justify-center transition ${busy ? "pointer-events-none opacity-60" : ""}`}>
-        <GoogleLogin
-          onSuccess={handleSuccess}
-          onError={() =>
-            setNotice({
-              kind: "warning",
-              text: "Google sign in was cancelled or failed. Please try again.",
-            })
-          }
-          text="signin_with"
-          theme="outline"
-          size="large"
-          shape="rectangular"
-          logo_alignment="center"
-          width={String(width)}
-        />
+        <div ref={buttonRef} />
       </div>
 
       <AlertMessage notice={notice} />
