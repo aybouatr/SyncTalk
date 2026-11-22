@@ -62,13 +62,13 @@ Use `make logs` to follow service logs and `make down` to stop the app while kee
 
 ## Team information
 
-| 42 login | Role | Responsibility |
+| Team member | Role | Responsibility |
 |---|---|---|
-| sel-jari | Project Manager, Developer | Coordinates service integration and builds matchmaking and scheduling. |
-| eazmir | Developer | Develops the frontend and avatar storage, and handles DevOps with Docker Compose and Nginx. |
-| aybouatr | Developer | Accounts, authentication and student profiles. |
-| oukhiar | Technical Lead, Developer  | WebRTC signaling, recent partners and the dashboard. |
 | ibennaje | Product Owner, Developer | Speech feedback, streaming and the notification inbox. |
+| sel-jari | Project Manager, Developer | Coordinates service integration and builds matchmaking and scheduling. |
+| oukhiar (Oualid) | Technical Lead, Developer | WebRTC signaling, recent partners and the dashboard. |
+| eazmir | Developer | Develops the frontend and avatar storage, and handles DevOps with Docker Compose and Nginx. |
+| aybouatr (Ayoub) | Developer | Accounts, authentication and student profiles. |
 
 
 ## Project management
