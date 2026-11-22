@@ -8,10 +8,7 @@ lt-cred-mech
 user=${TURN_USER}:${TURN_PASSWORD}
 fingerprint
 log-file=stdout
-verbose
 no-cli
-no-tlsv1
-no-tlsv1_1
 
 cert=${TURN_CERT}
 pkey=${TURN_PKEY}

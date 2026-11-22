@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-# export PUBLIC_IP=$(curl -s ifconfig.me)
-
-# envsubst < /etc/coturn/turnserver.conf.template > /etc/coturn/turnserver.conf
-
 : "${TURN_EXTERNAL_IP:?TURN_EXTERNAL_IP is not set}"
 : "${TURN_USER:?TURN_USER is not set}"
 : "${TURN_PASSWORD:?TURN_PASSWORD is not set}"
