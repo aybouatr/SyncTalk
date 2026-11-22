@@ -11,7 +11,7 @@ export interface AppointmentNotification {
         | 'scheduledPracticeAccepted' | 'scheduledPracticeDeclined' | 'partnerCancledPractice';
     start_at: Date;
     duration_minutes: number;
-    partner_id: StudentId;
+    partner_name: string | null;
 }
 
 // Supplied by the authenticated gateway, never accepted directly from browsers.

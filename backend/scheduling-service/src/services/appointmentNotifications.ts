@@ -1,55 +1,64 @@
 import type { UUID } from 'node:crypto';
-import type { AppointmentNotification, SessionDataGet, StudentId } from '../utils/types';
+import type { AppointmentNotification, StudentId } from '../utils/types';
 import { getDueNotifications } from '../db/db';
 
+const appointmentTime = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+    timeZoneName: 'short',
+});
 
 function appointmentMessage(notification: AppointmentNotification) {
-    const startAt = notification.start_at.toISOString();
+    const startAt = appointmentTime.format(notification.start_at);
     const startTime = notification.start_at.getTime();
     const graceEnd = startTime + 5 * 60_000;
     const slotEnd = startTime + notification.duration_minutes * 60_000;
-    const partner = `Student ${notification.partner_id}`;
+    const partner = notification.partner_name ?? 'your partner';
     switch (notification.type) {
         case 'partnerWannaSchedulePractice':
             return {
                 expiresAt: graceEnd,
                 title: 'Practice invitation',
-                description: `${partner} invited you to practise at ${startAt} (UTC).`,
+                description: `You have a practice invitation from ${partner} for ${startAt}.`,
             };
         case 'scheduledPracticeAccepted':
             return {
                 expiresAt: slotEnd,
                 title: 'Practice invitation accepted',
-                description: `${partner} accepted your practice session at ${startAt} (UTC).`,
+                description: `Your practice session for ${startAt} was accepted by ${partner}.`,
             };
         case 'scheduledPracticeDeclined':
             return {
                 expiresAt: slotEnd,
                 title: 'Practice invitation declined',
-                description: `${partner} declined your practice session at ${startAt} (UTC).`,
+                description: `Your practice session for ${startAt} was declined by ${partner}.`,
             };
         case 'partnerCancledPractice':
             return {
                 title: 'Practice session cancelled',
-                description: `Your practice session at ${startAt} (UTC) was cancelled.`,
+                description: `Your practice session for ${startAt} was cancelled by ${partner}.`,
             };
         case 'sessionMissed':
             return {
                 title: 'Practice session missed',
-                description: `Your practice session at ${startAt} (UTC) was marked as missed.`,
+                description: `Your practice session with ${partner} for ${startAt} was marked as missed.`,
             };
         case 'sessionReminder':
             return {
                 expiresAt: startTime,
                 title: 'Practice session reminder',
-                description: `Your practice session with student ${notification.partner_id} starts at ${startAt} (UTC).`,
+                description: `Your practice session with ${partner} starts on ${startAt}.`,
             };
         case 'sessionReady':
             return {
                 expiresAt: graceEnd,
                 title: 'Practice call ready',
-                description: `You can call student ${notification.partner_id} from ${startAt} (UTC).`,
-                enable_at: startAt,
+                description: `Your call with ${partner} is scheduled for ${startAt}.`,
+                enable_at: notification.start_at.toISOString(),
             };
     }
 }
@@ -68,7 +77,6 @@ async function postAppointmentNotifications(url: URL, notifications: Appointment
                     type: notification.type,
                     ...message,
                     created_at: new Date().toISOString(),
-                    callerId: notification.partner_id,
                 }),
                 signal: AbortSignal.timeout(8000),
                 redirect: 'error',
@@ -83,23 +91,9 @@ async function postAppointmentNotifications(url: URL, notifications: Appointment
     }));
 }
 
-export async function sendAppointmentNotifications(sessionId?: UUID): Promise<void> {
+export async function sendAppointmentNotifications(sessionId?: UUID, cancelledBy?: StudentId): Promise<void> {
     const serviceUrl = process.env.NOTIFICATION_SERVICE_URL;
     if (!serviceUrl) return;
-    const notifications = await getDueNotifications(sessionId);
+    const notifications = await getDueNotifications(sessionId, cancelledBy);
     await postAppointmentNotifications(new URL('/notifications', serviceUrl), notifications);
-}
-
-export async function sendCancellationNotifications(session: SessionDataGet, cancelledBy: StudentId): Promise<void> {
-    const serviceUrl = process.env.NOTIFICATION_SERVICE_URL;
-    if (!serviceUrl) return;
-    const notification: AppointmentNotification = {
-        session_id: session.id,
-        user_id: cancelledBy === session.user_a ? session.user_b : session.user_a,
-        type: 'partnerCancledPractice',
-        start_at: session.start_at,
-        duration_minutes: session.duration_minutes,
-        partner_id: cancelledBy,
-    };
-    await postAppointmentNotifications(new URL('/notifications', serviceUrl), [notification]);
 }

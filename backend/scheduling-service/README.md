@@ -251,8 +251,9 @@ statuses, including declined, so it need not equal the displayed counters' sum.
   `enable_at`, or immediately if the event arrives within the grace period.
 - When the invitee confirms or declines, Scheduling sends
   `scheduledPracticeAccepted` or `scheduledPracticeDeclined` to the original
-  proposer (`user_a`), with the invitee (`user_b`) as `callerId`. The saved
-  status determines which message is eligible until the booked slot ends.
+  proposer (`user_a`). The saved status determines which message is eligible until
+  the booked slot ends. Appointment notifications show the other student's name
+  and the scheduled date and time in UTC.
 - Notification's unique constraint on `(session_id, userid, type)` handles
   simultaneous attempts. Notification pushes only on a new insert. Presence
   forwards `session_id` and `enable_at` so the frontend can use

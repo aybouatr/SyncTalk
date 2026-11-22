@@ -89,11 +89,14 @@ const SLOT_NOT_ENDED = `s.start_at + s.duration_minutes * interval '1 minute' > 
 
 // Notification's unique key also covers simultaneous requests from different workers.
 export const SELECT_DUE_NOTIFICATIONS = `
-    SELECT s.id AS session_id, participant.user_id, participant.partner_id,
-           event.type, s.start_at, s.duration_minutes
+    SELECT s.id AS session_id, participant.user_id, event.type, s.start_at, s.duration_minutes,
+           NULLIF(concat_ws(' ', NULLIF(btrim(profile."FirstName"), ''),
+                                  NULLIF(btrim(profile."Last Name"), '')), '') AS partner_name
     FROM scheduled_sessions s
     CROSS JOIN LATERAL (VALUES (s.user_a, s.user_b), (s.user_b, s.user_a))
         AS participant(user_id, partner_id)
+    LEFT JOIN student partner ON partner.id = participant.partner_id
+    LEFT JOIN person profile ON profile.id = partner."FK_person"
     CROSS JOIN LATERAL (VALUES
         ('partnerWannaSchedulePractice', s.status = 'pending'
             AND participant.user_id = s.user_b
@@ -102,6 +105,8 @@ export const SELECT_DUE_NOTIFICATIONS = `
             AND participant.user_id = s.user_a AND ${SLOT_NOT_ENDED}),
         ('scheduledPracticeDeclined', s.status = 'declined'
             AND participant.user_id = s.user_a AND ${SLOT_NOT_ENDED}),
+        ('partnerCancledPractice', s.status = 'cancelled'
+            AND s.id = $1::uuid AND participant.partner_id = $2::bigint),
         ('sessionReminder', s.status = 'confirmed'
             AND s.start_at > CURRENT_TIMESTAMP
             AND s.start_at <= CURRENT_TIMESTAMP + interval '5 minutes'),

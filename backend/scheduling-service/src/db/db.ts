@@ -134,7 +134,9 @@ export async function expireAppointments(): Promise<void> {
     await pool.query(EXPIRE_APPOINTMENTS);
 }
 
-export async function getDueNotifications(sessionId?: UUID): Promise<AppointmentNotification[]> {
-    const result = await pool.query<AppointmentNotification>(SELECT_DUE_NOTIFICATIONS, [sessionId ?? null]);
+export async function getDueNotifications(sessionId?: UUID, cancelledBy?: StudentId): Promise<AppointmentNotification[]> {
+    const result = await pool.query<AppointmentNotification>(
+        SELECT_DUE_NOTIFICATIONS, [sessionId ?? null, cancelledBy ?? null]
+    );
     return result.rows;
 }

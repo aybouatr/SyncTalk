@@ -12,7 +12,7 @@ import {
     getSessionStats
 } from '../db/db';
 
-import { sendAppointmentNotifications, sendCancellationNotifications } from '../services/appointmentNotifications';
+import { sendAppointmentNotifications } from '../services/appointmentNotifications';
 import { appointmentsWithPartners, getPartnerProfile, ProfileLookupError } from '../services/partnerProfiles';
 
 const router = Router();
@@ -150,10 +150,7 @@ router.patch('/:sessionId/status', async (req: Request, res: Response) => {
         }
         const result = await updateSessionStatus(status, sessionId as UUID, userId);
         if (!result) return Fail(res, 'This status transition is no longer allowed', 409);
-        const notification = status === 'cancelled'
-            ? sendCancellationNotifications(result, userId)
-            : sendAppointmentNotifications(result.id);
-        await notification.catch(error => {
+        await sendAppointmentNotifications(result.id, status === 'cancelled' ? userId : undefined).catch(error => {
             console.error('Appointment status notification delivery check failed:', error);
         });
         return Success(res, 'Session status updated successfully.', result, 200);
