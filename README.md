@@ -33,12 +33,15 @@ cd ft_transcendence
 ```sh
 for dir in . frontend backend/Auth-Service backend/UserManagement-Service \
            backend/scheduling-service backend/notification-service \
-           backend/AIFeedbackService backend/cloudflare; do
+           backend/AIFeedbackService backend/cloudflare \
+           backend/VedioCall/coturn backend/VedioCall/signaling; do
     cp -n "$dir/.env.example" "$dir/.env"
 done
 ```
 
-**TODO:** Include the six remaining `.env.example` files in the submission so this loop works from a fresh checkout.
+**TODO:** Add `backend/VedioCall/signaling/.env.example` so the loop can create Signaling's `.env` on a fresh checkout.
+
+`backend/presence-service/.env.example` is for running Presence on its own. The main Compose stack uses the service's defaults.
 
 **3. Fill in your settings.** Open the local `.env` files and replace the example credentials with your own.
 
@@ -47,6 +50,7 @@ done
 | Root `.env` | Set `POSTGRES_DB=userprofiledb`, `POSTGRES_USER` and `POSTGRES_PASSWORD`. Use the same credentials in service connection strings and `postgres` as the database host. |
 | Auth and User Management | Point Auth at `auth_db` and User Management at `userprofiledb`. Use the same JWT issuer, audience and public key. Configure SMTP for account email. This checkout tracks a private signing key. Rotate it and supply a fresh pair through Compose secrets before using real accounts. |
 | Scheduling and Notification | Set `DATABASE_URL` for both. Scheduling calls the profile and notification services. Notification uses `PRESENCE_SERVICE_URL` to reach connected students. |
+| Signaling and TURN | Use the internal service URLs in the Signaling example. Set `TURN_EXTERNAL_IP` to an address both browsers can reach. Set `VITE_TURN_HOST` to the same address and match the frontend's TURN port, username and password to Coturn's settings. |
 | Google sign-in and speech feedback | Set the same Google client ID in Auth’s `Google__ClientId` and the frontend’s `VITE_GOOGLE_CLIENT_ID`. Register the HTTPS origin with Google. Set `GEMINI_API_KEY` in `backend/AIFeedbackService/.env`. |
 | Avatar storage | Set the Cloudflare account ID and API token in `backend/cloudflare/.env`. Starting the stack deploys the image worker to that account. |
 
@@ -64,18 +68,18 @@ Use `make logs` to follow service logs and `make down` to stop the app while kee
 
 | Team member | Role | Responsibility |
 |---|---|---|
-| ibennaje | Product Owner, Developer | Speech feedback, streaming and the notification inbox. |
-| sel-jari | Project Manager, Developer | Coordinates service integration and builds matchmaking and scheduling. |
+| ibennaje (Ilyas) | Product Owner, Developer | Speech feedback, streaming and the notification inbox. |
+| sel-jari (Saad) | Project Manager, Developer | Coordinates service integration and builds matchmaking and scheduling. |
 | oukhiar (Oualid) | Technical Lead, Developer | WebRTC signaling, recent partners and the dashboard. |
-| eazmir | Developer | Develops the frontend and avatar storage, and handles DevOps with Docker Compose and Nginx. |
+| eazmir (Mustapha) | Developer | Develops the frontend and avatar storage, and handles DevOps with Docker Compose and Nginx. |
 | aybouatr (Ayoub) | Developer | Accounts, authentication and student profiles. |
 
 
 ## Project management
 
-We split work by service and frontend feature, use GitHub feature branches, and bring changes together on `develop`. Most coordination happened in person when we were on site together. We also used Discord to stay in touch. A booking is one example of the coordination involved. Scheduling sends the appointment ID, Notification stores it, and the frontend uses it to identify the invitation.
+We split work by service and frontend feature, use GitHub feature branches, and bring changes together on `develop`. Most coordination happened in person when we were on site together. A booking is one example of the coordination involved. Scheduling sends the appointment ID, Notification stores it, and the frontend uses it to identify the invitation.
 
-**TODO:** Add how we tracked tasks and progress and how we used on-site meetings to make decisions.
+We used the `problems` forum on our Discord server to report and track bugs. We tagged posts by the area they affected, added screenshots when useful, and used replies and check-mark reactions to track progress.
 
 ## Features
 
@@ -129,7 +133,7 @@ PostgreSQL 16 hosts two databases. An account ID identifies a login. A student I
 
 Our plan totals **19 points**. The table shows what the team intends to demonstrate. A module earns its points when its full requirements pass peer evaluation.
 
-### Web — 7 planned points
+### Web - 7 planned points
 
 | Module | Points | What to show | Contributors |
 |---|---:|---|---|
@@ -139,14 +143,14 @@ Our plan totals **19 points**. The table shows what the team intends to demonstr
 | Complete notification system · Web minor | 1 | Planned. Appointment notifications exist. The module requires coverage of all creation, update and deletion actions. | Appointment notifications (ibennaje, oukhiar). TODO: Credit remaining coverage. |
 | Advanced search · Web minor | 1 | The target is filtering, sorting and pagination. Recent Partners currently filters names on the loaded page and supports paging. | Recent Partners (oukhiar, eazmir). TODO: Confirm remaining search work. |
 
-### User Management — 3 points
+### User Management - 3 points
 
 | Module | Points | What to show | Contributors |
 |---|---:|---|---|
 | User management · major | 2 | Demonstrate profile editing, avatars, profiles, adding friends and online status. The checkout includes profile and presence features. | Profiles (aybouatr). Presence (ibennaje). TODO: Confirm friends contributor. |
 | Google OAuth 2.0 · minor | 1 | Sign in with Google and open the linked student profile. | (aybouatr, eazmir, oukhiar) |
 
-### Artificial Intelligence — 4 planned points
+### Artificial Intelligence - 4 planned points
 
 | Module | Points | What to show | Contributors |
 |---|---:|---|---|
@@ -154,13 +158,13 @@ Our plan totals **19 points**. The table shows what the team intends to demonstr
 | Voice/speech integration · minor | 1 | Record speech in the browser and submit it for practice feedback. | (ibennaje) |
 | Sentiment analysis · minor | 1 | Planned analysis of sentiment in user-generated content. | (ibennaje). |
 
-### DevOps — 2 points
+### DevOps - 2 points
 
 | Module | Points | What to show | Contributors |
 |---|---:|---|---|
 | Backend microservices · DevOps major | 2 | Trace one match across the matching and signaling services, then one booking across Scheduling and Notification. | Deployment (eazmir). Service implementation credits are listed under Features. |
 
-### Modules of Choice — 3 planned points
+### Modules of Choice - 3 planned points
 
 | Module | Points | What to show | Contributors |
 |---|---:|---|---|
@@ -177,8 +181,8 @@ Our plan totals **19 points**. The table shows what the team intends to demonstr
 
 ## Resources
 
-- Service guides — [Matchmaking](backend/MatchmakingService/README.md), [Scheduling](backend/scheduling-service/README.md), [Notification](backend/notification-service/README.md), [Presence](backend/presence-service/README.md) and [speech feedback](backend/AIFeedbackService/README.md).
-- Frontend components, Python API routes and the reverse proxy — [React tutorial](https://react.dev/learn), [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/) and [NGINX beginner’s guide](https://nginx.org/en/docs/beginners_guide.html).
-- Calls and storage — [MDN’s WebRTC guide](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API), [PostgreSQL constraints](https://www.postgresql.org/docs/16/ddl-constraints.html) and [SQLAlchemy’s ORM guide](https://docs.sqlalchemy.org/en/20/orm/).
+- Service guides - [Matchmaking](backend/MatchmakingService/README.md), [Scheduling](backend/scheduling-service/README.md), [Notification](backend/notification-service/README.md), [Presence](backend/presence-service/README.md) and [speech feedback](backend/AIFeedbackService/README.md).
+- Frontend components, Python API routes and the reverse proxy - [React tutorial](https://react.dev/learn), [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/) and [NGINX beginner’s guide](https://nginx.org/en/docs/beginners_guide.html).
+- Calls and storage - [MDN’s WebRTC guide](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API), [PostgreSQL constraints](https://www.postgresql.org/docs/16/ddl-constraints.html) and [SQLAlchemy’s ORM guide](https://docs.sqlalchemy.org/en/20/orm/).
 
 **How we used AI.** We used AI to debug scheduling and notification issues, understand database relationships, and discuss the application design. One design question was how to pass a booking ID from Scheduling to Notification so the frontend could identify the right session. AI also helped draft this README. In the app itself, Gemini analyses recorded speech and generates practice feedback.
