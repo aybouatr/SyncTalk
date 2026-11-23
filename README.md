@@ -100,7 +100,7 @@ We used the `problems` forum on our Discord server to report and track bugs. We 
 |---|---|---|
 | sel-jari | Built matchmaking and practice appointments. | Match delivery can time out. Retrying reuses the existing reservation so the same learners are not assigned twice. |
 | eazmir | Built frontend features, integrated avatar storage and worked on Docker Compose and Nginx deployment. | TODO: Add the challenge and how it was solved. |
-| aybouatr | Built account and profile features and worked on database queries and service integration. | TODO: Add the challenge and how it was solved. |
+| aybouatr | Built account and profile features and worked on database queries and service integration. | faced two challenges: retrieving student profile and language details efficiently and avoiding duplicate authentication logic across services. I solved the first by joining related tables on their foreign keys to fetch the data in one SQL query. I solved the second by centralizing token validation in the Auth Service. |
 | oukhiar | Built WebRTC signaling, the recent-partners view and the dashboard. | TODO: Add the challenge and how it was solved. |
 | ibennaje | Built streaming speech feedback and worked on Presence and Notifications, including adding SQLAlchemy to the inbox. | Challenge: Keeping users’ online status accurate across multiple browser tabs. Solution: Tracked each WebSocket connection separately and marked users offline only when their last connection closed. |
 

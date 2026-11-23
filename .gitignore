@@ -13,6 +13,7 @@ dist/
 !.env.*.example
 
 # Credentials and private keys
+/backend/Auth-Service/Keys/
 .aws/
 .ssh/
 .netrc
