@@ -21,7 +21,7 @@ namespace BusinessLogicLayer
         public string? PreferredTopicsToDiscuss { get; set; }
 
         public InfoTargetLanguageDTO? InfoTargetLanguage { get; set; }
-               private StudentService(StudentDTO student)
+        private StudentService(StudentDTO student)
         {
             Id = student.Id;
             AuthStudentId = student.AuthStudentId;
@@ -207,7 +207,16 @@ namespace BusinessLogicLayer
             {
                 throw new InvalidOperationException("Student person data is missing.");
             }
+            if (student.FirstName.Length < 3 || student.FirstName.Length > 30)
+            {
+                throw new ArgumentException("First name must be between 3 and 50 characters.");
+            }
             Persone.FirstName = student.FirstName ?? Persone.FirstName;
+            if (student.LastName.Length < 3 || student.LastName.Length > 30)
+            {
+                throw new ArgumentException("Last name must be between 3 and 30 characters.");
+            }
+            
             Persone.LastName = student.LastName ?? Persone.LastName;
             string? nationality = student.Nationality?.Trim();
             if (nationality != null &&

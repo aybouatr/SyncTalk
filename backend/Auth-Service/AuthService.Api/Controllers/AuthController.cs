@@ -11,7 +11,6 @@ namespace AuthService.Api.Controllers
 {
     [ApiController]
     [Route("api/auth")]
-    [EnableRateLimiting("AuthLimiter")]
     [Authorize]
     public class AuthController : ControllerBase
     {
