@@ -8,7 +8,6 @@ DOCKER_COMPOSE = docker compose --env-file $(DOCKER_ENV_FILE) -f $(COMPOSE_FILE)
 
 help:
 	@echo "Available commands:"
-	@echo "  make keys    - Create missing JWT keys for this installation"
 	@echo "  make build   - Build or rebuild services" 
 	@echo "  make up      - Start containers in the background"
 	@echo "  make down    - Stop and remove containers"
@@ -20,13 +19,10 @@ help:
 	@echo "  make fclean  - Stop, remove containers and volumes"
 	@echo "  make re      - Stop, remove, build and start containers"
 
-keys:
-	@bash scripts/generate-jwt-keys.sh
-
-build: keys
+build:
 	$(DOCKER_COMPOSE) build
 
-up: keys
+up:
 	$(DOCKER_COMPOSE) up -d
 
 down:
@@ -52,4 +48,4 @@ fclean:clean
 
 re: clean down build  up
 
-.PHONY: help keys build up down restart logs ps ps-all clean re fclean
+.PHONY: help build up down restart logs ps ps-all clean re fclean

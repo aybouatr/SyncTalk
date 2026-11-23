@@ -1,5 +1,6 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Security.Cryptography;
+using System.Text;
 using System.Security.Claims;
 
 
@@ -17,30 +18,30 @@ if (string.IsNullOrWhiteSpace(profileConnection))
 
 DataAccessLayerSetting.SettingDataAccessConnectionString.ConnectionString = profileConnection;
 
-builder.Services.AddControllers();
-builder.Services.AddAuthentication("Gateway")
+var jwtSecret = builder.Configuration["Jwt:Secret"] ?? string.Empty;
+if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+{
+    throw new InvalidOperationException("Jwt:Secret must be at least 32 bytes.");
+}
 
-    .AddJwtBearer("Gateway", options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"]
-                ?? throw new InvalidOperationException("Jwt:Issuer is not configured."),
-            ValidateAudience = true,
-            ValidAudience = builder.Configuration["Jwt:Audience"]
-                ?? throw new InvalidOperationException("Jwt:Audience is not configured."),
-            ValidateLifetime = true,
-            RequireExpirationTime = true,
-            ValidateIssuerSigningKey = true,
-            RequireSignedTokens = true,
-            IssuerSigningKey = LoadPublicSigningKey(builder.Configuration),
-            ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },
-            ClockSkew = TimeSpan.Zero
-        };
-    })
+var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
+
+builder.Services.AddControllers();
+builder.Services.AddAuthentication()
     .AddJwtBearer("ProfileProvisioning", options =>
     {
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                if (!context.Request.Path.StartsWithSegments("/internal/profiles"))
+                {
+                    context.NoResult();
+                }
+
+                return Task.CompletedTask;
+            }
+        };
         options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -53,8 +54,8 @@ builder.Services.AddAuthentication("Gateway")
             RequireExpirationTime = true,
             ValidateIssuerSigningKey = true,
             RequireSignedTokens = true,
-            IssuerSigningKey = LoadPublicSigningKey(builder.Configuration),
-            ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },
+            IssuerSigningKey = signingKey,
+            ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
             ClockSkew = TimeSpan.Zero
         };
     });
@@ -79,7 +80,7 @@ app.Use(async (context, next) =>
 {
     if (!context.Request.Path.StartsWithSegments("/internal"))
     {
-        string? userId = context.Request.Headers["X-User-Auth-Id"].FirstOrDefault();
+        string? userId = context.Request.Headers["X-Auth-User-Id"].FirstOrDefault();
         string? email = context.Request.Headers["X-User-Email"].FirstOrDefault();
         string? role = context.Request.Headers["X-User-Role"].FirstOrDefault();
 
@@ -106,16 +107,3 @@ app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 app.MapControllers();
 
 app.Run();
-
-static RsaSecurityKey LoadPublicSigningKey(IConfiguration configuration)
-{
-    var path = configuration["Jwt:PublicKeyPath"]
-        ?? throw new InvalidOperationException("Jwt:PublicKeyPath is not configured.");
-    using var rsa = RSA.Create();
-    rsa.ImportFromPem(File.ReadAllText(path));
-    return new RsaSecurityKey(rsa.ExportParameters(false))
-    {
-        KeyId = configuration["Jwt:KeyId"]
-    };
-}
-

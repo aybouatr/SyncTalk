@@ -221,52 +221,39 @@ namespace AuthService.Busniss.Services
                 throw new InvalidOperationException("Jwt:AccessTokenMinutes must be greater than zero.");
             }
 
-            using (RSA rsa = RSA.Create())
+            SigningCredentials credentials = new SigningCredentials(AuthSettings.SigningKey, SecurityAlgorithms.HmacSha256);
+
+            List<Claim> claims = new List<Claim>();
+
+            claims.Add(new Claim(JwtRegisteredClaimNames.Sub, student.Id.ToString(CultureInfo.InvariantCulture)));
+            claims.Add(new Claim(JwtRegisteredClaimNames.Email, student.Gmail));
+            claims.Add(new Claim("role", "Student"));
+            claims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")));
+
+            int lifetimeMinutes = AuthSettings.AccessTokenMinutes;
+
+            if (scope != null)
             {
-                rsa.ImportFromPem(File.ReadAllText(AuthSettings.PrivateKeyPath));
-
-                RsaSecurityKey key = new RsaSecurityKey(rsa);
-                key.KeyId = AuthSettings.KeyId;
-
-                SigningCredentials credentials = new SigningCredentials(key, SecurityAlgorithms.RsaSha256);
-
-                credentials.CryptoProviderFactory = new CryptoProviderFactory
-                {
-                    CacheSignatureProviders = false
-                };
-
-                List<Claim> claims = new List<Claim>();
-
-                claims.Add(new Claim(JwtRegisteredClaimNames.Sub, student.Id.ToString(CultureInfo.InvariantCulture)));
-                claims.Add(new Claim(JwtRegisteredClaimNames.Email, student.Gmail));
-                claims.Add(new Claim("role", "Student"));
-                claims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")));
-
-                int lifetimeMinutes = AuthSettings.AccessTokenMinutes;
-
-                if (scope != null)
-                {
-                    claims.Add(new Claim("scope", scope));
-                    lifetimeMinutes = 2;
-                }
-
-                if (audience == null)
-                {
-                    audience = AuthSettings.Audience;
-                }
-
-                DateTime now = DateTime.UtcNow;
-                
-                JwtSecurityToken token = new JwtSecurityToken(
-                    issuer: AuthSettings.Issuer,
-                    audience: audience,
-                    claims: claims,
-                    notBefore: now,
-                    expires: now.AddMinutes(lifetimeMinutes),
-                    signingCredentials: credentials);
-
-                return new JwtSecurityTokenHandler().WriteToken(token);
+                claims.Add(new Claim("scope", scope));
+                lifetimeMinutes = 2;
             }
+
+            if (audience == null)
+            {
+                audience = AuthSettings.Audience;
+            }
+
+            DateTime now = DateTime.UtcNow;
+
+            JwtSecurityToken token = new JwtSecurityToken(
+                issuer: AuthSettings.Issuer,
+                audience: audience,
+                claims: claims,
+                notBefore: now,
+                expires: now.AddMinutes(lifetimeMinutes),
+                signingCredentials: credentials);
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
         private static string NormalizeEmail(string email)

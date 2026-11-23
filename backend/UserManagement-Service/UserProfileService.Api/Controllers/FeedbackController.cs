@@ -51,12 +51,6 @@ namespace StudentProfileService.Api.Controllers
                 return BadRequest("Invalid student ID.");
             }
 
-
-            // if (!StudentAccess.CanAccess(User, studentId))
-            // {
-            //     return StatusCode(StatusCodes.Status403Forbidden);
-            // }
-
             if (!FeedbackService.SaveFeedback(studentId, request.Content))
             {
                 return StatusCode(StatusCodes.Status500InternalServerError,

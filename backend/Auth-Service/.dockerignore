@@ -15,4 +15,5 @@ node_modules
 
 docker-compose.override.yml
 
-Keys/private.pem
+.env
+Keys/

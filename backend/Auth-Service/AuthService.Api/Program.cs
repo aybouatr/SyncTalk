@@ -3,7 +3,7 @@ using AuthService.Data.Database;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using System.Security.Cryptography;
+using System.Text;
 using System.Threading.RateLimiting;
 
 namespace AuthService.Api
@@ -23,10 +23,13 @@ namespace AuthService.Api
             AuthSettings.Audience = builder.Configuration["Jwt:Audience"]
                 ?? throw new InvalidOperationException("Jwt:Audience is not configured.");
 
-            AuthSettings.PrivateKeyPath = builder.Configuration["Jwt:PrivateKeyPath"]
-                ?? throw new InvalidOperationException("Jwt:PrivateKeyPath is not configured.");
-            AuthSettings.KeyId = builder.Configuration["Jwt:KeyId"]
-                ?? throw new InvalidOperationException("Jwt:KeyId is not configured.");
+            string jwtSecret = builder.Configuration["Jwt:Secret"] ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+            {
+                throw new InvalidOperationException("Jwt:Secret must be at least 32 bytes.");
+            }
+
+            AuthSettings.SigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
             AuthSettings.AccessTokenMinutes = builder.Configuration.GetValue<int>("Jwt:AccessTokenMinutes");
             AuthSettings.RefreshTokenDays = builder.Configuration.GetValue<int>("Jwt:RefreshTokenDays");
             AuthSettings.ProfileServiceBaseUrl = builder.Configuration["UserProfileService:BaseUrl"]
@@ -97,9 +100,9 @@ namespace AuthService.Api
                         ValidAudience = AuthSettings.Audience,
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = LoadPublicSigningKey(builder.Configuration),
+                        IssuerSigningKey = AuthSettings.SigningKey,
                         RequireSignedTokens = true,
-                        ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },
+                        ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
                         ClockSkew = TimeSpan.Zero
                     };
                 });
@@ -121,26 +124,6 @@ namespace AuthService.Api
             app.MapControllers();
 
             app.Run();
-        }
-
-        private static RsaSecurityKey LoadPublicSigningKey(IConfiguration configuration)
-        {
-            string publicKeyPath = configuration["Jwt:PublicKeyPath"]
-                ?? throw new InvalidOperationException("Jwt:PublicKeyPath is not configured.");
-
-            if (!File.Exists(publicKeyPath))
-            {
-                throw new InvalidOperationException($"JWT public key was not found: {publicKeyPath}");
-            }
-
-            using (RSA rsa = RSA.Create())
-            {
-                rsa.ImportFromPem(File.ReadAllText(publicKeyPath));
-
-                RsaSecurityKey key = new RsaSecurityKey(rsa.ExportParameters(false));
-                key.KeyId = AuthSettings.KeyId;
-                return key;
-            }
         }
     }
 }

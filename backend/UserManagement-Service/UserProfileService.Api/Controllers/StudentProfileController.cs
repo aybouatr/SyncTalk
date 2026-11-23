@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 
 
+
 namespace StudentProfileService.Api.Controllers;
 
 [Route("api/[controller]")]
@@ -59,81 +60,7 @@ public class StudentController : ControllerBase
         return Ok(student);
     }
 
-
-    private void UpdateDataInClass(StudentService existingStudent, StudentUpdateDTO student)
-    {
-
-        if (existingStudent == null || student == null)
-        {
-            throw new ArgumentNullException(nameof(existingStudent), "Existing student cannot be null.");
-        }
-
-        if (student.JoinDate.HasValue)
-        {
-            existingStudent.JoinDate = student.JoinDate.Value;
-        }
-        if (student.Interest.HasValue)
-        {
-            existingStudent.interst = student.Interest.Value;
-        }
-        if (student.PathToProfileImage is not null)
-        {
-            existingStudent.PathToProfileImage = student.PathToProfileImage;
-        }
-        if (student.PreferredTopicsToDiscuss is not null)
-        {
-            existingStudent.PreferredTopicsToDiscuss = student.PreferredTopicsToDiscuss;
-        }
-        if (existingStudent.Persone == null)
-        {
-            throw new InvalidOperationException("Student person data is missing.");
-        }
-        existingStudent.Persone.FirstName = student.FirstName ?? existingStudent.Persone.FirstName;
-        existingStudent.Persone.LastName = student.LastName ?? existingStudent.Persone.LastName;
-        existingStudent.Persone.PhoneNumber = student.PhoneNumber ?? existingStudent.Persone.PhoneNumber;
-        if (existingStudent.Persone.Native_Language != null)
-        {
-            existingStudent.Persone.Native_Language.Name = student.NativeLanguage ?? existingStudent.Persone.Native_Language.Name;
-        }
-        if (student.DateOfBirth.HasValue)
-        {
-            existingStudent.Persone.DateOfBirth = student.DateOfBirth.Value;
-        }
-
-        if (existingStudent.Persone.Nationality != null)
-        {
-            existingStudent.Persone.Nationality.Name = student.Nationality ?? existingStudent.Persone.Nationality.Name;
-        }
-
-        if (!string.IsNullOrWhiteSpace(student.LevelTargetLanguage) ||
-            !string.IsNullOrWhiteSpace(student.TargetLanguage))
-        {
-            string levelName = student.LevelTargetLanguage
-                ?? existingStudent.InfoTargetLanguage?.Level?.LevelName
-                ?? throw new InvalidOperationException("Level target language is required.");
-            string targetLanguageName = student.TargetLanguage
-                ?? existingStudent.InfoTargetLanguage?.Language?.Name
-                ?? throw new InvalidOperationException("Target language is required.");
-
-            if (!LevelLanguage.GetLevelLanguageByName(levelName, out LevelLanguageDTO? level))
-            {
-                throw new InvalidOperationException($"Level language {levelName} does not exist.");
-            }
-
-            if (!Language.GetLanguageByName(targetLanguageName, out LanguageDTO? targetLanguage))
-            {
-                throw new InvalidOperationException($"Target language {targetLanguageName} does not exist.");
-            }
-
-            existingStudent.InfoTargetLanguage = new InfoTargetLanguageDTO(
-                existingStudent.InfoTargetLanguage?.Id
-                    ?? throw new InvalidOperationException("Student target language data is missing."),
-                level,
-                targetLanguage);
-        }
-
-    }
-
+  
     [HttpPut("UpdateStudent")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -164,26 +91,18 @@ public class StudentController : ControllerBase
 
         try
         {
-            UpdateDataInClass(existingStudent, student);
-            if (existingStudent.Save())
+            if (existingStudent.Save(student))
             {
                 return Ok(StudentService.FindSTO(id));
                 // return Ok("this is a test");
             }
         }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
         catch (Exception ex)
         {
-
-            string logDirectory = Path.Combine(AppContext.BaseDirectory, "Logs");
-            Directory.CreateDirectory(logDirectory);
-
-            string logFile = Path.Combine(logDirectory, "errors.txt");
-
-            System.IO.File.AppendAllText(
-                 logFile,
-                 $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] " +
-                 $"DATA ERROR: {ex}\n" +
-                 "----------------------------------------\n");
             return StatusCode(StatusCodes.Status500InternalServerError, $"Error updating student data: {ex.Message}");
         }
 
