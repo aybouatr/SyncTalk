@@ -10,8 +10,10 @@ services:
         nginx: ../nginx
     container_name: ft_nginx
     image: ft_transcendence_nginx
+    pull_policy: build
     ports:
       - "8080:443"
+  
     depends_on:
       auth-service:
         condition: service_started
@@ -37,6 +39,7 @@ services:
       context: ../../backend/cloudflare/image-worker
       dockerfile: Dockerfile
     container_name: image-worker
+    pull_policy: build
     image: image-worker
     env_file:
       - ../../backend/cloudflare/.env
@@ -49,6 +52,7 @@ services:
       dockerfile: AuthService.Api/Dockerfile
     container_name: auth-service
     image: auth-service
+    pull_policy: build
     env_file:
       - ../../backend/Auth-Service/.env
     depends_on:
@@ -63,6 +67,7 @@ services:
       dockerfile: Dockerfile
     container_name: user-profile-service
     image: user-profile-service
+    pull_policy: build
     env_file:
       - ../../backend/UserManagement-Service/.env
     depends_on:
@@ -77,6 +82,7 @@ services:
       dockerfile: Dockerfile
     container_name: matching-service
     image: matching-service
+    pull_policy: build
     restart: unless-stopped
     networks:
       - app-network
@@ -107,6 +113,7 @@ services:
       dockerfile: Dockerfile
     image: coturn-img
     container_name: coturn-server
+    pull_policy: build
     env_file:
       - ../../backend/VedioCall/coturn/.env
     restart: unless-stopped
@@ -118,6 +125,7 @@ services:
       dockerfile: Dockerfile
     image: signaling:latest
     container_name: signaling-server
+    pull_policy: build
     restart: unless-stopped
     env_file:
       - ../../backend/VedioCall/signaling/.env
@@ -130,6 +138,7 @@ services:
       dockerfile: Dockerfile
     container_name: presence-service
     image: presence-service
+    pull_policy: build
     restart: unless-stopped
     networks:
       - app-network
@@ -139,6 +148,7 @@ services:
       context: ../../backend/notification-service
     container_name: notification-service
     image: notification-service
+    pull_policy: build
     env_file:
       - ../../backend/notification-service/.env
     depends_on:
@@ -152,6 +162,7 @@ services:
     build: ../../backend/AIFeedbackService
     container_name: speech-feedback-api
     image: speech-feedback-api
+    pull_policy: build
     env_file:
       - ../../backend/AIFeedbackService/.env
     networks:
@@ -161,6 +172,7 @@ services:
     build: ../../backend/scheduling-service
     container_name: scheduling-service
     image: scheduling-service
+    pull_policy: build
     env_file:
       - ../../backend/scheduling-service/.env
     depends_on:

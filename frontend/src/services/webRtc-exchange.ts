@@ -86,10 +86,10 @@ function endCall(reason?: CallEndReason) {
 
 function getIceServers(): RTCIceServer[] {
     const host = import.meta.env.VITE_TURN_HOST;
-    const port = import.meta.env.VITE_TURN_TLS_PORT;
+    const port = import.meta.env.VITE_TURN_PORT;
 
     return [{
-        urls: [`stuns:${host}:${port}`, `turns:${host}:${port}`],
+        urls: [`stun:${host}:${port}`, `turn:${host}:${port}?transport=udp`],
         username: import.meta.env.VITE_TURN_USER,
         credential: import.meta.env.VITE_TURN_PASSWORD,
     }];

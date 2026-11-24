@@ -12,10 +12,11 @@ import { LoadingError } from './LoadingError'
 import { useInterestNames } from '../services/interestsAPI'
 import type { MatchRequestDTO } from '../types/MatchReqRes'
 import VideoCall from './VideoCall'
-import { queryClient } from '../App'
+import { useQueryClient } from '@tanstack/react-query'
 import { addNewPartner } from '../services/user-partners.API'
 import { ProfileAvatar } from './ProfileAvatar'
 import { WaitingUi } from './WaitingAiFeedbacKView'
+import {useRecentPartner} from '../services/user-partners.API'
 
 interface HomeDashboardViewProps {
     user: userDTO,
@@ -77,42 +78,52 @@ function LanguageCard({ nativeLanguage, TargetLanguage, TargetLanguageLevel }: L
     );
 }
 
-function FindPartnerButton({user}: {user: userDTO}) {
-    const { interests, isLoading, error } = useInterestNames(user.interest);
-    const [partnerId, setPartnerId] = useState<number | null>(null);
-    const [isCallOpen, setIsCallOpen] = useState(false);
+function FindPartnerButton({ user }: { user: userDTO }) {
+    const queryClient = useQueryClient()
+    const { interests, isLoading: isLoadingInterests, error } = useInterestNames(user.interest)
+    const {
+        data: recentPartners,
+        isLoading: isLoadingRecentPartners,
+        isError: isErrorRecentPartners,
+    } = useRecentPartner(3)
+
+    const [partnerId, setPartnerId] = useState<number | null>(null)
+    const [isCallOpen, setIsCallOpen] = useState(false)
     const [isAifeedbackOpen, setIsAifeedbackOpen] = useState(false)
     const [waitingForFeedback, setWaitingForFeedback] = useState(false)
 
     useEffect(() => {
-
         if (!isAifeedbackOpen || !partnerId || !user) return
+
         addNewPartner(partnerId)
-        .then(() => {
-            queryClient.invalidateQueries({ queryKey: ['userProfile'] })
-            queryClient.invalidateQueries({ queryKey: ['partnersCount'] })
-            queryClient.invalidateQueries({ queryKey: ['partners', 1], exact: true })
-            queryClient.invalidateQueries({ queryKey: ['recentPartners', 3], exact: true })
-        })
-        .catch(() => {})
-        .finally(() => setPartnerId(null))
+            .then(() => {
+                queryClient.invalidateQueries({ queryKey: ['userProfile'] })
+                queryClient.invalidateQueries({ queryKey: ['partnersCount'] })
+                queryClient.invalidateQueries({ queryKey: ['partners', 1], exact: true })
+                queryClient.invalidateQueries({ queryKey: ['recentPartners', 3], exact: true })
+            })
+            .catch(() => {})
+            .finally(() => setPartnerId(null))
+    }, [isAifeedbackOpen, user, partnerId, queryClient])
 
-    }, [isAifeedbackOpen, user, partnerId])
-
-    if (isLoading) {
-        return <Loading message='loading interests...'/>
+    if (isLoadingInterests || isLoadingRecentPartners) {
+        return <Loading message="Loading..." />
     }
 
-    if (error && !isCallOpen) {
-        return <LoadingError message='Failed to load interests. Please try again later.' />
+    if ((isErrorRecentPartners || error) && !isCallOpen) {
+        return <LoadingError message="Failed to load your data. Please try again later." />
     }
+
+    const level_rank =
+        user.levelTargetLanguage === 'beginner' ? 0 :
+        user.levelTargetLanguage === 'intermediate' ? 1 : 2
 
     const requestData: MatchRequestDTO = {
         student_id: user.id,
         target_language: user.targetLanguage,
-        level_rank: 50,
-        interests: interests,
-        recent_partner_ids:[],
+        level_rank,
+        interests,
+        recent_partner_ids: (recentPartners ?? []).map((p) => p.userId),
     }
 
     return (
@@ -126,16 +137,16 @@ function FindPartnerButton({user}: {user: userDTO}) {
                 Find a partner
                 <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
             </button>
-            {
-                isCallOpen && 
-                <VideoCall 
-                matchRequest={requestData}
-                onClose={() => setIsCallOpen(false)} 
-                onPartnerSelected={(id) => setPartnerId(id)}
-                openFeedback={() => setIsAifeedbackOpen(true)} 
-                onWaitingChange={setWaitingForFeedback} 
+
+            {isCallOpen && (
+                <VideoCall
+                    matchRequest={requestData}
+                    onClose={() => setIsCallOpen(false)}
+                    onPartnerSelected={(id) => setPartnerId(id)}
+                    openFeedback={() => setIsAifeedbackOpen(true)}
+                    onWaitingChange={setWaitingForFeedback}
                 />
-            }
+            )}
             {waitingForFeedback && <WaitingUi />}
             {isAifeedbackOpen && <AiFeedback onClose={() => setIsAifeedbackOpen(false)} />}
         </>

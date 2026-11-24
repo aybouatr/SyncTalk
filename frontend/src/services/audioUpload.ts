@@ -30,7 +30,7 @@ export async function uploadAudio(
     if (!response.ok) {
         const error = await response.json().catch(() => null)
         throw new Error(
-            typeof error?.detail === 'string' ? error.detail : `Audio upload failed: ${response.status}`
+            typeof error?.detail === 'string' ? error.detail : `Audio upload failed`
         )
     }
 

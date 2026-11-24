@@ -1,5 +1,4 @@
 listening-port=${TURN_LISTENING_PORT}
-tls-listening-port=${TURN_TLS_LISTENING_PORT}
 external-ip=${TURN_EXTERNAL_IP}
 realm=${TURN_REALM}
 min-port=${TURN_MIN_PORT}
@@ -9,6 +8,5 @@ user=${TURN_USER}:${TURN_PASSWORD}
 fingerprint
 log-file=stdout
 no-cli
-
-cert=${TURN_CERT}
-pkey=${TURN_PKEY}
+no-tls
+no-dtls
