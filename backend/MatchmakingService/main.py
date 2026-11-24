@@ -106,10 +106,9 @@ def match_status(student_id: Annotated[int, Field(gt=0)], authenticated_id: Auth
 
 
 @app.delete("/internal/matches/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
-def cancel_match(student_id: Annotated[int, Field(gt=0)], authenticated_id: AuthenticatedStudentId):
-    require_same_student(student_id, authenticated_id)
+def cancel_match(student_id: Annotated[int, Field(gt=0)]):
     try:
-        store.cancel(authenticated_id)
+        store.cancel(student_id)
     except KeyError:
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     except ValueError as error:
@@ -128,10 +127,9 @@ def get_session(session_id: UUID, authenticated_id: AuthenticatedStudentId):
 
 
 @app.post("/internal/sessions/{session_id}/end", status_code=status.HTTP_204_NO_CONTENT)
-def end_session(session_id: UUID, request: StudentRequest, authenticated_id: AuthenticatedStudentId):
-    require_same_student(request.student_id, authenticated_id)
+def end_session(session_id: UUID, request: StudentRequest):
     try:
-        store.end_session(session_id, authenticated_id)
+        store.end_session(session_id, request.student_id)
     except KeyError:
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     except PermissionError as error:
