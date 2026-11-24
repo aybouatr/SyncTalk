@@ -122,7 +122,6 @@ namespace AuthService.Busniss.Services
             return RandomNumberGenerator.GetInt32(100000, 999999).ToString();
         }
 
-
         public static async Task ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken cancellationToken = default)
         {
             string verificationCode = GenerateNumber();

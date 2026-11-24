@@ -5,6 +5,7 @@ dist/
 
 # Environment files
 .env
+message.txt
 .env.*
 *.env
 *.env.*

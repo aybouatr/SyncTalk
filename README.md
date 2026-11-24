@@ -169,9 +169,7 @@ We chose it because:
 
 | 
 
-```mermaid
-erDiagram
-    %% ---------- userprofiledb ----------
+```
     nationality {
         bigint id PK
         varchar name_country
@@ -263,6 +261,7 @@ erDiagram
     }
 
     %% ---------- auth_db ----------
+    
     auth_student {
         bigint id PK
         varchar gmail UK
@@ -289,25 +288,7 @@ erDiagram
         boolean used "default false"
     }
 
-    %% ---------- enforced relations (userprofiledb) ----------
-    nationality ||--o{ person : "fr_nationality"
-    languages ||--o{ person : "native_language"
-    languages ||--o{ info_Target_languge : "FK_Languge"
-    lavel_languge ||--o{ info_Target_languge : "FK_lavel_languge"
-    person ||--o| student : "FK_person"
-    info_Target_languge ||--o{ student : "FK_info_Target_languge"
-    interests ||--o{ student : "interest"
-    student ||--o{ notification : "userid (recipient)"
-    student |o--o{ notification : "callerId (caller)"
-    scheduled_sessions |o--o{ notification : "session_id (SET NULL on delete)"
-    student ||--o{ match_interactions : "fr_pair1"
-    student ||--o{ match_interactions : "fr_pair2"
-
-    %% ---------- logical relations (not enforced) ----------
-    student ||..o| feedbackforstudent : "student_id"
-    auth_student ||..o| student : "auth_student_id"
-    refresh_token |o..o{ auth_student : "fk_refresh_token"
-    auth_student ||..o{ password_reset_codes : "auth_student_id"
+  
 ```
 
 Full interactive diagram: https://dbdiagram.io/d/6b0410894af980b2fb59d359
