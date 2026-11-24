@@ -30,7 +30,6 @@ export function NotificationsDropdown({
     if (
         n.type === 'partnerWannaSchedulePractice' || 
         n.type === 'scheduledPracticeAccepted' || 
-        n.type === 'scheduledPracticeDeclined' ||
         n.type === 'sessionReminder' || 
         n.type === 'sessionReady' ||
         n.type === 'sessionMissed'
