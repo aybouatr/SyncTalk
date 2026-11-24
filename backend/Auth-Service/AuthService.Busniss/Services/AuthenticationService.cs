@@ -52,7 +52,6 @@ namespace AuthService.Busniss.Services
             return new RegistrationResponse(pending.Student.Id, profileId);
         }
 
-
          public static async Task<TokenResponse?> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
         {
             AuthStudentDTO? student = await AuthStudent.FindByEmailAsync(NormalizeEmail(request.Email), cancellationToken);
@@ -64,8 +63,6 @@ namespace AuthService.Busniss.Services
 
             return await IssueTokensAsync(student, null, cancellationToken);
         }
-
-
 
         private static async Task SendVerificationCodeAsync(
         string toEmail,
