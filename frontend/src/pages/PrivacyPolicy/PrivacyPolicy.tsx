@@ -15,55 +15,47 @@ type LegalDocumentProps = {
 
 const privacySections: LegalSection[] = [
   {
-    title: "Information we collect",
-    body: "When you register, we collect account details such as your email address and password hash, along with profile information you choose to provide, including your name, languages, interests, phone number, nationality, and profile image. We also receive session and activity information needed to operate the dashboard and match you with conversation partners.",
+    title: "Your account and profile",
+    body: "SyncTalk uses your email to identify your account. If you register with a password, we store a password hash. If you choose Google sign-in, Google handles that sign-in. During profile setup we ask for your date of birth to check your age, your nationality, and the languages you speak and want to practise. You need to complete the required fields to finish registration. Your profile can also include interests, a phone number and a profile photo.",
   },
   {
-    title: "How we use information",
-    body: "We use this information to authenticate accounts, create and display profiles, recommend or connect language partners, schedule sessions, maintain service security, respond to support requests, and improve reliability. We do not display your password and we do not use it as profile data.",
+    title: "Finding a partner and arranging a session",
+    body: "Other signed-in students can see profile details such as your name, photo and languages when looking for a partner. We use your target language, level, interests and recent partners to suggest a match. When you schedule a session, we use the participants, time and booking status to manage invitations and reminders. Session history and speaking time appear in your dashboard.",
   },
   {
-    title: "Calls and peer communication",
-    body: "SyncTalk uses browser communication features such as WebRTC for conversations. Audio, video, and other call data may travel directly between participants and is not treated as public profile information. Review your browser permissions and share only information you are comfortable disclosing to another participant.",
+    title: "What happens to your microphone audio",
+    body: "Your partner can hear and see you during a call. When the call connects, your browser also starts recording your microphone for speech feedback. When the app marks the call complete, it uploads that audio and your target language to SyncTalk. Our feedback service sends them to Google Gemini to check the speech, transcribe it and generate comments on your language practice. The feedback upload contains microphone audio only. If you leave before the app marks the session complete, the browser stops recording and skips the feedback upload.",
   },
   {
-    title: "Sharing and retention",
-    body: "Your profile details are shared with authenticated SyncTalk users when needed for partner discovery and sessions. We do not sell personal information. We retain account and profile records while your account is active and as reasonably needed for security, legal obligations, dispute resolution, and service recovery.",
+    title: "Storage and processing outside Morocco",
+    body: "SyncTalk stores your account, profile and session history to provide the service. It saves the transcript and feedback under your student account. Each newly saved result replaces the previous result. The feedback service reads the uploaded audio to process the request. Google is a separate recipient and may process data outside Morocco.",
   },
   {
-    title: "Your choices and security",
-    body: "You can review and update profile information from the profile page and change your password at any time. You should keep your credentials private and sign out of shared devices. We use authenticated requests, password hashing, and access controls, but no internet service can guarantee absolute security.",
-  },
-  {
-    title: "Contact",
-    body: "For privacy questions or requests concerning your account, contact the SyncTalk team through the support channel provided by your deployment.",
+    title: "Your choices and rights",
+    body: "You can edit your profile and change your password. If you prefer to keep your microphone audio out of AI feedback, you can use the profile and scheduling features without joining a call. Under Moroccan Law 09-08, you may request access to personal data about you, ask for inaccurate details to be corrected, or object to processing on legitimate grounds. Direct requests privately to the operator of the SyncTalk service you registered with. You can also raise a complaint with Morocco’s data protection authority, the CNDP.",
   },
 ];
 
 const termsSections: LegalSection[] = [
   {
-    title: "Eligibility and accounts",
-    body: "You must meet the minimum age requirement shown during registration and provide accurate information. You are responsible for keeping your credentials secure and for activity performed through your account. Notify the service team promptly if you believe your account has been compromised.",
+    title: "Who can use SyncTalk",
+    body: "SyncTalk is for language practice. You must be at least 14 to register. Give accurate account information, keep your login details private and sign out on shared devices. If someone else gains access to your account, contact the operator of your SyncTalk service.",
   },
   {
-    title: "Acceptable use",
-    body: "Use SyncTalk lawfully and respectfully. Do not harass, threaten, exploit, impersonate, or discriminate against other users; upload malicious code; interfere with the service; attempt unauthorized access; or use another person’s information without permission.",
+    title: "Practising with a partner",
+    body: "Treat your partner respectfully. You can decline an invitation or leave a call at any time. Harassment, threats, discrimination, impersonation and attempts to access another person’s account are prohibited. Ask your partner before making your own recording or sharing anything from a conversation.",
   },
   {
-    title: "Profiles and conversations",
-    body: "You are responsible for the content and personal information you add to your profile or share in a conversation. Do not share passwords, payment details, or sensitive personal information with conversation partners. Partner availability and conversation quality are not guaranteed.",
+    title: "Calls and speech feedback",
+    body: "When a practice call connects, SyncTalk records your microphone. Completing the session sends your audio for analysis by Google Gemini. The Privacy Policy explains what is sent and saved. Transcripts, scores and suggestions can contain mistakes. Use them as practice material and check feedback that seems wrong.",
   },
   {
     title: "Your content",
-    body: "You keep ownership of content you submit. You grant SyncTalk the limited permission needed to store, display, transmit, and process that content to operate the service. Remove content you no longer want displayed, subject to necessary records for security or legal compliance.",
+    body: "You keep ownership of what you submit. You give SyncTalk permission to display your profile to potential partners, transmit your conversation to your partner and process your speech for the feedback described above. Share only material you have permission to use. Keep passwords, payment details and other people’s private information out of your profile and calls.",
   },
   {
-    title: "Service changes and termination",
-    body: "Features may change as SyncTalk develops. We may restrict or suspend access when necessary to protect users, investigate abuse, or comply with law. You may stop using the service at any time. Provisions concerning security, content, and responsibility continue where their nature requires it.",
-  },
-  {
-    title: "Disclaimer and contact",
-    body: "SyncTalk is provided as a communication and learning tool. Use appropriate judgment when meeting or speaking with other users, and report unsafe or abusive behavior through the support channel provided by your deployment.",
+    title: "Safety and account access",
+    body: "Leave a call if you feel unsafe and report abuse privately to the operator of your SyncTalk service. Include the approximate session time so the operator can identify it. SyncTalk may restrict access to investigate abuse, protect participants or meet legal obligations. You can stop using the service at any time and exercise the rights described in the Privacy Policy.",
   },
 ];
 
