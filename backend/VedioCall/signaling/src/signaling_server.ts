@@ -14,10 +14,10 @@ const NOTIFICATION_URL = process.env.NOTIFICATION_URL;
 const SCHEDULING_URL = process.env.SCHEDULING_URL;
 const MATCHING_URL = process.env.MATCHING_URL;
 
-function matchingRequest(path: string, method: "POST" | "DELETE", body?: object) {
+function matchingRequest(path: string, method: "POST" | "DELETE", userId: number, body?: object) {
     fetch(`${MATCHING_URL}${path}`, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-User-Id': String(userId) },
         body: body && JSON.stringify(body),
     }).catch((err) => console.error("matching service unreachable:", err));
 }
@@ -288,13 +288,13 @@ io.on("connection", (socket: Socket) => {
     relay("webrtc-ice-candidate", "Ice");
 
     socket.on("disconnecting", () => {
-        matchingRequest(`/matches/${userId}`, "DELETE");
+        matchingRequest(`/matches/${userId}`, "DELETE", userId);
 
         for (const room of socket.rooms) {
             if (room === socket.id) continue;
             socket.to(room).emit("peer-left", { userId });
 
-            matchingRequest(`/sessions/${room}/end`, "POST", { student_id: userId });
+            matchingRequest(`/sessions/${room}/end`, "POST", userId, { student_id: userId });
 
             connectedUsers.get(room)?.delete(userId);
 

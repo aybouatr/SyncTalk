@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Response, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from matching import QueuedStudent
@@ -33,6 +33,26 @@ store = MemoryMatchStore()
 service = MatchmakingService(store)
 
 
+def authenticated_student_id(
+    user_id: Annotated[str | None, Header(alias="X-User-Id")] = None,
+) -> int:
+    try:
+        student_id = int(user_id or "")
+    except ValueError:
+        raise HTTPException(401, "Missing or invalid X-User-Id") from None
+    if student_id <= 0:
+        raise HTTPException(401, "Missing or invalid X-User-Id")
+    return student_id
+
+
+AuthenticatedStudentId = Annotated[int, Depends(authenticated_student_id)]
+
+
+def require_same_student(requested_id: int, authenticated_id: int) -> None:
+    if requested_id != authenticated_id:
+        raise HTTPException(403, "Student ID does not match the authenticated student")
+
+
 def match_response(session: MatchSession | None) -> dict:
     if session is None:
         return {"status": "waiting"}
@@ -45,10 +65,13 @@ def health():
 
 
 @app.post("/matches")
-def create_match(request: MatchRequest):
+def create_match(request: MatchRequest, authenticated_id: AuthenticatedStudentId):
+    require_same_student(request.student_id, authenticated_id)
     try:
         student = QueuedStudent(
-            **request.model_dump(), joined_at=datetime.now(timezone.utc)
+            student_id=authenticated_id,
+            **request.model_dump(exclude={"student_id"}),
+            joined_at=datetime.now(timezone.utc),
         )
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
@@ -74,17 +97,19 @@ def create_match(request: MatchRequest):
 
 
 @app.get("/matches/{student_id}")
-def match_status(student_id: Annotated[int, Field(gt=0)]):
+def match_status(student_id: Annotated[int, Field(gt=0)], authenticated_id: AuthenticatedStudentId):
+    require_same_student(student_id, authenticated_id)
     try:
-        return match_response(store.status(student_id))
+        return match_response(store.status(authenticated_id))
     except KeyError as error:
         raise HTTPException(404, "Student has no queue entry or active session") from error
 
 
 @app.delete("/matches/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
-def cancel_match(student_id: Annotated[int, Field(gt=0)]):
+def cancel_match(student_id: Annotated[int, Field(gt=0)], authenticated_id: AuthenticatedStudentId):
+    require_same_student(student_id, authenticated_id)
     try:
-        store.cancel(student_id)
+        store.cancel(authenticated_id)
     except KeyError:
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     except ValueError as error:
@@ -93,17 +118,20 @@ def cancel_match(student_id: Annotated[int, Field(gt=0)]):
 
 
 @app.get("/sessions/{session_id}")
-def get_session(session_id: UUID):
+def get_session(session_id: UUID, authenticated_id: AuthenticatedStudentId):
     session = store.get_session(session_id)
     if session is None:
         raise HTTPException(404, "Session not found")
+    if authenticated_id not in session.student_ids_:
+        raise HTTPException(403, "Student is not a session participant")
     return match_response(session)
 
 
 @app.post("/sessions/{session_id}/end", status_code=status.HTTP_204_NO_CONTENT)
-def end_session(session_id: UUID, request: StudentRequest):
+def end_session(session_id: UUID, request: StudentRequest, authenticated_id: AuthenticatedStudentId):
+    require_same_student(request.student_id, authenticated_id)
     try:
-        store.end_session(session_id, request.student_id)
+        store.end_session(session_id, authenticated_id)
     except KeyError:
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     except PermissionError as error:
