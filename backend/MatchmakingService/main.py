@@ -105,7 +105,7 @@ def match_status(student_id: Annotated[int, Field(gt=0)], authenticated_id: Auth
         raise HTTPException(404, "Student has no queue entry or active session") from error
 
 
-@app.delete("/matches/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
+@app.delete("/internal/matches/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
 def cancel_match(student_id: Annotated[int, Field(gt=0)], authenticated_id: AuthenticatedStudentId):
     require_same_student(student_id, authenticated_id)
     try:
@@ -127,7 +127,7 @@ def get_session(session_id: UUID, authenticated_id: AuthenticatedStudentId):
     return match_response(session)
 
 
-@app.post("/sessions/{session_id}/end", status_code=status.HTTP_204_NO_CONTENT)
+@app.post("/internal/sessions/{session_id}/end", status_code=status.HTTP_204_NO_CONTENT)
 def end_session(session_id: UUID, request: StudentRequest, authenticated_id: AuthenticatedStudentId):
     require_same_student(request.student_id, authenticated_id)
     try:

@@ -288,13 +288,13 @@ io.on("connection", (socket: Socket) => {
     relay("webrtc-ice-candidate", "Ice");
 
     socket.on("disconnecting", () => {
-        matchingRequest(`/matches/${userId}`, "DELETE", userId);
+        matchingRequest(`/internal/matches/${userId}`, "DELETE", userId);
 
         for (const room of socket.rooms) {
             if (room === socket.id) continue;
             socket.to(room).emit("peer-left", { userId });
 
-            matchingRequest(`/sessions/${room}/end`, "POST", userId, { student_id: userId });
+            matchingRequest(`/internal/sessions/${room}/end`, "POST", userId, { student_id: userId });
 
             connectedUsers.get(room)?.delete(userId);
 
