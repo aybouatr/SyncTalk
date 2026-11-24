@@ -97,6 +97,7 @@ function Login() {
                 <div>
                   <label htmlFor="email" className={labelClass}>Email Address</label>
                   <input
+                   maxLength={320}
                     id="email"
                     name="email"
                     type="email"
@@ -113,6 +114,7 @@ function Login() {
                   <label htmlFor="password" className={labelClass}>Password</label>
                   <div className="relative">
                     <input
+                     maxLength={60}
                       id="password"
                       name="password"
                       type={showPassword ? "text" : "password"}

@@ -5,13 +5,14 @@ import Navbar from "../../components/Navbar/LoginNavbar";
 import StepProgress from "../../components/Register/StepProgress";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";
+import { isValidPhoneNumber } from "react-phone-number-input";
 
-type PhoneNumberInputProps = {
+export type PhoneNumberInputProps = {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
 };
 
-function PhoneNumberInput({ value, onChange }: PhoneNumberInputProps) {
+export function PhoneNumberInput({ value, onChange }: PhoneNumberInputProps) {
 
   return (
     <PhoneInput
@@ -52,7 +53,6 @@ function PhoneNumberInput({ value, onChange }: PhoneNumberInputProps) {
   );
 }
 
-import { isValidPhoneNumber } from "react-phone-number-input";
 
 export default function SetPhoneNumber() {
   const navigate = useNavigate();

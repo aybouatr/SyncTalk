@@ -99,6 +99,7 @@ function Register() {
                 <div>
                   <label htmlFor="email" className={labelClass}>Email Address</label>
                   <input
+                    maxLength={320}
                     id="email"
                     name="email"
                     type="email"
@@ -115,6 +116,7 @@ function Register() {
                   <label htmlFor="password" className={labelClass}>Password</label>
                   <div className="relative">
                     <input
+                     maxLength={60}
                       id="password"
                       name="password"
                       type={showPassword ? "text" : "password"}
@@ -139,6 +141,7 @@ function Register() {
                 <div>
                   <label htmlFor="confirmPassword" className={labelClass}>Confirm Password</label>
                   <input
+                   maxLength={60}
                     id="confirmPassword"
                     name="confirmPassword"
                     type={showPassword ? "text" : "password"}

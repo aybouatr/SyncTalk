@@ -51,6 +51,7 @@ export default function CompleteProfile() {
                   First name
                 </label>
                 <input
+                  maxLength={30}
                   id="firstName"
                   name="firstName"
                   type="text"
@@ -66,6 +67,7 @@ export default function CompleteProfile() {
                   Last name
                 </label>
                 <input
+                  maxLength={30}
                   id="lastName"
                   name="lastName"
                   type="text"

@@ -3,6 +3,9 @@ import TopicsPicker from "./TopicsPicker";
 import { Field, Section, type Props, inputClass } from "../../utils/EditInterstinghelper";
 import LanguageSelect from "../../utils/EditInterstinghelper"
 import useEditProfileForm from "../../hooks/UseEditProfileForm";
+import { PhoneNumberInput } from "../Register/SetPhoneNumber";
+import { useState } from "react";
+
 
 export function EditProfileForm({ user, onSaved, onCancel }: Props) {
   const {
@@ -20,17 +23,18 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
     handleSubmit,
     setField,
   } = useEditProfileForm(user, onSaved);
-
+  const [phone, setPhone] = useState<string | undefined>(user.phoneNumber || undefined);
+  
   return (
     <form onSubmit={handleSubmit} className={`${card} p-5`}>
       <CardHeader icon="pencil" title="Edit Profile" subtitle="Update your personal information." />
 
       <Section title="Personal">
         <Field label="First Name">
-          <input className={inputClass} maxLength={50} value={form.firstName} onChange={setField("firstName")} />
+          <input className={inputClass} maxLength={30} value={form.firstName} onChange={setField("firstName")} />
         </Field>
         <Field label="Last Name">
-          <input className={inputClass} maxLength={50} value={form.lastName} onChange={setField("lastName")} />
+          <input className={inputClass} maxLength={30} value={form.lastName} onChange={setField("lastName")} />
         </Field>
         <Field label="Date of Birth">
           <input
@@ -72,9 +76,7 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
 
       <Section title="Contact">
         <div className="sm:col-span-2">
-          <Field label="Phone Number">
-            <input type="tel" className={inputClass} value={form.phoneNumber} onChange={setField("phoneNumber")} />
-          </Field>
+          <PhoneNumberInput value={phone} onChange={setPhone} />
         </div>
       </Section>
       <Section title="Languages">
