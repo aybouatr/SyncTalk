@@ -5,6 +5,7 @@ import DateSelect from "../../components/DateSelect";
 import  useSetProfile  from "../../hooks/UseSetprofile";
 import { MIN_AGE, MONTHS, YEARS } from "../../utils/setYourProfileHelpers";
 import { useNavigate } from "react-router-dom";
+
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
@@ -34,7 +35,7 @@ export default function SetYourProfile() {
   const dobDescribedBy = dobInvalid ? "dob-error" : "dob-hint";
   
   const handleBack = () => {
-    navigate(-1);
+    navigate("/completeprofile");
   }
   return (
     <>

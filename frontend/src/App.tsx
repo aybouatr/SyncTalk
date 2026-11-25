@@ -48,14 +48,12 @@ export default function App() {
   if (!accessToken) {
     return (
       <QueryClientProvider client={queryClient}>
-        {/* Forwards "/#id_token=..." to /auth/google/callback */}
         <GoogleRedirectCatcher />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route element={<RegisterProvider />}>
-            {/* Must be inside RegisterProvider: GoogleCallback uses useRegisterData() */}
             <Route path="/auth/google/callback" element={<GoogleCallback />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />

@@ -51,7 +51,4 @@ export async function registerWithGoogle(data: RegisterData): Promise<void> {
     }
     throw new Error(`Server error ${res.status}`);
   }
-
-  // The server answers { id, profileId } with no tokens. The caller sends the
-  // user to /login, where they sign in with Google.
 }

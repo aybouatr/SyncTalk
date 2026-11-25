@@ -3,16 +3,44 @@ import StepProgress from "../../components/Register/StepProgress";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";
 import type { Sex } from "../../types/register";
+import {validateName} from "../../hooks/UseEditProfileForm";
+import { useState, type ChangeEvent } from "react";
 
 const SEX_OPTIONS: { value: Sex; label: string }[] = [
   { value: "female", label: "Female" },
   { value: "male", label: "Male" },
 ];
 
+
+function FieldError({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="mt-1 text-xs text-red-600">
+      {message}
+    </p>
+  );
+}
+
 export default function CompleteProfile() {
   const navigate = useNavigate();
   const { data, updateData } = useRegisterData();
 
+  const [form, setForm] = useState({
+    firstName: data.firstName ?? "",
+    lastName: data.lastName ?? "",
+  });
+
+  const errors = {
+    firstName: validateName(form.firstName.trim(), "First name"),
+    lastName: validateName(form.lastName.trim(), "Last name"),
+  };
+  const [touched, setTouched] = useState({ firstName: false, lastName: false });
+
+  const setField =
+    (name: "firstName" | "lastName") => (e: ChangeEvent<HTMLInputElement>) =>
+      setForm((f) => ({ ...f, [name]: e.target.value })); 
+      const isValid = !errors.firstName && !errors.lastName && form.firstName.trim() && form.lastName.trim();
+      
   return (
     <>
       <Navbar />
@@ -59,8 +87,11 @@ export default function CompleteProfile() {
                   placeholder="First name"
                   defaultValue={data.firstName}
                   required
+                  onBlur={() => setTouched((t) => ({ ...t, firstName: true }))}
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  onChange={setField("firstName")}
                 />
+                <FieldError message={touched.firstName ? errors.firstName : null} />
               </div>
               <div>
                 <label htmlFor="lastName" className="mb-2 block text-sm text-slate-600">
@@ -75,8 +106,12 @@ export default function CompleteProfile() {
                   placeholder="Last name"
                   defaultValue={data.lastName}
                   required
+                  onBlur={() => setTouched((t) => ({ ...t, lastName: true }))}
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  onChange={setField("lastName")}
                 />
+                <FieldError message={touched.lastName ? errors.lastName : null} />
+
               </div>
             </div>
             <p className="text-xs text-slate-500">
@@ -107,6 +142,7 @@ export default function CompleteProfile() {
           </fieldset>
 
           <button
+            disabled={!isValid}
             type="submit"
             className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700"
           >

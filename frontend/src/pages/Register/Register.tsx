@@ -43,7 +43,7 @@ function Register() {
               <span className="text-indigo-600">Native Speaker</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal">
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal md:grid-cols-2 md:gap-6">
               Connect instantly with a fluent peer. Split your 7-minute session equally to
               practice natural conversation, build vocabulary, and gain fluency.
             </p>
@@ -116,7 +116,7 @@ function Register() {
                   <label htmlFor="password" className={labelClass}>Password</label>
                   <div className="relative">
                     <input
-                     maxLength={60}
+                      maxLength={60}
                       id="password"
                       name="password"
                       type={showPassword ? "text" : "password"}
@@ -141,7 +141,7 @@ function Register() {
                 <div>
                   <label htmlFor="confirmPassword" className={labelClass}>Confirm Password</label>
                   <input
-                   maxLength={60}
+                    maxLength={60}
                     id="confirmPassword"
                     name="confirmPassword"
                     type={showPassword ? "text" : "password"}

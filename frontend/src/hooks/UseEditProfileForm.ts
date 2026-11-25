@@ -18,7 +18,6 @@ type EditProfileFormState = {
   preferredTopicsToDiscuss: string;
 };
 
-const MIN_NAME_LENGTH = 3;
 const MIN_TOPIC_LENGTH = 3;
 
 
@@ -45,20 +44,23 @@ function validateDateOfBirth(value: string): string | null {
 }
 
 
-const NAME_PATTERN = /^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$/u;
+const FORBIDDEN_CHARS = /[<>$^@*]/;
+const MAX_NAME_LENGTH = 30;
 
-function validateName(value: string, label: string): string | null {
+export function validateName(value: string, label: string): string | null {
   const name = value.trim();
   if (!name) return `${label} is required.`;
-  if (name.length < MIN_NAME_LENGTH) {
-    return `${label} must have at least ${MIN_NAME_LENGTH} characters.`;
+  if (name.length > MAX_NAME_LENGTH) {
+    return `${label} must have at most ${MAX_NAME_LENGTH} characters.`;
   }
-  if (!NAME_PATTERN.test(name)) {
-    return `${label} can only contain letters, spaces, hyphens, and apostrophes.`;
+  if (FORBIDDEN_CHARS.test(name)) {
+    return `${label} cannot contain < > $ ^ @ or *.`;
   }
-  return null;
+  if (!/\p{L}/u.test(name)) {
+    return `${label} must contain at least one letter.`;
+  }
+    return null;
 }
-
 
 function normalizePhone(value: string | null | undefined): string | null {
   const phone = value?.replace(/\s/g, "");

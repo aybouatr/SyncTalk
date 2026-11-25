@@ -5,7 +5,6 @@ import { useRegisterData } from "../../hooks/useRegisterData";
 
 const MAX_LENGTH = 150;
 
-// Clicking a suggestion adds it to the text, so users can write or just tap
 const SUGGESTIONS = [
   { title: "Travel", emoji: "✈️" },
   { title: "Technology", emoji: "💻" },
@@ -21,13 +20,22 @@ const SUGGESTIONS = [
   { title: "Health & Fitness", emoji: "🧘" },
 ];
 
+function validateTopics(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed) return "Please enter at least one topic.";
+  if (trimmed.length < 3) return "Please enter at least 3 characters.";
+  if (trimmed.length > MAX_LENGTH) return `Please enter no more than ${MAX_LENGTH} characters.`;
+  return null;
+}
+
 export default function Topics() {
   const navigate = useNavigate();
   const { data, updateData } = useRegisterData();
   const [text, setText] = useState(data.preferredTopicsToDiscuss);
+  const error = validateTopics(text);
 
   const remaining = MAX_LENGTH - text.length;
-  const canContinue = text.trim().length > 0;
+  const canContinue = validateTopics(text) === null && text.trim().length > 2;
 
   const isUsed = (title: string) => text.toLowerCase().includes(title.toLowerCase());
 
@@ -69,6 +77,11 @@ export default function Topics() {
           aria-describedby="topics-count"
           className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
         />
+        {error && (
+            <p role="alert" className="mt-1 text-xs text-red-600">
+              {error}
+            </p>
+          )}
         <p
           id="topics-count"
           aria-live="polite"
@@ -101,7 +114,6 @@ export default function Topics() {
         </div>
       </main>
 
-      {/* Sticky bottom bar, same as the interests step */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-lg items-center gap-4 px-5 py-4">
           <button

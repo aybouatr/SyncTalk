@@ -65,7 +65,6 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
           >
             <option value="">{nationalitiesLoading ? "Loading..." : "Select nationality"}</option>
 
-            {/* Keep the user's current value, even if it is not in the list */}
             {form.nationality && !nationalities.some((n) => n.label === form.nationality) && (
               <option value={form.nationality}>{form.nationality}</option>
             )}
