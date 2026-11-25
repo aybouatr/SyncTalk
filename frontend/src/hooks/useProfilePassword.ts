@@ -14,6 +14,7 @@ import {
   type Passwords,
   type Tab,
 } from "../utils/profileHelpers";
+import type { UpdateProfileRequest } from "../types/user";
 
 export default function useProfile() {
   const { data: user, isLoading, isError, refetch } = useUserData();
@@ -64,7 +65,7 @@ export default function useProfile() {
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
+    if (!file || !user) return;
 
     setUploadError(null);
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -82,9 +83,17 @@ export default function useProfile() {
 
     try {
       const response = await UploadImage(file);
-      await updateProfile({ pathToProfileImage: response.url }, user?.id);
-      setUploadedUrl(response.url);
-      refetch();
+      const newUrl = response.url;
+      const { id, joinDate, ...editable } = user;
+
+      const payload: UpdateProfileRequest = {
+        ...editable,
+        pathToProfileImage: newUrl,
+      };
+
+      await updateProfile(payload, id);
+      setUploadedUrl(newUrl);
+      await refetch();
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "Upload failed. Please try again.");
     } finally {

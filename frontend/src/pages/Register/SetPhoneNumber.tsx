@@ -58,7 +58,6 @@ export default function SetPhoneNumber() {
   const navigate = useNavigate();
   const { data, updateData } = useRegisterData();
   const [phone, setPhone] = useState<string | undefined>(data.phoneNumber || undefined);
-
   const isValid = !!phone && isValidPhoneNumber(phone);
   
   function goNext() {

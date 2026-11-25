@@ -46,6 +46,7 @@ fclean:
 	$(DOCKER_COMPOSE) down -v --rmi all
 
 re: down
-	$(DOCKER_COMPOSE) up -d --build
+	$(DOCKER_COMPOSE) build
+	$(DOCKER_COMPOSE) up -d
 
 .PHONY: help build up stop down restart logs ps ps-all clean fclean re

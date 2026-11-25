@@ -2,6 +2,7 @@ import { useState } from "react";
 import useInterests from "../services/interestsQuery";
 import { useUserData } from "../services/student.Api";
 import { updateProfile } from "../services/profile";
+import type { UpdateProfileRequest } from "../types/user";
 
 export type Interest = {
   id: number | string;
@@ -47,7 +48,7 @@ export default function useProfileInterests() {
   const ready = !isLoading && !userLoading && !isError;
 
   const toggleInterest = (value: number) => {
-    setStatus(null); 
+    setStatus(null);
     setPicked((prev) => {
       const current = prev ?? selected;
       if (current.includes(value)) return current.filter((x) => x !== value);
@@ -57,14 +58,33 @@ export default function useProfileInterests() {
   };
 
   async function handleSave() {
+    if (!user?.id || !canSave)
+      return;
+
     setSaving(true);
     setStatus(null);
+
+    const payload: UpdateProfileRequest = {
+      firstName: user.firstName,
+      lastName: user.lastName,
+      dateOfBirth: user.dateOfBirth,
+      nationality: user.nationality,
+      phoneNumber: user.phoneNumber,
+      targetLanguage: user.targetLanguage,
+      preferredTopicsToDiscuss: user.preferredTopicsToDiscuss,
+      pathToProfileImage: user.pathToProfileImage,
+      interest: interestTotal,
+    };
+
     try {
-      await updateProfile({ interest: interestTotal }, user?.id);
+      await updateProfile(payload, user.id);
       setStatus({ type: "success", message: "Saved." });
-      refetchUser();
-    } catch {
-      setStatus({ type: "error", message: "Could not save. Try again." });
+      await refetchUser();
+    } catch (err) {
+      setStatus({
+        type: "error",
+        message: err instanceof Error ? err.message : "Could not save. Try again.",
+      });
     } finally {
       setSaving(false);
     }
@@ -86,4 +106,4 @@ export default function useProfileInterests() {
     toggleInterest,
     handleSave,
   };
-}
+} 

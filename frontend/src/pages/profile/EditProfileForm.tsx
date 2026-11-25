@@ -1,15 +1,22 @@
 import { CardHeader, Icon, card } from "./HelpersFunction";
 import TopicsPicker from "./TopicsPicker";
-import { Field, Section, type Props, inputClass } from "../../utils/EditInterstinghelper";
-import LanguageSelect from "../../utils/EditInterstinghelper"
+import LanguageSelect, { Field, Section, type Props, inputClass } from "../../utils/EditInterstinghelper";
 import useEditProfileForm from "../../hooks/UseEditProfileForm";
 import { PhoneNumberInput } from "../Register/SetPhoneNumber";
-import { useState } from "react";
 
+function FieldError({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="mt-1 text-xs text-red-600">
+      {message}
+    </p>
+  );
+}
 
 export function EditProfileForm({ user, onSaved, onCancel }: Props) {
   const {
     form,
+    setForm,
     topicsText,
     setTopicsText,
     saving,
@@ -20,11 +27,12 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
     languageNames,
     languagesLoading,
     languagesError,
+    errors,
+    isValid,
     handleSubmit,
     setField,
   } = useEditProfileForm(user, onSaved);
-  const [phone, setPhone] = useState<string | undefined>(user.phoneNumber || undefined);
-  
+
   return (
     <form onSubmit={handleSubmit} className={`${card} p-5`}>
       <CardHeader icon="pencil" title="Edit Profile" subtitle="Update your personal information." />
@@ -32,9 +40,11 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
       <Section title="Personal">
         <Field label="First Name">
           <input className={inputClass} maxLength={30} value={form.firstName} onChange={setField("firstName")} />
+          <FieldError message={errors.firstName} />
         </Field>
         <Field label="Last Name">
           <input className={inputClass} maxLength={30} value={form.lastName} onChange={setField("lastName")} />
+          <FieldError message={errors.lastName} />
         </Field>
         <Field label="Date of Birth">
           <input
@@ -44,18 +54,16 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
             value={form.dateOfBirth}
             onChange={setField("dateOfBirth")}
           />
-
-          </Field>  
-              <Field label="Nationality">
-            <select
+          <FieldError message={errors.dateOfBirth} />
+        </Field>
+        <Field label="Nationality">
+          <select
             className={inputClass}
             value={form.nationality}
             onChange={setField("nationality")}
             disabled={nationalitiesLoading}
           >
-            <option value="">
-              {nationalitiesLoading ? "Loading..." : "Select nationality"}
-            </option>
+            <option value="">{nationalitiesLoading ? "Loading..." : "Select nationality"}</option>
 
             {/* Keep the user's current value, even if it is not in the list */}
             {form.nationality && !nationalities.some((n) => n.label === form.nationality) && (
@@ -71,14 +79,20 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
           {nationalitiesError && (
             <span className="text-xs font-normal text-red-600">Could not load nationalities.</span>
           )}
-      </Field>
+          <FieldError message={errors.nationality} />
+        </Field>
       </Section>
 
       <Section title="Contact">
         <div className="sm:col-span-2">
-          <PhoneNumberInput value={phone} onChange={setPhone} />
+          <PhoneNumberInput
+            value={form.phoneNumber}
+            onChange={(value) => setForm((f) => ({ ...f, phoneNumber: value ?? "" }))}
+          />
+          <FieldError message={errors.phoneNumber} />
         </div>
       </Section>
+
       <Section title="Languages">
         <div className="sm:col-span-2">
           <Field label="Target Language">
@@ -89,15 +103,18 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
               isLoading={languagesLoading}
               placeholder="Select target language"
             />
+            <FieldError message={errors.targetLanguage} />
           </Field>
         </div>
         {languagesError && (
           <p className="text-xs text-red-600 sm:col-span-2">Could not load languages.</p>
         )}
       </Section>
+
       <Section title="Topics">
         <div className="sm:col-span-2">
           <TopicsPicker value={topicsText} onChange={setTopicsText} />
+          <FieldError message={errors.topics} />
         </div>
       </Section>
 
@@ -110,7 +127,7 @@ export function EditProfileForm({ user, onSaved, onCancel }: Props) {
       <div className="mt-6 flex gap-3">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || !isValid}
           className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Icon name="pencil" className="h-4 w-4" />
