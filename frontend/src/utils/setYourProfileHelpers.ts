@@ -1,5 +1,5 @@
 export const MIN_AGE = 14;
-const MAX_AGE = 40;
+const MAX_AGE = 60;
 const THIS_YEAR = new Date().getFullYear();
 export const LEAP_YEAR = 2000;
 

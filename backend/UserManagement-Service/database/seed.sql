@@ -141,17 +141,17 @@ BEGIN
        FOR item IN
         SELECT *
         FROM (VALUES
-            ('Language Exchange', 1::BIGINT, 'Practice languages with other people.', '🌍'),
-            ('Swimming',         2::BIGINT, 'Meet people who love the water.', '🏊'),
-            ('Football',         4::BIGINT, 'Find teammates for a weekend match.', '⚽'),
-            ('Basketball',       8::BIGINT, 'Join pick-up games near you.', '🏀'),
-            ('Tennis',          16::BIGINT, 'Look for partners at your level.', '🎾'),
-            ('Running',         32::BIGINT, 'Join a group for morning runs.', '🏃'),
-            ('Cycling',         64::BIGINT, 'Ride together on weekend routes.', '🚴'),
-            ('Gym',            128::BIGINT, 'Find a workout partner.', '🏋️'),
-            ('Yoga',           256::BIGINT, 'Stretch and relax with others.', '🧘'),
-            ('Padel',          512::BIGINT, 'Make up a team of four.', '🏓'),
-            ('Hiking',        1024::BIGINT, 'Explore trails with a group.', '🥾')
+                ('Language Exchange', 1::BIGINT, 'Practice languages and discover new cultures.', '🌍'),
+                ('Swimming',         2::BIGINT, 'Talk about swimming and share your experiences.', '🏊'),
+                ('Football',         4::BIGINT, 'Discuss football, favorite teams, players, and matches.', '⚽'),
+                ('Basketball',       8::BIGINT, 'Talk about basketball, favorite players, and competitions.', '🏀'),
+                ('Tennis',          16::BIGINT, 'Discuss tennis, tournaments, and playing experiences.', '🎾'),
+                ('Running',         32::BIGINT, 'Share running experiences, goals, and training tips.', '🏃'),
+                ('Cycling',         64::BIGINT, 'Discuss cycling adventures, routes, and experiences.', '🚴'),
+                ('Gym',             128::BIGINT, 'Talk about fitness, workout routines, and personal goals.', '🏋️'),
+                ('Yoga',            256::BIGINT, 'Discuss yoga, mindfulness, and healthy lifestyles.', '🧘'),
+                ('Padel',           512::BIGINT, 'Talk about padel, techniques, and playing experiences.', '🏓'),
+                ('Hiking',         1024::BIGINT, 'Share hiking adventures and favorite outdoor destinations.', '🥾')
         ) AS v(interest_name, value_to_extract, description, icon)
     LOOP
         SELECT id INTO interest_id
