@@ -1,5 +1,6 @@
 """HTTP interface for the matching and session services."""
 from datetime import datetime, timezone
+from time import sleep
 from typing import Annotated
 from uuid import UUID
 
@@ -77,6 +78,7 @@ def create_match(request: MatchRequest, authenticated_id: AuthenticatedStudentId
         raise HTTPException(422, str(error)) from error
     try:
         store.join(student)
+        sleep(2)
         session = service.match_for(student.student_id)
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
