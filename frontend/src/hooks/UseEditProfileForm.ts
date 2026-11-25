@@ -45,13 +45,13 @@ function validateDateOfBirth(value: string): string | null {
 
 
 const FORBIDDEN_CHARS = /[<>$^@*]/;
-const MAX_NAME_LENGTH = 30;
+const MIN_NAME_LENGTH = 3;
 
 export function validateName(value: string, label: string): string | null {
   const name = value.trim();
   if (!name) return `${label} is required.`;
-  if (name.length > MAX_NAME_LENGTH) {
-    return `${label} must have at most ${MAX_NAME_LENGTH} characters.`;
+  if (name.length < MIN_NAME_LENGTH) {
+    return `${label} must have at least ${MIN_NAME_LENGTH} characters.`;
   }
   if (FORBIDDEN_CHARS.test(name)) {
     return `${label} cannot contain < > $ ^ @ or *.`;

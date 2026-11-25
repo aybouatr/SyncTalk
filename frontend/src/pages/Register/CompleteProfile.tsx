@@ -3,14 +3,13 @@ import StepProgress from "../../components/Register/StepProgress";
 import { useNavigate } from "react-router-dom";
 import { useRegisterData } from "../../hooks/useRegisterData";
 import type { Sex } from "../../types/register";
-import {validateName} from "../../hooks/UseEditProfileForm";
-import { useState, type ChangeEvent } from "react";
+import { validateName } from "../../hooks/UseEditProfileForm";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 
 const SEX_OPTIONS: { value: Sex; label: string }[] = [
   { value: "female", label: "Female" },
   { value: "male", label: "Male" },
 ];
-
 
 function FieldError({ message }: { message: string | null }) {
   if (!message) return null;
@@ -28,19 +27,38 @@ export default function CompleteProfile() {
   const [form, setForm] = useState({
     firstName: data.firstName ?? "",
     lastName: data.lastName ?? "",
+    sex: (data.sex ?? "") as Sex | "",
+  });
+
+  const [touched, setTouched] = useState({
+    firstName: false,
+    lastName: false,
+    sex: false,
   });
 
   const errors = {
-    firstName: validateName(form.firstName.trim(), "First name"),
-    lastName: validateName(form.lastName.trim(), "Last name"),
+    firstName: validateName(form.firstName, "First name"),
+    lastName: validateName(form.lastName, "Last name"),
+    sex: form.sex ? null : "Please select your sex.",
   };
-  const [touched, setTouched] = useState({ firstName: false, lastName: false });
 
   const setField =
     (name: "firstName" | "lastName") => (e: ChangeEvent<HTMLInputElement>) =>
-      setForm((f) => ({ ...f, [name]: e.target.value })); 
-      const isValid = !errors.firstName && !errors.lastName && form.firstName.trim() && form.lastName.trim();
-      
+      setForm((f) => ({ ...f, [name]: e.target.value }));
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setTouched({ firstName: true, lastName: true, sex: true });
+    if (errors.firstName || errors.lastName || errors.sex) return;
+
+    updateData({
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      sex: form.sex as Sex,
+    });
+    navigate("/setyourprofile");
+  };
+
   return (
     <>
       <Navbar />
@@ -56,23 +74,9 @@ export default function CompleteProfile() {
           </div>
         </header>
 
-        <form
-          className="space-y-6"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const formData = new FormData(event.currentTarget);
-            updateData({
-              firstName: String(formData.get("firstName")).trim(),
-              lastName: String(formData.get("lastName")).trim(),
-              sex: formData.get("sex") as Sex,
-            });
-            navigate("/setyourprofile");
-          }}
-        >
+        <form className="space-y-6" noValidate onSubmit={handleSubmit}>
           <fieldset className="space-y-3">
-            <legend className="text-sm font-semibold text-slate-800">
-              Legal name
-            </legend>
+            <legend className="text-sm font-semibold text-slate-800">Legal name</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="firstName" className="mb-2 block text-sm text-slate-600">
@@ -85,14 +89,15 @@ export default function CompleteProfile() {
                   type="text"
                   autoComplete="given-name"
                   placeholder="First name"
-                  defaultValue={data.firstName}
-                  required
-                  onBlur={() => setTouched((t) => ({ ...t, firstName: true }))}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  value={form.firstName}
+                  aria-invalid={touched.firstName && !!errors.firstName}
                   onChange={setField("firstName")}
+                  onBlur={() => setTouched((t) => ({ ...t, firstName: true }))}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 aria-[invalid=true]:border-red-500"
                 />
                 <FieldError message={touched.firstName ? errors.firstName : null} />
               </div>
+
               <div>
                 <label htmlFor="lastName" className="mb-2 block text-sm text-slate-600">
                   Last name
@@ -104,19 +109,16 @@ export default function CompleteProfile() {
                   type="text"
                   autoComplete="family-name"
                   placeholder="Last name"
-                  defaultValue={data.lastName}
-                  required
-                  onBlur={() => setTouched((t) => ({ ...t, lastName: true }))}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  value={form.lastName}
+                  aria-invalid={touched.lastName && !!errors.lastName}
                   onChange={setField("lastName")}
+                  onBlur={() => setTouched((t) => ({ ...t, lastName: true }))}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 aria-[invalid=true]:border-red-500"
                 />
                 <FieldError message={touched.lastName ? errors.lastName : null} />
-
               </div>
             </div>
-            <p className="text-xs text-slate-500">
-              Everyone uses their legal name on SyncTalk.
-            </p>
+            <p className="text-xs text-slate-500">Everyone uses their legal name on SyncTalk.</p>
           </fieldset>
 
           <fieldset className="space-y-2">
@@ -131,18 +133,20 @@ export default function CompleteProfile() {
                     type="radio"
                     name="sex"
                     value={option.value}
-                    defaultChecked={data.sex === option.value}
-                    required
+                    checked={form.sex === option.value}
+                    onChange={() => {
+                      setForm((f) => ({ ...f, sex: option.value }));
+                      setTouched((t) => ({ ...t, sex: true }));
+                    }}
                     className="sr-only"
                   />
                   {option.label}
                 </label>
               ))}
             </div>
+            <FieldError message={touched.sex ? errors.sex : null} />
           </fieldset>
-
           <button
-            disabled={!isValid}
             type="submit"
             className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700"
           >
