@@ -1,5 +1,5 @@
 listening-port=${TURN_LISTENING_PORT}
-external-ip=${TURN_EXTERNAL_IP}
+listening-ip=${TURN_LISTENING_IP}
 realm=${TURN_REALM}
 min-port=${TURN_MIN_PORT}
 max-port=${TURN_MAX_PORT}
