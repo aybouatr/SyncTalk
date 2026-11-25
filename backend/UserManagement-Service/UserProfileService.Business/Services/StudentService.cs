@@ -104,7 +104,6 @@ namespace BusinessLogicLayer
             return null;
         }
 
-
         public static StudentResponseDTO? FindSTO(string email)
         {
             if (Student.GetStudentByEmail(
@@ -119,26 +118,6 @@ namespace BusinessLogicLayer
                 return response;
             }
             return null;
-        }
-
-        private static DateTime ValidateDateOfBirth(DateTime dateOfBirth)
-        {
-            dateOfBirth = dateOfBirth.Date;
-            DateTime today = DateTime.UtcNow.Date;
-
-            if (dateOfBirth > today)
-                throw new ArgumentException("Date of birth cannot be in the future.");
-
-            int age = today.Year - dateOfBirth.Year;
-
-            if (dateOfBirth.Date > today.AddYears(-age))
-                age--;
-
-            if (age <= 14)
-                throw new ArgumentException(
-                    "Student must be older than 14 years old.");
-
-            return dateOfBirth;
         }
 
         private static string ValidatePhoneNumber(string phone, string? countryName)
@@ -185,7 +164,6 @@ namespace BusinessLogicLayer
 
         private void ApplyUpdate(StudentUpdateDTO student)
         {
-            ArgumentNullException.ThrowIfNull(student);
 
             if (student.JoinDate.HasValue)
             {
@@ -207,18 +185,16 @@ namespace BusinessLogicLayer
             {
                 throw new InvalidOperationException("Student person data is missing.");
             }
-            if (student.FirstName.Length < 3 || student.FirstName.Length > 30)
-            {
-                throw new ArgumentException("First name must be between 3 and 50 characters.");
-            }
             Persone.FirstName = student.FirstName ?? Persone.FirstName;
-            if (student.LastName.Length < 3 || student.LastName.Length > 30)
+            Persone.LastName = student.LastName ?? Persone.LastName;
+            
+            if (student.DateOfBirth is DateTime dateOfBirth)
             {
-                throw new ArgumentException("Last name must be between 3 and 30 characters.");
+                Persone.DateOfBirth = dateOfBirth.Date;
             }
             
-            Persone.LastName = student.LastName ?? Persone.LastName;
             string? nationality = student.Nationality?.Trim();
+
             if (nationality != null &&
                 !string.Equals(nationality, Persone.Nationality?.Name, StringComparison.OrdinalIgnoreCase))
             {
@@ -236,13 +212,17 @@ namespace BusinessLogicLayer
                 Persone.PhoneNumber = ValidatePhoneNumber(phoneNumber, Persone.Nationality?.Name);
             }
 
-            if (Persone.Native_Language != null)
+            string? nativeLanguageName = student.NativeLanguage?.Trim();
+            if (nativeLanguageName != null &&
+                !string.Equals(nativeLanguageName, Persone.Native_Language?.Name, StringComparison.OrdinalIgnoreCase))
             {
-                Persone.Native_Language.Name = student.NativeLanguage ?? Persone.Native_Language.Name;
-            }
-            if (student.DateOfBirth is DateTime dateOfBirth && dateOfBirth.Date != Persone.DateOfBirth.Date)
-            {
-                Persone.DateOfBirth = ValidateDateOfBirth(dateOfBirth);
+                if (!Language.GetLanguageByName(nativeLanguageName, out LanguageDTO? nativeLanguage) ||
+                    nativeLanguage == null)
+                {
+                    throw new ArgumentException("The selected native language does not exist.");
+                }
+
+                Persone.Native_Language = nativeLanguage;
             }
 
             if (!string.IsNullOrWhiteSpace(student.LevelTargetLanguage) ||

@@ -91,7 +91,7 @@ namespace AuthService.Busniss.Services
                         This code expires in 5 minutes.
                         If you didn't request a password reset, you can ignore this email.
     
-                        EffortLessLanguage Team
+                        SyncTalk Team
                         """
                 }
             };

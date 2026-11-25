@@ -15,6 +15,8 @@ export async function updateProfile(data: UpdateProfileRequest, id: number = 0):
     body: JSON.stringify(data),
   });
 
+  console.log("response: ",response.status);
+
   if (!response.ok) {
     throw new Error(await readError(response, "Failed to update profile"));
   }
