@@ -2,7 +2,9 @@ node_modules/
 dist/
 *.tsbuildinfo
 .venv/
-
+all-envs.txt
+setup-env.sh
+.vscode/launch.json
 # Environment files
 .env
 message.txt
